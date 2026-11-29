@@ -1,0 +1,16 @@
+# build output
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+
+# player data created at runtime (never commit games, keys or settings)
+user_files/*
+!user_files/README.txt
+emulators/*
+!emulators/README.txt
+native_ports/*
+!native_ports/README.txt
+logs/
+*.log

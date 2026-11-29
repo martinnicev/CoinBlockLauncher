@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MarioHub: native-first launcher for Mario platformers</title>
+<meta name="description" content="A Windows launcher for the mainline Mario platformers. Native PC versions first, emulators as backup. Bring your own files." />
+<link rel="icon" href="img/icon.png" />
+<style>
+  :root { --bg:#0b0d24; --card:#151a3d; --text:#eef0ff; --muted:#a9afd6; --red:#e53935; --gold:#ffc93d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--text);
+    background: radial-gradient(1200px 600px at 70% -10%, #3a2a8a 0%, transparent 60%), radial-gradient(900px 500px at 0% 20%, #5a1430 0%, transparent 55%), var(--bg); line-height:1.55; }
+  a { color: var(--gold); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 72px 0 40px; text-align:center; }
+  header img.logo { width:110px; height:110px; filter: drop-shadow(0 14px 30px rgba(110,80,255,.55)); }
+  h1 { font-size: clamp(40px, 7vw, 68px); margin: 14px 0 6px; letter-spacing: -1px; }
+  .tag { font-size: 20px; color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
+  .btn { display:inline-block; text-decoration:none; font-weight:800; font-size:20px; color:#fff; padding:16px 38px; border-radius:999px;
+    background: linear-gradient(180deg,#ff6b5e,#d61f14); box-shadow: 0 12px 30px rgba(255,75,62,.45), inset 0 2px 0 rgba(255,255,255,.35); }
+  .btn.ghost { background: rgba(255,255,255,.08); box-shadow:none; border:1px solid rgba(255,255,255,.2); font-size:16px; padding:12px 26px; margin-left:10px; }
+  .small { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .shot { width:100%; border-radius:18px; border:1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.55); display:block; }
+  section { padding: 56px 0; }
+  h2 { font-size: 32px; margin: 0 0 18px; text-align:center; }
+  .steps { display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .step { background: var(--card); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding: 16px; }
+  .step b { display:block; font-size:19px; margin: 12px 4px 4px; }
+  .step p { margin: 0 4px 6px; color: var(--muted); }
+  .step img { width:100%; border-radius:12px; }
+  .num { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--gold); color:#1a1a1a; font-weight:900; margin-right:8px; }
+  .feats { display:grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .feat { background: var(--card); border-radius:16px; padding: 18px 20px; border:1px solid rgba(255,255,255,.08); }
+  .feat b { font-size: 18px; }
+  .feat p { margin: 6px 0 0; color: var(--muted); }
+  .games { columns: 3; color: var(--muted); max-width: 900px; margin: 0 auto; }
+  .games li { margin-bottom: 4px; }
+  .note { background: rgba(255,201,61,.08); border:1px solid rgba(255,201,61,.3); border-radius:16px; padding: 18px 22px; max-width: 820px; margin: 0 auto; }
+  footer { padding: 40px 0 60px; text-align:center; color: var(--muted); font-size: 13px; }
+  @media (max-width: 820px) { .steps, .feats { grid-template-columns: 1fr; } .games { columns: 2; } .btn.ghost { margin: 12px 0 0; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img class="logo" src="img/icon.png" alt="MarioHub icon" />
+  <h1>MarioHub</h1>
+  <p class="tag">One launcher for the mainline Mario platformers. Native PC versions first, emulators as the backup. You bring the games.</p>
+  <a class="btn" href="https://github.com/martinnicev/MarioHub/releases/latest">⬇ Download for Windows</a>
+  <a class="btn ghost" href="https://github.com/martinnicev/MarioHub">View on GitHub</a>
+  <p class="small">Windows 10/11 · free and open source · no Python needed</p>
+</header>
+
+<div class="wrap"><img class="shot" src="img/start.png" alt="MarioHub first launch screen" /></div>
+
+<section class="wrap">
+  <h2>Three clicks to play</h2>
+  <div class="steps">
+    <div class="step"><img src="img/start.png" alt="" /><b><span class="num">1</span>Find my games</b><p>Show it the folder with your own game files.</p></div>
+    <div class="step"><img src="img/found.png" alt="" /><b><span class="num">2</span>Set them up</b><p>It links them and installs the PC version of each game, or an emulator where none exists.</p></div>
+    <div class="step"><img src="img/ready.png" alt="" /><b><span class="num">3</span>Start playing</b><p>One progress bar. If a game needs keys from your own console, it asks.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Why it's nice</h2>
+  <div class="feats">
+    <div class="feat"><b>Native first</b><p>Uses static recompilations and PC ports when they exist, and falls back to Dolphin, Cemu, melonDS, Azahar, Ryujinx or RetroArch when they don't.</p></div>
+    <div class="feat"><b>One-click installs</b><p>Downloads official builds from each project's own release page. Nothing is bundled.</p></div>
+    <div class="feat"><b>Simple by default</b><p>Paths, launch arguments and hashes stay hidden until you turn on Advanced. "Set it up myself" is there if you want full control.</p></div>
+    <div class="feat"><b>Console-style UI</b><p>Era tabs, instant search, and full keyboard and gamepad navigation. No console windows pop up.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>26 games</h2>
+  <ul class="games">
+    <li>Super Mario Bros.</li><li>The Lost Levels</li><li>Super Mario Bros. 2</li><li>Super Mario Bros. 3</li><li>Super Mario World</li><li>Yoshi's Island</li><li>Super Mario All-Stars</li><li>All-Stars + Super Mario World</li><li>Super Mario Land</li><li>Super Mario Land 2</li><li>Super Mario 64</li><li>Super Mario Sunshine</li><li>New Super Mario Bros.</li><li>Super Mario 64 DS</li><li>Super Mario 3D Land</li><li>New Super Mario Bros. Wii</li><li>Super Mario Galaxy</li><li>Super Mario Galaxy 2</li><li>New Super Mario Bros. U</li><li>New Super Luigi U</li><li>Super Mario 3D World</li><li>Super Mario Odyssey</li><li>Super Mario Bros. Wonder</li><li>3D World + Bowser's Fury</li><li>New Super Mario Bros. U Deluxe</li><li>Super Mario 3D All-Stars</li>
+  </ul>
+</section>
+
+<section class="wrap">
+  <div class="note"><b>Bring your own files.</b> MarioHub includes no ROMs, disc images, BIOS, firmware or keys, and never downloads any. Use dumps of games you own, made from your own hardware.</div>
+</section>
+
+<footer class="wrap">
+  MarioHub is a fan-made launcher and is not affiliated with or endorsed by Nintendo. Game titles are trademarks of their owners.<br />
+  <a href="https://github.com/martinnicev/MarioHub">github.com/martinnicev/MarioHub</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1037 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "about": "MarioHub game manifest. Bring Your Own Files: MarioHub ships no ROMs, disc images, BIOS, keys or game assets.",
+    "paths": "Relative paths resolve against the folder that contains MarioHub.exe. %ENV% variables and ~ are expanded.",
+    "tokens": "{rom} {rom_dir} {rom_name} {game_id} {game_dir} {save_dir} {keys} {keys_dir} {exe} {exe_dir} {core} {mod_folder} {base}",
+    "expected_sha256": "Empty = no reference hash; dumps are recorded but not verified. Add one hash or a list of hashes for strict checking.",
+    "native_port.status": "community = known open-source PC port you supply yourself; placeholder = configurable slot, project names are hints only."
+  },
+  "games": [
+    {
+      "id": "smb1",
+      "title": "Super Mario Bros.",
+      "platform": "NES",
+      "era_group": "2d_classics",
+      "release_year": 1985,
+      "accepted_extensions": [
+        ".nes"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "NES static recompilation (e.g. an 'nesrecomp'-style project; name unverified)",
+        "executable_path": "native_ports/smb1/smb1.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smb1/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/mesen_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the mesen_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": ""
+    },
+    {
+      "id": "smb_lost_levels",
+      "title": "Super Mario Bros.: The Lost Levels",
+      "platform": "Famicom Disk System",
+      "era_group": "2d_classics",
+      "release_year": 1986,
+      "accepted_extensions": [
+        ".fds",
+        ".nes"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "NES/FDS static recompilation (unverified)",
+        "executable_path": "native_ports/smb_lost_levels/smb_lost_levels.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smb_lost_levels/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/mesen_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "Mesen core. .fds dumps need the FDS BIOS (disksys.rom) dumped from your own hardware in RetroArch's system folder - not supplied."
+      },
+      "notes": ""
+    },
+    {
+      "id": "smb2_usa",
+      "title": "Super Mario Bros. 2",
+      "platform": "NES",
+      "era_group": "2d_classics",
+      "release_year": 1988,
+      "accepted_extensions": [
+        ".nes"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "NES static recompilation (unverified)",
+        "executable_path": "native_ports/smb2_usa/smb2_usa.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smb2_usa/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/mesen_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the mesen_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": "The USA/Europe release."
+    },
+    {
+      "id": "smb3",
+      "title": "Super Mario Bros. 3",
+      "platform": "NES",
+      "era_group": "2d_classics",
+      "release_year": 1988,
+      "accepted_extensions": [
+        ".nes"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "NES static recompilation (unverified)",
+        "executable_path": "native_ports/smb3/smb3.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smb3/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/mesen_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the mesen_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": ""
+    },
+    {
+      "id": "smw",
+      "title": "Super Mario World",
+      "platform": "SNES",
+      "era_group": "2d_classics",
+      "release_year": 1990,
+      "accepted_extensions": [
+        ".sfc",
+        ".smc"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "community",
+        "project_hint": "Open-source reverse-engineered PC port of SMW (e.g. snesrev 'smw'; also referred to as a SuperMarioWorld recomp)",
+        "executable_path": "native_ports/smw/smw.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smw/mods",
+        "notes": "Build or obtain the port yourself. It reads data from YOUR smw.sfc at runtime. Check the port's README for its exact exe name and arguments and edit them here."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/snes9x_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the snes9x_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": ""
+    },
+    {
+      "id": "yoshis_island",
+      "title": "Super Mario World 2: Yoshi's Island",
+      "platform": "SNES",
+      "era_group": "2d_classics",
+      "release_year": 1995,
+      "accepted_extensions": [
+        ".sfc",
+        ".smc"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "SNES port/recompilation (unverified)",
+        "executable_path": "native_ports/yoshis_island/yoshis_island.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/yoshis_island/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/snes9x_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "Snes9x core (handles the Super FX 2 chip)."
+      },
+      "notes": ""
+    },
+    {
+      "id": "smas",
+      "title": "Super Mario All-Stars",
+      "platform": "SNES",
+      "era_group": "2d_classics",
+      "release_year": 1993,
+      "accepted_extensions": [
+        ".sfc",
+        ".smc"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Super Mario All-Stars PC port (Darhkfox), one-click install in the app",
+        "executable_path": "native_ports/smas/SuperMarioAllStars.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [],
+        "mod_folder": "native_ports/smas/mods",
+        "notes": "The PC port reads the 1993 USA cartridge (Super Mario All-Stars (USA).sfc). MarioHub puts your linked dump next to it."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/snes9x_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the snes9x_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": "Super Mario Bros., The Lost Levels, Super Mario Bros. 2 and 3 on one cartridge."
+    },
+    {
+      "id": "smas_smw",
+      "title": "Super Mario All-Stars + Super Mario World",
+      "platform": "SNES",
+      "era_group": "2d_classics",
+      "release_year": 1994,
+      "accepted_extensions": [
+        ".sfc",
+        ".smc"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "No native PC port of this cartridge is known",
+        "executable_path": "native_ports/smas_smw/smas_smw.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smas_smw/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/snes9x_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the snes9x_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": "The 1994 cartridge with Super Mario World added. The All-Stars PC ports read the plain All-Stars cartridge, not this one."
+    },
+    {
+      "id": "sml",
+      "title": "Super Mario Land",
+      "platform": "Game Boy",
+      "era_group": "2d_classics",
+      "release_year": 1989,
+      "accepted_extensions": [
+        ".gb",
+        ".gbc"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Game Boy port/recompilation (unverified)",
+        "executable_path": "native_ports/sml/sml.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sml/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/gambatte_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the gambatte_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": ""
+    },
+    {
+      "id": "sml2",
+      "title": "Super Mario Land 2: 6 Golden Coins",
+      "platform": "Game Boy",
+      "era_group": "2d_classics",
+      "release_year": 1992,
+      "accepted_extensions": [
+        ".gb",
+        ".gbc"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Game Boy port/recompilation (unverified)",
+        "executable_path": "native_ports/sml2/sml2.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sml2/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/gambatte_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the gambatte_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": ""
+    },
+    {
+      "id": "sm64",
+      "title": "Super Mario 64",
+      "platform": "Nintendo 64",
+      "era_group": "n64_gc",
+      "release_year": 1996,
+      "accepted_extensions": [
+        ".z64",
+        ".n64",
+        ".v64"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "community",
+        "project_hint": "sm64coopdx / sm64ex-family PC ports (built from the decompilation); a 'super-mario-64-recomp' slot also fits here",
+        "executable_path": "native_ports/sm64/sm64coopdx.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [],
+        "mod_folder": "native_ports/sm64/mods",
+        "notes": "These ports extract assets from YOUR US .z64 ROM (they usually ask for baserom.us.z64 on first launch or at build time). Drop the built port into native_ports/sm64/ and set executable_path. If you use a build script, set build_tool_path and keep {rom} in build_args_template."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/mupen64plus_next_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the mupen64plus_next_libretro.dll core. -f starts fullscreen."
+      },
+      "notes": ""
+    },
+    {
+      "id": "sms",
+      "title": "Super Mario Sunshine",
+      "platform": "GameCube",
+      "era_group": "n64_gc",
+      "release_year": 2002,
+      "accepted_extensions": [
+        ".iso",
+        ".gcm",
+        ".rvz",
+        ".gcz",
+        ".ciso",
+        ".wia"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "GameCube decompilation/port (unverified)",
+        "executable_path": "native_ports/sms/sms.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sms/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "dolphin",
+        "executable_path": "emulators/Dolphin/Dolphin.exe",
+        "core_path": "",
+        "args_template": [
+          "-b",
+          "-C",
+          "Dolphin.Display.Fullscreen=True",
+          "-e",
+          "{rom}"
+        ],
+        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+      },
+      "notes": ""
+    },
+    {
+      "id": "nsmb_ds",
+      "title": "New Super Mario Bros.",
+      "platform": "Nintendo DS",
+      "era_group": "ds_3ds",
+      "release_year": 2006,
+      "accepted_extensions": [
+        ".nds"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "DS port/recompilation (unverified)",
+        "executable_path": "native_ports/nsmb_ds/nsmb_ds.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/nsmb_ds/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "melonds",
+        "executable_path": "emulators/melonDS/melonDS.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "{rom}"
+        ],
+        "notes": "melonDS runs with its built-in FreeBIOS; if you prefer real BIOS/firmware, dump them from your own DS and set them in melonDS."
+      },
+      "notes": ""
+    },
+    {
+      "id": "sm64ds",
+      "title": "Super Mario 64 DS",
+      "platform": "Nintendo DS",
+      "era_group": "ds_3ds",
+      "release_year": 2004,
+      "accepted_extensions": [
+        ".nds"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "DS port/recompilation (unverified)",
+        "executable_path": "native_ports/sm64ds/sm64ds.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sm64ds/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "melonds",
+        "executable_path": "emulators/melonDS/melonDS.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "{rom}"
+        ],
+        "notes": "melonDS runs with its built-in FreeBIOS; if you prefer real BIOS/firmware, dump them from your own DS and set them in melonDS."
+      },
+      "notes": ""
+    },
+    {
+      "id": "sm3dl",
+      "title": "Super Mario 3D Land",
+      "platform": "Nintendo 3DS",
+      "era_group": "ds_3ds",
+      "release_year": 2011,
+      "accepted_extensions": [
+        ".3ds",
+        ".cci",
+        ".cxi",
+        ".3dsx"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "3DS port/recompilation (unverified)",
+        "executable_path": "native_ports/sm3dl/sm3dl.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sm3dl/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "azahar",
+        "executable_path": "emulators/Azahar/azahar.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "{rom}"
+        ],
+        "notes": "Azahar (Citra lineage). Needs a decrypted dump of your own cartridge. If your build names the exe differently (e.g. citra-qt.exe), change executable_path."
+      },
+      "notes": ""
+    },
+    {
+      "id": "nsmb_wii",
+      "title": "New Super Mario Bros. Wii",
+      "platform": "Wii",
+      "era_group": "wii_wiiu",
+      "release_year": 2009,
+      "accepted_extensions": [
+        ".iso",
+        ".wbfs",
+        ".rvz",
+        ".wia",
+        ".ciso",
+        ".gcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "NSMB Wii recompilation (name/availability unverified)",
+        "executable_path": "native_ports/nsmb_wii/nsmb_wii.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/nsmb_wii/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "dolphin",
+        "executable_path": "emulators/Dolphin/Dolphin.exe",
+        "core_path": "",
+        "args_template": [
+          "-b",
+          "-C",
+          "Dolphin.Display.Fullscreen=True",
+          "-e",
+          "{rom}"
+        ],
+        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+      },
+      "notes": ""
+    },
+    {
+      "id": "smg",
+      "title": "Super Mario Galaxy",
+      "platform": "Wii",
+      "era_group": "wii_wiiu",
+      "release_year": 2007,
+      "accepted_extensions": [
+        ".iso",
+        ".wbfs",
+        ".rvz",
+        ".wia",
+        ".ciso",
+        ".gcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Wii port/recompilation (unverified)",
+        "executable_path": "native_ports/smg/smg.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smg/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "dolphin",
+        "executable_path": "emulators/Dolphin/Dolphin.exe",
+        "core_path": "",
+        "args_template": [
+          "-b",
+          "-C",
+          "Dolphin.Display.Fullscreen=True",
+          "-e",
+          "{rom}"
+        ],
+        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+      },
+      "notes": ""
+    },
+    {
+      "id": "smg2",
+      "title": "Super Mario Galaxy 2",
+      "platform": "Wii",
+      "era_group": "wii_wiiu",
+      "release_year": 2010,
+      "accepted_extensions": [
+        ".iso",
+        ".wbfs",
+        ".rvz",
+        ".wia",
+        ".ciso",
+        ".gcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Wii port/recompilation (unverified)",
+        "executable_path": "native_ports/smg2/smg2.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smg2/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "dolphin",
+        "executable_path": "emulators/Dolphin/Dolphin.exe",
+        "core_path": "",
+        "args_template": [
+          "-b",
+          "-C",
+          "Dolphin.Display.Fullscreen=True",
+          "-e",
+          "{rom}"
+        ],
+        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+      },
+      "notes": ""
+    },
+    {
+      "id": "nsmbu",
+      "title": "New Super Mario Bros. U",
+      "platform": "Wii U",
+      "era_group": "wii_wiiu",
+      "release_year": 2012,
+      "accepted_extensions": [
+        ".wud",
+        ".wux",
+        ".wua",
+        ".rpx"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Wii U port/recompilation (unverified)",
+        "executable_path": "native_ports/nsmbu/nsmbu.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/nsmbu/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "cemu",
+        "executable_path": "emulators/Cemu/Cemu.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "-g",
+          "{rom}"
+        ],
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+      },
+      "notes": ""
+    },
+    {
+      "id": "sm3dw",
+      "title": "Super Mario 3D World",
+      "platform": "Wii U",
+      "era_group": "wii_wiiu",
+      "release_year": 2013,
+      "accepted_extensions": [
+        ".wud",
+        ".wux",
+        ".wua",
+        ".rpx"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Wii U port/recompilation (unverified)",
+        "executable_path": "native_ports/sm3dw/sm3dw.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sm3dw/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "cemu",
+        "executable_path": "emulators/Cemu/Cemu.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "-g",
+          "{rom}"
+        ],
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+      },
+      "notes": ""
+    },
+    {
+      "id": "nslu",
+      "title": "New Super Luigi U",
+      "platform": "Wii U",
+      "era_group": "wii_wiiu",
+      "release_year": 2013,
+      "accepted_extensions": [
+        ".wud",
+        ".wux",
+        ".wua",
+        ".rpx"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "No native PC port is known",
+        "executable_path": "native_ports/nslu/nslu.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/nslu/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "cemu",
+        "executable_path": "emulators/Cemu/Cemu.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "-g",
+          "{rom}"
+        ],
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+      },
+      "notes": "The standalone disc or the add-on for New Super Mario Bros. U; link the dump you made."
+    },
+    {
+      "id": "smo",
+      "title": "Super Mario Odyssey",
+      "platform": "Nintendo Switch",
+      "era_group": "switch",
+      "release_year": 2017,
+      "accepted_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": true,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Switch static recompilation (e.g. 'super-odyssey-pc-recomp' / 'SwitchRecomp'; names unverified)",
+        "executable_path": "native_ports/smo/smo.exe",
+        "build_tool_path": "",
+        "build_args_template": [
+          "--input",
+          "{rom}",
+          "--keys",
+          "{keys}",
+          "--out",
+          "{exe_dir}"
+        ],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smo/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
+      },
+      "emulator_fallback": {
+        "runner_type": "ryujinx",
+        "executable_path": "emulators/Ryujinx/Ryujinx.exe",
+        "core_path": "",
+        "args_template": [
+          "--fullscreen",
+          "{rom}"
+        ],
+        "keys_install_dir": "emulators/Ryujinx/portable/system",
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+      },
+      "notes": ""
+    },
+    {
+      "id": "smb_wonder",
+      "title": "Super Mario Bros. Wonder",
+      "platform": "Nintendo Switch",
+      "era_group": "switch",
+      "release_year": 2023,
+      "accepted_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": true,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Switch static recompilation (e.g. 'SuperWonders' / 'SwitchRecomp'; names unverified)",
+        "executable_path": "native_ports/smb_wonder/smb_wonder.exe",
+        "build_tool_path": "",
+        "build_args_template": [
+          "--input",
+          "{rom}",
+          "--keys",
+          "{keys}",
+          "--out",
+          "{exe_dir}"
+        ],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/smb_wonder/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
+      },
+      "emulator_fallback": {
+        "runner_type": "ryujinx",
+        "executable_path": "emulators/Ryujinx/Ryujinx.exe",
+        "core_path": "",
+        "args_template": [
+          "--fullscreen",
+          "{rom}"
+        ],
+        "keys_install_dir": "emulators/Ryujinx/portable/system",
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+      },
+      "notes": ""
+    },
+    {
+      "id": "sm3dw_bf",
+      "title": "Super Mario 3D World + Bowser's Fury",
+      "platform": "Nintendo Switch",
+      "era_group": "switch",
+      "release_year": 2021,
+      "accepted_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": true,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Switch static recompilation (e.g. 'SwitchRecomp'; unverified)",
+        "executable_path": "native_ports/sm3dw_bf/sm3dw_bf.exe",
+        "build_tool_path": "",
+        "build_args_template": [
+          "--input",
+          "{rom}",
+          "--keys",
+          "{keys}",
+          "--out",
+          "{exe_dir}"
+        ],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sm3dw_bf/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
+      },
+      "emulator_fallback": {
+        "runner_type": "ryujinx",
+        "executable_path": "emulators/Ryujinx/Ryujinx.exe",
+        "core_path": "",
+        "args_template": [
+          "--fullscreen",
+          "{rom}"
+        ],
+        "keys_install_dir": "emulators/Ryujinx/portable/system",
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+      },
+      "notes": ""
+    },
+    {
+      "id": "nsmbud",
+      "title": "New Super Mario Bros. U Deluxe",
+      "platform": "Nintendo Switch",
+      "era_group": "switch",
+      "release_year": 2019,
+      "accepted_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": true,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "No native PC port of the Switch version is known (the NSMBU Recomp is for the Wii U disc)",
+        "executable_path": "native_ports/nsmbud/nsmbud.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/nsmbud/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "ryujinx",
+        "executable_path": "emulators/Ryujinx/Ryujinx.exe",
+        "core_path": "",
+        "args_template": [
+          "--fullscreen",
+          "{rom}"
+        ],
+        "keys_install_dir": "emulators/Ryujinx/portable/system",
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+      },
+      "notes": "Includes New Super Luigi U."
+    },
+    {
+      "id": "sm3das",
+      "title": "Super Mario 3D All-Stars",
+      "platform": "Nintendo Switch",
+      "era_group": "switch",
+      "release_year": 2020,
+      "accepted_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": true,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "No native PC port of the collection is known",
+        "executable_path": "native_ports/sm3das/sm3das.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sm3das/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "ryujinx",
+        "executable_path": "emulators/Ryujinx/Ryujinx.exe",
+        "core_path": "",
+        "args_template": [
+          "--fullscreen",
+          "{rom}"
+        ],
+        "keys_install_dir": "emulators/Ryujinx/portable/system",
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+      },
+      "notes": "Super Mario 64, Sunshine and Galaxy. The PC ports of those games need the original N64/GameCube/Wii dumps, not this collection."
+    }
+  ]
+}
