@@ -4,7 +4,7 @@
 
 **[⬇ Download MarioHub for Windows](https://github.com/martinnicev/MarioHub/releases/latest)** · [Project page](https://martinnicev.github.io/MarioHub/) · [Is it safe?](SECURITY.md)
 
-> **Safe by design:** portable (no installer, no registry), no telemetry, open source, built publicly by GitHub Actions with a signed build attestation and SHA-256 checksums. Every port it installs is pinned to one release and checksum-verified. [How to verify →](SECURITY.md)
+> **Safe by design:** portable (no installer, no registry), no telemetry, open source, built publicly by GitHub Actions with a signed build attestation and SHA-256 checksums. Every port it installs is pinned to one release and checksum-verified. [How to verify →](SECURITY.md) · [Code signing policy](CODE_SIGNING.md)
 
 ![MarioHub: find your games, set them up, play](docs/img/tour.gif)
 
