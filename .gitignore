@@ -14,3 +14,4 @@ native_ports/*
 !native_ports/README.txt
 logs/
 *.log
+tools/controller_e2e/saved.json

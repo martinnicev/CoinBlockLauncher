@@ -9,6 +9,7 @@ Layout:
   games      per game: file, keys, mode, bypass_hash_check, native (overrides)
   runners    per emulator runner_type: {"executable_path", "args_template"}
   cores      per libretro core file name: {"path"}
+  controllers per pad SDL GUID: {"name", "bindings"} from the controller wizard
 """
 from __future__ import annotations
 
@@ -30,14 +31,14 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "show_advanced": False,           # paths, arguments, hashes and folders; off = simple mode
 }
 
-SECTIONS = ("games", "runners", "cores")
+SECTIONS = ("games", "runners", "cores", "controllers")
 
 
 class State:
     def __init__(self, path: Path | None = None):
         self.path = path or paths.state_path()
         self._lock = threading.RLock()
-        self.data: dict[str, Any] = {"settings": dict(DEFAULT_SETTINGS), "games": {}, "runners": {}, "cores": {}}
+        self.data: dict[str, Any] = {"settings": dict(DEFAULT_SETTINGS), "games": {}, "runners": {}, "cores": {}, "controllers": {}}
         self.load()
 
     def load(self) -> None:
@@ -148,3 +149,17 @@ class State:
                 g.pop("native", None)
             self.save()
             return dict(n)
+
+    # ---- non-standard controllers mapped in the app (see controllers.py) ----
+    def controllers(self) -> dict[str, Any]:
+        with self._lock:
+            return {k: dict(v) for k, v in self.data["controllers"].items() if isinstance(v, dict)}
+
+    def set_controller(self, guid: str, record: dict[str, Any] | None) -> None:
+        with self._lock:
+            guid = (guid or "").lower()
+            if record:
+                self.data["controllers"][guid] = record
+            else:
+                self.data["controllers"].pop(guid, None)
+            self.save()

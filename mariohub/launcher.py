@@ -316,8 +316,10 @@ class ProcessManager:
         logf.flush()
         try:
             # No console window: output goes to the log. Game windows still show normally.
+            # cmd["env"]: extra controller mappings (controllers.launch_env); None = inherit
             proc = subprocess.Popen(cmd["argv"], cwd=cmd["cwd"], stdout=logf, stderr=subprocess.STDOUT,
-                                    stdin=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW if IS_WINDOWS else 0)
+                                    stdin=subprocess.DEVNULL, env=cmd.get("env"),
+                                    creationflags=CREATE_NO_WINDOW if IS_WINDOWS else 0)
         except OSError as exc:
             logf.close()
             raise LaunchError(f"Could not start: {exc}") from exc

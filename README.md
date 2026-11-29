@@ -25,6 +25,8 @@ You only need **`MarioHub.exe`**. No Python, no installer, no editing JSON or fo
 
 Already have emulators or ports? Use **I already have emulators or ports** on the first screen and pick their folder. Prefer full control? **Set it up myself** shows the manual steps, turns on advanced options and opens Emulators & Ports. Skipped the start screen? The library shows a **Find my games** banner until a game is linked.
 
+Off-brand controller (like a USB N64 pad) not working in a game? **Settings → Controllers** maps it once, with no driver or admin rights needed, so it also works on school PCs.
+
 The app starts in **simple mode**: file paths, launch arguments, hashes and data folders stay hidden. Turn on **Settings → Show advanced options** to see them.
 
 Games, ports and emulators start without a black console window; their output goes to `user_files\_mariohub\logs\`.
@@ -75,6 +77,7 @@ MarioHub\
 │   ├─ ingest.py             BYOF ingestion: ext check, zip, hash, copy/link, prod.keys
 │   ├─ sysfiles.py           BIOS / keys / firmware checklist (checks + copies files the player picks)
 │   ├─ autoconfig.py         controller + fullscreen setup (RetroArch, Dolphin), guided steps for the rest
+│   ├─ controllers.py        off-brand pad wizard (pygame/SDL) + SDL_GAMECONTROLLERCONFIG for launched games
 │   ├─ launcher.py           native-first mode logic, arg templates, processes, setup logs
 │   └─ api.py                JS ⇄ Python bridge (pywebview)
 ├─ ui\                       ← HTML/CSS/JS dashboard, wizard and setup screen (bundled into the exe)

@@ -438,3 +438,11 @@ body.simple .adv { display: none !important; }
 .qs-diy { text-align: left; margin: 4px 0 6px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.45; }
 .qs-diy li::marker { color: #ffc93d; font-weight: 800; }
 .qs-diy code { background: rgba(255,255,255,.1); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+
+/* Controllers window */
+.pad-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pad-row .pad-name { flex: 1; min-width: 0; }
+.pad-row .pad-name small { display: block; color: var(--muted); font-size: 12px; }
+.pad-wiz { text-align: center; padding: 18px 0 4px; }
+.pad-prompt { font-size: 26px; font-weight: 800; margin: 10px 0 6px; }
+.pad-wiz .modal-actions { justify-content: center; }

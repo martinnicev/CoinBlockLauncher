@@ -204,6 +204,26 @@
       if (rt === "dolphin") return { ok: true, result: { auto: true, done: true, message: "Dolphin: controller layout written.", layout: LAYOUT, steps: [] } };
       return { ok: true, result: { auto: false, done: false, message: "", steps: GUIDED[rt] || [] } };
     },
+    // Controllers window: one fake off-brand pad; the "wizard" advances on its own.
+    _pads: { mapped: false, wiz: null, result: null },
+    _padState() {
+      const P = this._pads;
+      if (P.wiz) {
+        P.wiz.ticks++;
+        if (P.wiz.ticks % 8 === 0) P.wiz.step++;
+        if (P.wiz.step > 16) { P.wiz = null; P.mapped = true; P.result = { ok: true, message: "Saved: Controller now works in games MarioHub starts." }; }
+      }
+      const wizard = P.wiz ? { device: "Controller", step: P.wiz.step, total: 16, prompt: "Press A", phase: P.wiz.ticks % 8 < 2 ? "release" : "listen", mapped: P.wiz.step - 1 } : null;
+      return { ok: true, running: true, error: "", wizard, result: P.result, saved: [],
+        devices: [{ id: 0, name: "Controller", guid: "03000000790000000600000000000000", buttons: 13, axes: 4, hats: 1, standard: false, mapped: P.mapped }] };
+    },
+    async controllers_open() { return this._padState(); },
+    async controllers_poll() { return this._padState(); },
+    async controllers_map() { this._pads.result = null; this._pads.wiz = { step: 1, ticks: 0 }; return { ok: true }; },
+    async controllers_skip() { if (this._pads.wiz) this._pads.wiz.step++; return { ok: true }; },
+    async controllers_cancel() { if (this._pads.wiz) { this._pads.wiz = null; this._pads.result = { ok: false, message: "Cancelled." }; } return { ok: true }; },
+    async controllers_forget() { this._pads.mapped = false; return this._padState(); },
+    async controllers_close() { return { ok: true }; },
     async open_runner(rt) { return runnerFound(rt) ? { ok: true } : { ok: false, error: "Install or pick the emulator first." }; },
     async installs_running() { return { ok: true, keys: [] }; },
     _fakeInstall(key, finish) {

@@ -57,6 +57,16 @@ Missing "Needed" items also show in the bar above the library with an **Add** bu
 
 Files MarioHub changes are backed up first as `<name>.mariohub.bak`.
 
+### Off-brand controllers (USB N64 pads and the like)
+
+Cheap DirectInput pads show up in Windows but most ports ignore them, because SDL (which most ports and recomps use for input) has no mapping for them. **Settings → Controllers → Map** fixes that without installing anything:
+
+1. Press each button when MarioHub asks (Enter skips a button your pad doesn't have), then push the stick right and up.
+2. The mapping is saved in `state.json` under the pad's SDL GUID.
+3. Every game MarioHub starts gets it in `SDL_GAMECONTROLLERCONFIG`, so the pad shows up as a normal controller.
+
+No driver, no virtual pad and no admin rights, so it also works on locked-down PCs (school, library). N64 layout: A → A, B → X, Z → left trigger, L/R → shoulders, C buttons → right stick, stick → left stick. Limit: games that only read XInput (Xbox) pads won't see the mapping.
+
 MarioHub never downloads games, BIOS, firmware or keys. Only these hosts are allowed: github.com, api.github.com, objects.githubusercontent.com, release-assets.githubusercontent.com, buildbot.libretro.com, dl.dolphin-emu.org, git.ryujinx.app.
 
 **Where choices are stored:** `user_files\_mariohub\state.json`. The manifest is never changed. When launching, MarioHub uses, in order: the path you picked (any folder, any drive) → the manifest's default path next to the exe → *not configured*. Picks inside the MarioHub folder are saved relative to it, so the whole folder can move to another drive.

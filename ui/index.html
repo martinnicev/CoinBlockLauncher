@@ -161,6 +161,8 @@
           <option value="auto">Auto</option><option value="copy">Always copy</option>
           <option value="hardlink">Hardlink</option><option value="reference">Reference in place</option>
         </select></div>
+      <div class="s-row"><div><b>Controllers</b><p>Off-brand pad (like a USB N64 controller) not working in games? Map it once here.</p></div>
+        <div class="s-btns"><button class="btn small" id="sPads" data-snav>Set up…</button></div></div>
       <div class="s-row"><div><b>Emulators &amp; native ports</b><p>Point MarioHub at your emulators, RetroArch cores and ports.</p></div>
         <div class="s-btns"><button class="btn small" id="sSetup" data-snav>Open…</button><button class="btn small" id="sWizard" data-snav>Quick start</button></div></div>
       <div class="s-folders adv">
@@ -277,6 +279,28 @@
   </div>
 
   <!-- Keys prompt -->
+  <!-- Controllers (non-standard pads -> SDL mapping for games MarioHub starts) -->
+  <div id="pads" class="modal hidden" role="dialog" aria-labelledby="pdTitle">
+    <div class="modal-card">
+      <h2 id="pdTitle">Controllers</h2>
+      <p class="muted">Xbox-style pads work as they are. For anything else, press <i>Map</i> and press each button when asked. MarioHub hands the mapping to every game it starts, so nothing has to be installed and it works without admin rights.</p>
+      <div id="padList"></div>
+      <div id="padWiz" class="pad-wiz hidden">
+        <div class="pad-dev muted" id="pwDev"></div>
+        <div class="pad-prompt" id="pwPrompt"></div>
+        <div class="pad-step muted" id="pwStep"></div>
+        <div class="modal-actions">
+          <button class="btn" id="pwCancel" data-pnav>Cancel</button>
+          <button class="btn" id="pwSkip" data-pnav>Skip (Enter)</button>
+        </div>
+      </div>
+      <p class="fineprint">Works in ports and recomps that read controllers through SDL (most of them). A game that only reads Xbox (XInput) pads won't see it.</p>
+      <div class="modal-actions" id="padActions">
+        <button class="btn primary" id="pdClose" data-pnav>Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="keysPrompt" class="modal hidden" role="dialog">
     <div class="modal-card narrow">
       <h2>prod.keys needed</h2>
