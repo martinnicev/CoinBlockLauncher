@@ -2,7 +2,9 @@
 
 [![Build](https://github.com/martinnicev/MarioHub/actions/workflows/build.yml/badge.svg)](https://github.com/martinnicev/MarioHub/actions/workflows/build.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-**[⬇ Download MarioHub for Windows](https://github.com/martinnicev/MarioHub/releases/latest)** · [Project page](https://martinnicev.github.io/MarioHub/)
+**[⬇ Download MarioHub for Windows](https://github.com/martinnicev/MarioHub/releases/latest)** · [Project page](https://martinnicev.github.io/MarioHub/) · [Is it safe?](SECURITY.md)
+
+> **Safe by design:** portable (no installer, no registry), no telemetry, open source, built publicly by GitHub Actions with a signed build attestation and SHA-256 checksums. [How to verify →](SECURITY.md)
 
 ![MarioHub quick start](docs/img/start.png)
 
