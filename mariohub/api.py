@@ -491,7 +491,7 @@ class Api:
             return self._err(self._manifest_error or "manifest not loaded")
         return self._ok(needed=self._needed(scope))
 
-    def install_needed(self, scope: Any = "linked", community: bool = True) -> dict[str, Any]:
+    def install_needed(self, scope: Any = "linked", community: bool = False) -> dict[str, Any]:
         """One press: native ports first, then any emulator / core still missing (and the VC++ runtime)."""
         if not self._manifest:
             return self._err(self._manifest_error or "manifest not loaded")
@@ -713,6 +713,22 @@ class Api:
             return self._ok(key=self._installs.install_port(game_id, int(index)))
         except installer.InstallError as exc:
             return self._err(str(exc))
+
+    def port_trust(self, game_id: str, index: int = 0) -> dict[str, Any]:
+        """Public facts about a port's GitHub repo (age, stars, last change), shown before an unreviewed install."""
+        self._game(game_id)
+        lst = catalog.ports(game_id)
+        i = int(index)
+        if not (0 <= i < len(lst)):
+            return self._err("Unknown port.")
+        p = lst[i]
+        pinned = (p["install"] or {}).get("tag", "")
+        try:
+            info = installer.repo_info(p["repo"])
+        except Exception:  # offline / rate limited: still let the player decide, just without the numbers
+            return self._ok(trust={"repo": p["repo"], "pinned_tag": pinned, "unknown": True,
+                                   "warning": "MarioHub couldn't reach GitHub to check this project."})
+        return self._ok(trust=info | {"pinned_tag": pinned, "warning": installer.trust_warning(info)})
 
     def installs_running(self) -> dict[str, Any]:
         return self._ok(keys=self._installs.busy())

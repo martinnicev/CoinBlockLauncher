@@ -115,11 +115,22 @@ class OnePressInstallTests(Base):
         api._state.update_game("smo", file={"path": "x"})
         with mock.patch.object(api._installs, "install_runner", side_effect=lambda rt: f"runner:{rt}") as m, \
              mock.patch.object(api._installs, "install_port", side_effect=lambda g, i: f"native:{g}") as mp:
-            r = api.install_needed("linked")
+            r = api.install_needed("linked", True)
         # SMW: port. Galaxy: Nebula is a setup program, so Dolphin. Odyssey: port + Ryujinx backup (needs ExeFS/RomFS).
         self.assertEqual(sorted(r["keys"]), ["native:smo", "native:smw", "runner:dolphin", "runner:ryujinx"])
         self.assertEqual(m.call_count, 2)
         self.assertEqual(mp.call_count, 2)
+
+    def test_install_needed_defaults_to_proven_only(self):
+        from mariohub.api import Api
+        api = Api(emit_js=lambda s: None)
+        api._state.update_game("smw", file={"path": "x"})
+        api._state.update_game("smo", file={"path": "x"})
+        with mock.patch.object(api._installs, "install_runner", side_effect=lambda rt: f"runner:{rt}"), \
+             mock.patch.object(api._installs, "install_port", side_effect=lambda g, i: f"native:{g}") as mp:
+            r = api.install_needed("linked")
+        self.assertEqual(mp.call_count, 0)  # both games only have unreviewed one-click ports
+        self.assertEqual(sorted(r["keys"]), ["runner:retroarch", "runner:ryujinx"])
 
 
 class GithubFallbackTests(unittest.TestCase):

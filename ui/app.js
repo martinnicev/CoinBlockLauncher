@@ -164,19 +164,29 @@
     }
     return false;
   }
+  function trustText(t) {
+    let msg = "This is a newer community build MarioHub hasn't reviewed.";
+    if (t && !t.unknown) {
+      const age = t.age_days == null ? "" : t.age_days >= 365 ? `${Math.floor(t.age_days / 365)} yr old` : `${t.age_days} days old`;
+      msg += ` ${t.repo}: ${[age, `${t.stars} ★`].filter(Boolean).join(", ")}.`;
+    }
+    if (t && t.warning) msg += ` ${t.warning}`;
+    if (t && t.pinned_tag) msg += ` MarioHub installs only release ${t.pinned_tag} and checks its SHA-256.`;
+    return msg + " Press again to install.";
+  }
   function askCommunity(n) {
     return new Promise((resolve) => {
-      $("#cpText").textContent = `${n} of the native ports are newer community builds that MarioHub hasn't reviewed. They're downloaded from each project's own GitHub release. Install them, or use proven ports and emulators only?`;
+      $("#cpText").textContent = `${n} of the native ports are newer community builds that MarioHub hasn't reviewed. MarioHub installs only the exact release it pinned and checks its SHA-256, but it can't vouch for what the code does. Install them too, or stick with proven ports and emulators?`;
       $("#communityPrompt").classList.remove("hidden");
       const done = (v) => { $("#communityPrompt").classList.add("hidden"); resolve(v); };
       $("#cpYes").onclick = () => done(true);
       $("#cpNo").onclick = () => done(false);
-      $("#cpYes").focus();
+      $("#cpNo").focus();  // proven only is the safe default
     });
   }
   async function installNeeded(scope) {
     const pre = await call("get_needed", scope);
-    let community = true;
+    let community = false;
     if (pre.ok && pre.needed.unvetted > 0) community = await askCommunity(pre.needed.unvetted);
     const r = await call("install_needed", scope, community);
     if (!r.ok) { toast(r.error, "error", 8000); return; }
@@ -778,7 +788,8 @@
         S.armed = `${key}:${b.dataset.idx}`;
         b.textContent = "Install anyway?";
         b.classList.add("danger");
-        toast("This is a newer community build MarioHub hasn't reviewed. Press again to download it from its GitHub release.", "info", 9000);
+        const t = await call("port_trust", b.dataset.game, Number(b.dataset.idx));
+        toast(trustText(t.ok ? t.trust : null), t.ok && t.trust.warning ? "error" : "info", 12000);
         return true;
       }
       S.armed = null;
@@ -977,7 +988,8 @@
     const pre = all.length ? await call("get_needed", all.map((m) => m.game_id)) : null;
     const unv = pre && pre.ok ? pre.needed.unvetted : 0;
     $("#qsCommRow").classList.toggle("hidden", !unv);
-    $("#qsCommText").textContent = `${unv} of these game${unv === 1 ? " has" : "s have"} a new fan-made PC version from its project's own GitHub page. Untick to use an emulator for ${unv === 1 ? "it" : "those"} instead.`;
+    $("#qsComm").checked = false;  // unreviewed ports are opt-in
+    $("#qsCommText").textContent = `${unv} of these game${unv === 1 ? " has" : "s have"} a new fan-made PC version MarioHub hasn't reviewed. Tick to use ${unv === 1 ? "it" : "them"} instead of an emulator. MarioHub installs only the pinned release and checks its checksum.`;
     S.qsFoundCount = found.length;
     wizardGo(2);
   }
