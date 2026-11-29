@@ -20,7 +20,7 @@ class NativeFirstTests(Base):
         folder = self.tmp / "native_ports" / "sm3dl"
         folder.mkdir(parents=True)
         (folder / "build.cmd").write_text("@echo off")
-        idx = catalog.best_port("sm3dl")
+        idx = catalog.best_port("sm3dl", allow_unvetted=True)
         installer.configure_port(api._state, "sm3dl", idx, catalog.ports("sm3dl")[idx], folder)
         api._state.update_game("sm3dl", file={"path": str(self.fake_dump("game.3ds"))})
         g = api._game("sm3dl")
@@ -56,10 +56,9 @@ class NativeFirstTests(Base):
         from mariohub import installer
         api = self.api()
         port = installer.catalog.ports("sms")[0]
-        def fake_dl(key, url, dest, label):
+        def fake_dl(key, url, dest, label, sha=None):
             dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(b"MZ"); return dest
-        with mock.patch.object(installer, "resolve_url", return_value="https://github.com/x/y/releases/download/v1/SMS-Launcher-1.2.0-win-portable.exe"), \
-             mock.patch.object(api._installs, "_download", side_effect=fake_dl):
+        with mock.patch.object(api._installs, "_download", side_effect=fake_dl):
             res = api._installs._do_port("native:sms", "sms", port, 0)
         self.assertTrue(res["path"].endswith("win-portable.exe"))
         self.assertIn("First start", res["message"])
@@ -69,10 +68,9 @@ class NativeFirstTests(Base):
         from mariohub import installer
         api = self.api()
         port = installer.catalog.ports("smg")[0]
-        def fake_dl(key, url, dest, label):
+        def fake_dl(key, url, dest, label, sha=None):
             dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(b"MZ"); return dest
-        with mock.patch.object(installer, "resolve_url", return_value="https://github.com/x/y/releases/download/v1/Nebula-Beta-Setup.exe"), \
-             mock.patch.object(api._installs, "_download", side_effect=fake_dl), \
+        with mock.patch.object(api._installs, "_download", side_effect=fake_dl), \
              mock.patch.object(installer, "open_program") as op:
             res = api._installs._do_port("native:smg", "smg", port, 0)
         self.assertTrue(res["needs_pick"]); op.assert_called_once()

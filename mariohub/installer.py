@@ -1,9 +1,10 @@
 """One-click installs of emulators, libretro cores and native ports.
 
 Downloads only the official Windows builds listed in catalog.py, from the hosts
-in catalog.ALLOWED_HOSTS, into MarioHub's own emulators/ and native_ports/
-folders, unpacks them and points MarioHub at the exe. It never downloads games,
-BIOS, firmware or keys.
+in catalog.ALLOWED_HOSTS. Native ports are pinned to one reviewed release and
+checked against its SHA-256 before anything is unpacked or run. Files go into
+MarioHub's own emulators/ and native_ports/ folders; it unpacks them and points
+MarioHub at the exe. It never downloads games, BIOS, firmware or keys.
 
 Runs on a background thread and reports through events:
     {"type": "install_progress", "key", "percent", "message"}
@@ -11,6 +12,7 @@ Runs on a background thread and reports through events:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -18,6 +20,7 @@ import shutil
 import subprocess
 import tarfile
 import threading
+import time
 import urllib.parse
 import urllib.request
 import zipfile
@@ -49,11 +52,42 @@ def _open(url: str, timeout: float = 30):
     return resp
 
 
-def resolve_url(install: dict[str, Any]) -> str:
+def resolve_download(install: dict[str, Any]) -> tuple[str, Optional[str]]:
+    """(url, expected sha256 or None) for an install entry.
+
+    A pinned port (tag + asset_name + sha256 in catalog.PORT_PINS) always downloads
+    exactly that reviewed file. Anything else uses the newest matching release and,
+    when GitHub publishes a digest for that asset, checks against it."""
+    if install.get("sha256") and install.get("tag") and install.get("asset_name"):
+        url = (f"https://github.com/{install['repo']}/releases/download/"
+               f"{urllib.parse.quote(install['tag'])}/{urllib.parse.quote(install['asset_name'])}")
+        return url, install["sha256"].lower()
+    if install["kind"] == "url":
+        return install["url"], (install.get("sha256") or None)
+    rx = re.compile(install["asset"], re.I)
+    try:
+        with _open(f"https://api.github.com/repos/{install['repo']}/releases?per_page=5", 20) as r:
+            releases = json.loads(r.read().decode("utf-8"))
+        for rel in releases:
+            if rel.get("draft"):
+                continue
+            for a in rel.get("assets", []):
+                if rx.search(a.get("name", "")):
+                    digest = a.get("digest") or ""
+                    sha = digest.split(":", 1)[1].lower() if digest.startswith("sha256:") else None
+                    return a["browser_download_url"], sha
+    except Exception:
+        pass
+    return resolve_url(install, skip_api=True), None
+
+
+def resolve_url(install: dict[str, Any], skip_api: bool = False) -> str:
     """Newest matching asset of a GitHub release, else the pinned URL."""
     if install["kind"] == "url":
         return install["url"]
     rx = re.compile(install["asset"], re.I)
+    if skip_api:
+        return _resolve_from_page(install, rx)
     try:
         with _open(f"https://api.github.com/repos/{install['repo']}/releases?per_page=5", 20) as r:
             releases = json.loads(r.read().decode("utf-8"))
@@ -65,6 +99,10 @@ def resolve_url(install: dict[str, Any]) -> str:
                     return a["browser_download_url"]
     except Exception:
         pass
+    return _resolve_from_page(install, rx)
+
+
+def _resolve_from_page(install: dict[str, Any], rx: "re.Pattern[str]") -> str:
     # API refused (rate limit / offline API): read the public release page instead
     try:
         with _open(f"https://github.com/{install['repo']}/releases/latest", 20) as r:
@@ -81,6 +119,42 @@ def resolve_url(install: dict[str, Any]) -> str:
     if install.get("pinned_url"):
         return install["pinned_url"]
     raise InstallError("Couldn't find a Windows download in the latest releases. Use the download page instead.")
+
+
+# ------------------------------------------------------------------ repo trust
+_TRUST_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+
+
+def repo_info(repo: str) -> dict[str, Any]:
+    """Public facts about a port's GitHub repo, shown before an unreviewed install:
+    how old it is, its stars, when it last changed, and whether it's archived."""
+    hit = _TRUST_CACHE.get(repo)
+    if hit and time.time() - hit[0] < 3600:
+        return hit[1]
+    with _open(f"https://api.github.com/repos/{repo}", 20) as r:
+        d = json.loads(r.read().decode("utf-8"))
+    from datetime import datetime, timezone
+    created = d.get("created_at") or ""
+    age_days = None
+    if created:
+        age_days = (datetime.now(timezone.utc) - datetime.fromisoformat(created.replace("Z", "+00:00"))).days
+    info = {"repo": repo, "created_at": created, "age_days": age_days,
+            "stars": int(d.get("stargazers_count") or 0), "pushed_at": d.get("pushed_at") or "",
+            "archived": bool(d.get("archived")), "owner": (d.get("owner") or {}).get("login", "")}
+    _TRUST_CACHE[repo] = (time.time(), info)
+    return info
+
+
+def trust_warning(info: dict[str, Any]) -> str:
+    """One plain sentence on what looks risky about a repo, or '' when nothing does."""
+    flags = []
+    if info.get("age_days") is not None and info["age_days"] < 30:
+        flags.append(f"the project is only {info['age_days']} days old")
+    if info.get("stars", 0) < 10:
+        flags.append(f"it has {info.get('stars', 0)} stars")
+    if info.get("archived"):
+        flags.append("it's archived")
+    return ("Be careful: " + " and ".join(flags) + ".") if flags else ""
 
 
 # ------------------------------------------------------------------ unpacking
@@ -254,10 +328,12 @@ class InstallManager:
         self._emit({"type": "install_progress", "key": key,
                     "percent": None if percent is None else round(percent, 1), "message": message})
 
-    def _download(self, key: str, url: str, dest: Path, label: str) -> Path:
+    def _download(self, key: str, url: str, dest: Path, label: str,
+                  expected_sha256: Optional[str] = None) -> Path:
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_suffix(dest.suffix + ".part")
         self._progress(key, 0, f"Downloading {label}…")
+        h = hashlib.sha256()
         with _open(url, 60) as r, open(tmp, "wb") as f:
             total = int(r.headers.get("Content-Length") or 0)
             got, last = 0, -5.0
@@ -266,12 +342,18 @@ class InstallManager:
                 if not buf:
                     break
                 f.write(buf)
+                h.update(buf)
                 got += len(buf)
                 if total:
                     pct = got * 100 / total
                     if pct - last >= 2:
                         last = pct
                         self._progress(key, pct, f"Downloading {label}… {got // 1048576} / {total // 1048576} MB")
+        if expected_sha256 and h.hexdigest() != expected_sha256.lower():
+            tmp.unlink(missing_ok=True)
+            raise InstallError(f"{label} didn't match its known checksum, so MarioHub deleted it and "
+                               "stopped. The file on GitHub may have been replaced. Use the release page "
+                               "only if you trust it.")
         tmp.replace(dest)
         return dest
 
@@ -286,10 +368,10 @@ class InstallManager:
 
     def _do_runner(self, key: str, rt: str, info: dict[str, Any]) -> dict[str, Any]:
         ins = info["install"]
-        url = resolve_url(ins)
+        url, sha = resolve_download(ins)
         folder = paths.base_dir() / "emulators" / ins["folder"]
         dl = paths.base_dir() / "emulators" / "_downloads" / Path(urllib.parse.urlparse(url).path).name
-        self._download(key, url, dl, info["name"])
+        self._download(key, url, dl, info["name"], sha)
         self._progress(key, None, "Unpacking…")
         unpack(dl, folder, ins["archive"])
         dl.unlink(missing_ok=True)
@@ -376,12 +458,15 @@ class InstallManager:
 
     def _do_port(self, key: str, game_id: str, port: dict[str, Any], index: int = 0) -> dict[str, Any]:
         ins = port["install"]
-        url = resolve_url(ins)
+        url, sha = resolve_download(ins)
+        if not sha:
+            raise InstallError(f"{port['name']} has no pinned checksum, so MarioHub won't install it in one "
+                               "click. Use its release page instead.")
         folder = paths.base_dir() / "native_ports" / game_id
-        fname = Path(urllib.parse.urlparse(url).path).name
+        fname = urllib.parse.unquote(Path(urllib.parse.urlparse(url).path).name)
         if ins["archive"] in ("file", "installer"):
             dl = folder / fname
-            self._download(key, url, dl, port["name"])
+            self._download(key, url, dl, port["name"], sha)
             if ins["archive"] == "installer":
                 self._progress(key, None, "Opening its setup…")
                 try:
@@ -393,7 +478,7 @@ class InstallManager:
             exes = [dl]
         else:
             dl = paths.base_dir() / "native_ports" / "_downloads" / fname
-            self._download(key, url, dl, port["name"])
+            self._download(key, url, dl, port["name"], sha)
             self._progress(key, None, "Unpacking…")
             unpack(dl, folder, ins["archive"])
             dl.unlink(missing_ok=True)

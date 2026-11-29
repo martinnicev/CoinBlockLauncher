@@ -238,8 +238,9 @@
       const pl = ports.length ? [ports.length > 1 ? `native ports for ${ports.length} games` : `the ${ports[0].name} native port`] : [];
       return { ports, unvetted: ports.filter((p) => !p.vetted).length, runners: rts, cores: [], vcredist: false, files, labels: pl.concat(rts.map((rt) => OFFICIAL.emu[rt].name)) };
     },
+    async port_trust(gameId, idx) { await load(); return { ok: true, trust: { repo: "someone/" + gameId + "-recomp", age_days: 24, stars: 12, archived: false, pinned_tag: "v1.0.0", warning: "Be careful: the project is only 24 days old." } }; },
     async get_needed(scope) { await load(); return { ok: true, needed: this._needed(scope) }; },
-    async install_needed(scope, community = true) {
+    async install_needed(scope, community = false) {
       await load();
       const need = this._needed(scope, community), keys = [];
       for (const p of need.ports) keys.push((await this.install_port(p.game_id, p.index)).key);

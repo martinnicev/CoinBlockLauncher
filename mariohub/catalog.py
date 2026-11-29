@@ -14,7 +14,13 @@ A requirement a project doesn't publish is written as "Not stated".
     portable - "dir:<name>" or "file:<name>" created next to the exe after unpacking,
                as each project's own docs describe for portable mode
 `vetted` ports are long-standing, widely used projects. Unvetted ones are newer
-community builds: the UI makes the player confirm before installing them.
+community builds: the UI makes the player confirm before installing them, shows
+the repo's age and stars first, and Install everything leaves them out unless
+the player opts in.
+
+Every native port is PINNED to one reviewed release (PORT_PINS): the installer
+downloads exactly that file and refuses it unless its SHA-256 matches. A newer
+release is only used after its hash is added here (tools/update_pins.py).
 """
 from __future__ import annotations
 
@@ -160,6 +166,69 @@ CORES: dict[str, dict[str, str]] = {
 
 
 # --------------------------------------------------------------------------
+# Pinned releases: repo -> (tag, asset file name, sha256 of that file).
+# Hashes are GitHub's own asset digests (or computed from the download where
+# GitHub shows none), read 2026-11-29. Regenerate with tools/update_pins.py.
+# --------------------------------------------------------------------------
+PORT_PINS: dict[str, tuple[str, str, str]] = {
+    "mstan/SuperMarioBrosNESRecomp": ("v1.12.14", "SuperMarioBrosRecomp-windows-x64.zip",
+                                      "a6b09f81bf8add1769f095b340b3172a8209b0cdf3b23d93ad43ed40221f57aa"),
+    "nukep/SMB-Vanilla": ("v0.1.0", "smb-vanilla-win32-x64_0.1.0.zip",
+                          "4e551fc94a4cd63f76bd2433c6220105a8708a0641fc534d003000512f046dec"),
+    "Darhkfox/SuperMarioAllStars": ("v1.1.1", "SuperMarioAllStars-PC-v1.1.1.zip",
+                                    "774a0fa08d0c697e83ed09b3e563a707edc1feb9f3a085a492216a87bd4d8445"),
+    "mstan/SuperMarioBros2JapanFDSRecomp": ("v0.0.3", "SuperMarioBros2JapanFDSRecomp-Japan-FDS-v0.0.3-windows-x64.zip",
+                                            "a12a60d2f806be09b475338ab99e5ef692032c8207f64f1de7b4efffed214a6d"),
+    "gorigamia/mushroomrecompiled": ("v1.6.0", "MushroomRecompiled-v1.6.0-Windows-x64.zip",
+                                     "abd337bd9590bc0084c58045441738c89c44c26cb4d9a14a2b2a678d6d361bc8"),
+    "mstan/SuperMarioWorldRecomp": ("v0.15.14", "SuperMarioWorldRecomp-windows-x64-v0.15.14.zip",
+                                    "88f52a2d7e0328784a070b052e3cc403bdcb12bbdc92411ff38d62d16c316866"),
+    "snesrev/smw": ("v0.1", "smw_0.1.zip",
+                    "f2086306d1e93617569ffca4fe010d43578ab41625dab456c3d63b2492b30db3"),
+    "mpolizel/SMW2Recomp": ("v0.2.1", "yoshisisland-0.2.1-windows-x64.zip",
+                            "4b0ebaf1bb3b61953d751ae68af0aadea48f2f24e60f03cf56778b1cd0109df4"),
+    "omegakatana92/Super-Mario-Land-Recomp": ("recomp", "Super.Mario.Land.1.2.zip",
+                                              "ab3c651ee958407881997f10b140c7ad7f70122cb0c100058ba567b0eac8040e"),
+    "patricksmill/sml2-rs": ("v0.3.1", "SixGoldenCoins-v0.3.1-windows-x64.zip",
+                             "a8aa470cb11f2db4039f85d8275e775d263db70ef00d68a689093308c72ebb7b"),
+    "coop-deluxe/sm64coopdx": ("v1.5.1", "sm64coopdx_Windows.zip",
+                               "2a98c40acb2a46d30cde89f3072c039b641dbdf977985f9e82a040615f1b2381"),
+    "chasem-dev/sms-launcher": ("v1.2.0", "SMS-Launcher-1.2.0-win-portable.exe",
+                                "7111a34b867c7a261b8be71f076690b51d26d062d2cc76170f9b40ce7c232cea"),
+    "xcoffeetommyx/NSMB-DS-VanillaPlus-Releases": ("native-v1.7", "NSMB-VanillaPlus-Offline-Builder.zip",
+                                                   "5802f279e8aa4a9b3fdfe50df3ee147db1ede05dcdfd22a66697c23488b589d0"),
+    "mstan/supermario64dsrecomp": ("v0.0.4", "SuperMario64DSRecomp-windows-x64-v0.0.4.zip",
+                                   "4f8aef2e3e94b18a7117420d701d6dead1379a1842be5297115a18686bb4d99a"),
+    "Okxmir/super-mario-3d-land-recompiled": ("v1.1.10", "Super-Mario-3D-Land-Windows-x64-v1.1.10.rar",
+                                              "29d1f3396eabe1f2cc3ee80c62eb2eab762edc5704de4498e6fb0f3a94ecec70"),
+    "ral1009/NSMBWiicompiled": ("v0.3.0", "NSMBWCompiled-v0.3.0-8e0dab2.zip",
+                                "0a8228cff49085c7496900fabc70a43b6e59d9985629d125c021ac0b46120c58"),
+    "WitherBlitz/NSMB-Wii-Recompilation": ("v0.5.0", "NSMBW-0.5.0-windows-x64.zip",
+                                           "671204f87cc4dd5a9d35e984bb11950610db65f362108fb6e78b2b3fe692f00d"),
+    "keepvaibin/nebula": ("v2.0.0-beta.1", "Nebula-Beta-Setup.exe",
+                          "7df9db8a0e18726e4a9d6533b5685eae37e4e29bda9e7fc0ee05b62081afab13"),
+    "nsmbu-recomp/nsmbu-recomp": ("v0.12.0", "NSMBU-v0.12.0-windows-x86_64.zip",
+                                  "1ec5d8a0554f4eb766473ecf827005bef76b3e90606af52ccf20e0fffb0a39f9"),
+    "Simon3Sarkis/super-odyssey-pc-recomp": ("v1.0.8", "Super.Odyssey.PC.Recomp-1.0.8-windows.zip",
+                                             "514468bf33e102d1dd3c9667f8c4881383d211eec38bca45dddd15a49855537c"),
+    "rwwo8/OdysseyRecomp": ("0.2.9", "Odyssey.Recomp-0.2.9-windows.zip",
+                            "1017d57231b24a13f24b76e9744a740c757bc7254698d1598b6fcbdbb0bb7f30"),
+    "vfjoo888/SuperWonders": ("v0.9.2", "SuperWonders-v0.9.2-Windows-x64.zip",
+                              "577883e66af81a17a3970ec0e688454dd00c1f301c1a8a66d8171c90400a0688"),
+    "vfjoo888/Super3D": ("v0.3.0", "Super3D-v0.3.0-Windows-x64.zip",
+                         "8fd0128cbf791f90d346a7934d7122f878f0fcb093d7c6fc2ff19180ef97f268"),
+}
+
+
+def _pin_fields(repo: str) -> dict[str, str]:
+    pin = PORT_PINS.get(repo)
+    if not pin:
+        return {}
+    tag, name, sha = pin
+    return {"tag": tag, "asset_name": name, "sha256": sha.lower()}
+
+
+# --------------------------------------------------------------------------
 # Native ports / static recomps (keyed by manifest game id)
 # Existence and Windows release checked on GitHub 2026-11-28. Every one needs
 # a dump of the player's own game; none ships game files.
@@ -183,7 +252,8 @@ def _gh(name, repo, asset, *, vetted=False, archive="zip", note="", requirements
         "name": name, "repo": repo,
         "homepage": f"https://github.com/{repo}",
         "download_page": f"https://github.com/{repo}/releases",
-        "install": ({"kind": "github", "repo": repo, "asset": asset, "archive": archive} if installable else None),
+        "install": ({"kind": "github", "repo": repo, "asset": asset, "archive": archive,
+                     **_pin_fields(repo)} if installable else None),
         "vetted": vetted, "note": note,
         "requirements": requirements,
         "easy": easy, "first_run": first_run,
@@ -297,8 +367,10 @@ def emulator(rt: str) -> Optional[dict[str, Any]]:
     return EMULATORS.get(rt)
 
 
-def best_port(game_id: str, allow_unvetted: bool = True) -> Optional[int]:
-    """The port Install everything picks: one-click, runs on its own, vetted first."""
+def best_port(game_id: str, allow_unvetted: bool = False) -> Optional[int]:
+    """The port Install everything picks: one-click, runs on its own, vetted first.
+
+    Unreviewed ports are only considered when the player opted in (allow_unvetted)."""
     cands = [(i, p) for i, p in enumerate(ports(game_id)) if p["install"] and p["easy"]
              and p["install"]["archive"] != "installer" and (allow_unvetted or p["vetted"])]
     if not cands:
@@ -325,7 +397,8 @@ def public_ports(game_id: str) -> list[dict[str, Any]]:
              "download_page": p["download_page"], "installable": bool(p["install"]), "vetted": p["vetted"],
              "note": p["note"], "requirements": p["requirements"], "verified_on": VERIFIED_ON,
              "easy": p["easy"], "first_run": p["first_run"], "needs_extracted": p["needs_extracted"],
-             "archive": (p["install"] or {}).get("archive", "")}
+             "archive": (p["install"] or {}).get("archive", ""),
+             "pinned_tag": (p["install"] or {}).get("tag", "")}
             for i, p in enumerate(ports(game_id))]
 
 
