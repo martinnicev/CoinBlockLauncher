@@ -37,7 +37,7 @@ class CatalogTests(unittest.TestCase):
 
 class UnpackTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

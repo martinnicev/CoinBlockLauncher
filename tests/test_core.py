@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mariohub_test_"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="mariohub_test_")).resolve()
         os.environ["MARIOHUB_HOME"] = str(self.tmp)
         (self.tmp / "manifest").mkdir()
         shutil.copy(ROOT / "manifest" / "games_manifest.json", self.tmp / "manifest" / "games_manifest.json")
@@ -330,7 +330,7 @@ class RunnerSettingsTests(Base):
         self.state = State()
         self.m = load()
         # a folder outside the MarioHub folder, like C:\\Emulators (absolute picks)
-        self.ext = Path(tempfile.mkdtemp(prefix="mariohub_ext_"))
+        self.ext = Path(tempfile.mkdtemp(prefix="mariohub_ext_")).resolve()
         self.addCleanup(shutil.rmtree, self.ext, True)
 
     def make_file(self, path, text="x"):
@@ -593,7 +593,7 @@ class PathsTests(unittest.TestCase):
     """First-run seeding and the frozen (PyInstaller onefile / onedir) layout."""
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mariohub_paths_"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="mariohub_paths_")).resolve()
         self._env = os.environ.pop("MARIOHUB_HOME", None)
         self._saved = {k: getattr(sys, k) for k in ("frozen", "_MEIPASS") if hasattr(sys, k)}
         self._exe = sys.executable
