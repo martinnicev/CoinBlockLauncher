@@ -333,3 +333,7 @@ MarioHub is an unofficial fan-made launcher. It isn't affiliated with or endorse
 ---
 
 MarioHub is a fan-made launcher. It is not affiliated with or endorsed by Nintendo. "Mario" and game titles are trademarks of their owners and are used only to name the games the launcher supports.
+
+## License
+
+MarioHub's own code is released under the [MIT License](LICENSE). It covers the launcher only, not any game, emulator, port or file you use with it.
