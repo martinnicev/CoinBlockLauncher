@@ -1,0 +1,68 @@
+name: Build MarioHub.exe
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build exe
+        shell: cmd
+        run: >
+          python -m PyInstaller main.py --name MarioHub --onefile --noconsole --noconfirm --clean
+          --icon assets\mariohub.ico
+          --add-data "ui;ui"
+          --add-data "manifest\games_manifest.json;default_manifest"
+          --add-data "emulators\README.txt;default_data\emulators"
+          --add-data "native_ports\README.txt;default_data\native_ports"
+          --add-data "user_files\README.txt;default_data\user_files"
+          --collect-submodules webview
+
+      - name: Self-check
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\MarioHub.exe -ArgumentList "--check" -PassThru -Wait -RedirectStandardOutput check.txt
+          Get-Content check.txt
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: Package player zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pkg\MarioHub | Out-Null
+          Copy-Item dist\MarioHub.exe pkg\MarioHub\
+          Copy-Item packaging\README.txt pkg\MarioHub\
+          Compress-Archive -Path pkg\MarioHub -DestinationPath MarioHub_Player.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MarioHub_Player
+          path: MarioHub_Player.zip
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "MarioHub ${GITHUB_REF_NAME#v}" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" MarioHub_Player.zip --clobber
