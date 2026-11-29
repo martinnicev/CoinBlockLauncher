@@ -1,4 +1,4 @@
-MarioHub 1.6.1
+MarioHub 1.7.0
 
 1. Keep MarioHub.exe in its own folder (not Program Files) and double-click it.
    Windows may warn "unknown publisher": click More info, then Run anyway.
