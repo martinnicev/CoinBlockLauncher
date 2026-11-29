@@ -37,6 +37,7 @@
     native: {},            // id -> get_native_config() payload
     wizardStep: 1,
     modalFocus: 0,
+    pads: { timer: null, sig: "", wizard: null },  // Controllers window
   };
 
   // ------------------------------------------------------------------ API
@@ -636,6 +637,11 @@
     $("#qsNeed").addEventListener("click", (e) => { const b = e.target.closest("button[data-act]"); if (b) onSysAct(b).then(() => setTimeout(qsPaint, 400)); });
     $("#findBtn").onclick = openFinder;
     $("#sFind").onclick = () => { closeSettings(); openFinder(); };
+    $("#sPads").onclick = () => { closeSettings(); openPads(); };
+    $("#pdClose").onclick = closePads;
+    $("#pwSkip").onclick = () => call("controllers_skip");
+    $("#pwCancel").onclick = () => call("controllers_cancel");
+    $("#padList").addEventListener("click", onPadClick);
     $("#readyInstall").onclick = () => installNeeded("linked");
     $("#readyFile").onclick = (e) => { const b = e.currentTarget; if (b.dataset.item) onSysAct({ dataset: { act: "add-sysfile", rt: b.dataset.rt, item: b.dataset.item } }); else openSetup(b.dataset.rt); };
     $("#dFiles").addEventListener("click", (e) => { const b = e.target.closest("button[data-act]"); if (b) onSysAct(b); });
@@ -1159,6 +1165,74 @@
     return idx;
   }
 
+  // --------------------------------------------------------------- controllers
+  // Off-brand pads: Python reads them with SDL (pygame) and runs the mapping wizard;
+  // this window lists pads and shows the current prompt.
+  async function openPads() {
+    const r = await call("controllers_open");
+    if (!r.ok) { toast(r.error || "Controller setup isn't available.", "error", 8000); return; }
+    S.pads.sig = "";
+    $("#pads").classList.remove("hidden");
+    renderPads(r);
+    S.padFocus = focusModalItem("#pads", "[data-pnav]", 0);
+    clearInterval(S.pads.timer);
+    S.pads.timer = setInterval(async () => { const p = await call("controllers_poll"); if (p.ok) renderPads(p); }, 120);
+  }
+  function closePads() {
+    clearInterval(S.pads.timer);
+    S.pads.timer = null;
+    S.pads.wizard = null;
+    call("controllers_cancel").then(() => call("controllers_close"));
+    $("#pads").classList.add("hidden");
+    focusCard();
+  }
+  function padPill(d) {
+    if (d.mapped) return `<span class="pill found">Mapped</span>`;
+    if (d.standard) return `<span class="pill found">Works already</span>`;
+    return `<span class="pill unset">Not mapped</span>`;
+  }
+  function renderPads(r) {
+    const wiz = r.wizard;
+    S.pads.wizard = wiz;
+    if (r.result && r.result.message && r.result.message !== S.pads.lastResult) {
+      S.pads.lastResult = r.result.message;
+      if (r.result.message !== "Cancelled.") toast(r.result.message, r.result.ok ? "success" : "error", 7000);
+    }
+    if (!r.result) S.pads.lastResult = "";
+    const sig = JSON.stringify([r.devices, r.saved, wiz, r.error]);
+    if (sig === S.pads.sig) return;
+    S.pads.sig = sig;
+    $("#padWiz").classList.toggle("hidden", !wiz);
+    $("#padList").classList.toggle("hidden", !!wiz);
+    $("#padActions").classList.toggle("hidden", !!wiz);
+    if (wiz) {
+      $("#pwDev").textContent = wiz.device;
+      $("#pwPrompt").textContent = wiz.phase === "settle" ? "Hands off the controller…" : wiz.phase === "release" ? "Let go…" : wiz.prompt;
+      $("#pwStep").textContent = `Step ${wiz.step} of ${wiz.total} · Enter skips a button your pad doesn't have`;
+      return;
+    }
+    const rows = [];
+    if (r.error) rows.push(`<p class="muted">${esc(r.error)}</p>`);
+    for (const d of r.devices || []) {
+      rows.push(`<div class="pad-row"><div class="pad-name"><b>${esc(d.name)}</b><small>${d.buttons} buttons · ${d.axes} axes · ${d.hats} hats</small></div>${padPill(d)}
+        <button class="btn small${d.mapped || d.standard ? "" : " primary"}" data-pnav data-act="map" data-id="${d.id}">${d.mapped ? "Map again" : "Map"}</button>
+        ${d.mapped ? `<button class="btn small" data-pnav data-act="forget" data-guid="${esc(d.guid)}">Forget</button>` : ""}</div>`);
+    }
+    if (!(r.devices || []).length && !r.error) rows.push(`<p class="muted">No controller found. Plug it in; it shows up here by itself.</p>`);
+    for (const s2 of r.saved || []) {
+      rows.push(`<div class="pad-row"><div class="pad-name"><b>${esc(s2.name)}</b><small>Not connected</small></div><span class="pill found">Mapped</span>
+        <button class="btn small" data-pnav data-act="forget" data-guid="${esc(s2.guid)}">Forget</button></div>`);
+    }
+    $("#padList").innerHTML = rows.join("");
+    S.padFocus = focusModalItem("#pads", "[data-pnav]", Math.min(S.padFocus || 0, 99));
+  }
+  async function onPadClick(e) {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    if (b.dataset.act === "map") await call("controllers_map", Number(b.dataset.id));
+    else if (b.dataset.act === "forget") { const r = await call("controllers_forget", b.dataset.guid); if (r.ok) renderPads(r); }
+  }
+
   // --------------------------------------------------------------- keyboard / gamepad
   function gridColumns() {
     const cards = $$("#grid .card");
@@ -1195,6 +1269,19 @@
     if (!$("#playing").classList.contains("hidden")) return;
     const settingsOpen = !$("#settings").classList.contains("hidden");
     const keysOpen = !$("#keysPrompt").classList.contains("hidden");
+    if (!$("#pads").classList.contains("hidden")) {
+      if (S.pads.wizard) {
+        // the pad being mapped also drives the UI: only the keyboard steers here
+        if (action === "back") call("controllers_cancel");
+        else if (action === "confirm") call("controllers_skip");
+        return;
+      }
+      if (action === "back") closePads();
+      else if (action === "up" || action === "left") S.padFocus = focusModalItem("#pads", "[data-pnav]", (S.padFocus || 0) - 1);
+      else if (action === "down" || action === "right") S.padFocus = focusModalItem("#pads", "[data-pnav]", (S.padFocus || 0) + 1);
+      else if (action === "confirm") activate(document.activeElement);
+      return;
+    }
     if (!$("#finder").classList.contains("hidden")) {
       if (action === "back") closeFinder();
       else if (action === "up" || action === "left") S.finderFocus = focusModalItem("#finder", "[data-fnav]", (S.finderFocus || 0) - 1);
@@ -1313,12 +1400,12 @@
       const prev = padPrev[p.index] || [];
       p.buttons.forEach((b, i) => {
         const pressed = b.pressed || b.value > 0.5;
-        if (pressed && !prev[i] && PAD[i]) act(PAD[i]);
+        if (pressed && !prev[i] && PAD[i] && !S.pads.wizard) act(PAD[i]);
         prev[i] = pressed;
       });
       padPrev[p.index] = prev;
       const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
-      if (now - lastAxis > 180) {
+      if (now - lastAxis > 180 && !S.pads.wizard) {
         if (ax < -0.6) { act("left"); lastAxis = now; }
         else if (ax > 0.6) { act("right"); lastAxis = now; }
         else if (ay < -0.6) { act("up"); lastAxis = now; }

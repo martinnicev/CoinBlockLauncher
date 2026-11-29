@@ -13,7 +13,7 @@ import threading
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from . import __version__, autoconfig, catalog, installer, launcher, paths, runners, scan, sysfiles
+from . import __version__, autoconfig, catalog, controllers, installer, launcher, paths, runners, scan, sysfiles
 from .ingest import IngestError, IngestManager, ingest_keys
 from .manifest import ERA_GROUPS, Manifest, ManifestError, load
 from .state import State
@@ -34,6 +34,7 @@ class Api:
         self._ingest = IngestManager(self._state, self._emit)
         self._installs = installer.InstallManager(self._state, self._on_install_event)
         self._procs = launcher.ProcessManager(self._emit, self._on_game_start, self._on_game_exit)
+        self._pads = controllers.PadService(self._on_pad_mapped)
         self._load_manifest()
 
     # ------------------------------------------------------------------ infra
@@ -803,6 +804,7 @@ class Api:
             launcher.install_keys(game, self._state, cmd["section"])
             if cmd["mode"] == "native":
                 launcher.place_rom_for_port(game, self._state, cmd["section"])
+            cmd["env"] = controllers.launch_env(self._state.controllers())
             self._procs.launch(game, cmd)
         except launcher.LaunchError as exc:
             return self._err(str(exc))
@@ -825,6 +827,54 @@ class Api:
 
     def cancel_setup(self, game_id: str) -> dict[str, Any]:
         return self._ok(cancelled=self._procs.cancel_setup(game_id))
+
+    # ------------------------------------------------------------- controllers
+    # Non-standard pads (off-brand N64 and the like): map once, and every game
+    # MarioHub starts gets the mapping through SDL_GAMECONTROLLERCONFIG.
+    def _on_pad_mapped(self, guid: str, name: str, bindings: dict[str, Any]) -> None:
+        self._state.set_controller(guid, {"name": name, "bindings": bindings})
+
+    def _pads_payload(self) -> dict[str, Any]:
+        live = self._pads.poll()
+        saved = self._state.controllers()
+        for d in live["devices"]:
+            d["mapped"] = controllers.is_saved(saved, d["guid"])
+        connected = {v for d in live["devices"] for v in controllers.guid_variants(d["guid"])}
+        live["saved"] = [{"guid": g, "name": r.get("name", ""), "buttons": len(r.get("bindings") or {})}
+                         for g, r in saved.items() if g not in connected]
+        return self._ok(**live)
+
+    def controllers_open(self) -> dict[str, Any]:
+        if not controllers.available():
+            return self._err("Controller mapping needs pygame, which this build doesn't include.")
+        self._pads.open()
+        return self._pads_payload()
+
+    def controllers_poll(self) -> dict[str, Any]:
+        return self._pads_payload()
+
+    def controllers_map(self, instance_id: int) -> dict[str, Any]:
+        self._pads.begin(instance_id)
+        return self._ok()
+
+    def controllers_skip(self) -> dict[str, Any]:
+        self._pads.skip()
+        return self._ok()
+
+    def controllers_cancel(self) -> dict[str, Any]:
+        self._pads.cancel()
+        return self._ok()
+
+    def controllers_forget(self, guid: str) -> dict[str, Any]:
+        saved = self._state.controllers()
+        for v in controllers.guid_variants(guid):
+            if v in saved:
+                self._state.set_controller(v, None)
+        return self._pads_payload()
+
+    def controllers_close(self) -> dict[str, Any]:
+        self._pads.close()
+        return self._ok()
 
     # ------------------------------------------------------------- folders
     def open_mods_folder(self, game_id: str) -> dict[str, Any]:
