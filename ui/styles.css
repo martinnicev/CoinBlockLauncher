@@ -446,3 +446,38 @@ body.simple .adv { display: none !important; }
 .pad-wiz { text-align: center; padding: 18px 0 4px; }
 .pad-prompt { font-size: 26px; font-weight: 800; margin: 10px 0 6px; }
 .pad-wiz .modal-actions { justify-content: center; }
+
+/* ---------- library filters (1.8) ---------- */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 32px 2px; }
+.filters .segmented button { padding: 6px 12px; }
+.console-pick { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 12px;
+  background: rgba(0,0,0,0.35); border: 1px solid var(--line); color: var(--muted); font-weight: 600; font-size: 13px; }
+.console-pick select { background: transparent; border: 0; padding: 4px 6px; color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; }
+.console-pick select:focus-visible { outline: none; }
+.console-pick select option { background: #1a2246; }
+.console-pick.active { border-color: rgba(255,75,62,0.7); color: var(--text); }
+.filters .link-btn { margin-left: 2px; }
+.empty .link-btn { font-size: 14px; }
+
+/* ---------- dump region notes ---------- */
+.pill.region { background: rgba(61,139,255,0.18); color: #bcd6ff; border: 1px solid rgba(61,139,255,0.45); }
+.pill.region-bad { background: rgba(251,146,60,0.2); color: #fed7aa; border: 1px solid rgba(251,146,60,0.55); }
+.region-note { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 2px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(61,139,255,0.1); border: 1px solid rgba(61,139,255,0.35); font-size: 13px; line-height: 1.45; }
+.region-note.bad { background: rgba(251,146,60,0.12); border-color: rgba(251,146,60,0.5); }
+.region-note b { color: #fff; }
+.card .region-flag { position: absolute; top: 10px; right: 10px; z-index: 2; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 14px; font-weight: 900; color: #111;
+  background: linear-gradient(180deg, #fdba74, #f97316); box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
+
+/* ---------- quick start: how should they run ---------- */
+.qs-how { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.qs-opt { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(0,0,0,0.25); color: var(--text); }
+.qs-opt small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.qs-opt.active { border-color: rgba(255,75,62,0.85); background: linear-gradient(180deg, rgba(255,75,62,0.22), rgba(255,75,62,0.08)); }
+.qs-opt.focused, .qs-opt:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(255,75,62,0.6); }
+.qs-region { width: 100%; margin: 2px 0 0; padding: 10px 12px; border-radius: 12px; text-align: left; font-size: 12.5px; line-height: 1.45;
+  background: rgba(251,146,60,0.12); border: 1px solid rgba(251,146,60,0.5); }
+.qs-game .pill { margin-left: auto; }
+@media (max-width: 1180px) { .filters { padding: 8px 20px 2px; } }

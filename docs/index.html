@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>MarioHub: native-first launcher for Mario platformers</title>
-<meta name="description" content="A Windows launcher for the mainline Mario platformers. Native PC versions first, emulators as backup. Bring your own files." />
+<meta name="description" content="A Windows launcher for the mainline Mario platformers and every Paper Mario. PC versions or emulators, your choice. Bring your own files." />
 <link rel="icon" href="img/icon.png" />
 <style>
   :root { --bg:#0b0d24; --card:#151a3d; --text:#eef0ff; --muted:#a9afd6; --red:#e53935; --gold:#ffc93d; }
@@ -45,7 +45,7 @@
 <header class="wrap">
   <img class="logo" src="img/icon.png" alt="MarioHub icon" />
   <h1>MarioHub</h1>
-  <p class="tag">One launcher for the mainline Mario platformers. Native PC versions first, emulators as the backup. You bring the games.</p>
+  <p class="tag">One launcher for the mainline Mario platformers and every Paper Mario. PC versions or emulators, your choice. You bring the games.</p>
   <a class="btn" href="https://github.com/martinnicev/MarioHub/releases/latest">⬇ Download for Windows</a>
   <a class="btn ghost" href="https://github.com/martinnicev/MarioHub">View on GitHub</a>
   <p class="small">Windows 10/11 · free and open source (MIT) · portable · no telemetry</p>
@@ -57,7 +57,7 @@
   <h2>Three clicks to play</h2>
   <div class="steps">
     <div class="step"><img src="img/start.png" alt="" /><b><span class="num">1</span>Find my games</b><p>Show it the folder with your own game files.</p></div>
-    <div class="step"><img src="img/found.png" alt="" /><b><span class="num">2</span>Set them up</b><p>It links them and installs the PC version of each game, or an emulator where none exists.</p></div>
+    <div class="step"><img src="img/found.png" alt="" /><b><span class="num">2</span>Set them up</b><p>Pick PC versions where possible or emulators only. It links your games and installs what each one needs.</p></div>
     <div class="step"><img src="img/ready.png" alt="" /><b><span class="num">3</span>Start playing</b><p>One progress bar. If a game needs keys from your own console, it asks.</p></div>
   </div>
 </section>
@@ -68,14 +68,16 @@
     <div class="feat"><b>Native first</b><p>Uses static recompilations and PC ports when they exist, and falls back to Dolphin, Cemu, melonDS, Azahar, Ryujinx or RetroArch when they don't.</p></div>
     <div class="feat"><b>One-click installs</b><p>Downloads official builds from each project's own release page. Nothing is bundled.</p></div>
     <div class="feat"><b>Simple by default</b><p>Paths, launch arguments and hashes stay hidden until you turn on Advanced. "Set it up myself" is there if you want full control.</p></div>
-    <div class="feat"><b>Console-style UI</b><p>Era tabs, instant search, and full keyboard and gamepad navigation. No console windows pop up.</p></div>
+    <div class="feat"><b>Console-style UI</b><p>Box art, era tabs, filters for installed games, console and series, instant search, and full keyboard and gamepad navigation.</p></div>
+    <div class="feat"><b>No region surprises</b><p>Each PC version says which dump it reads (USA, Europe, Japan). A dump from another region plays with the emulator instead of failing.</p></div>
+    <div class="feat"><b>Finds your game for you</b><p>PC versions get your dump placed in their folder, and its path ready to paste if they ask.</p></div>
   </div>
 </section>
 
 <section class="wrap">
-  <h2>26 games</h2>
+  <h2>33 games</h2>
   <ul class="games">
-    <li>Super Mario Bros.</li><li>The Lost Levels</li><li>Super Mario Bros. 2</li><li>Super Mario Bros. 3</li><li>Super Mario World</li><li>Yoshi's Island</li><li>Super Mario All-Stars</li><li>All-Stars + Super Mario World</li><li>Super Mario Land</li><li>Super Mario Land 2</li><li>Super Mario 64</li><li>Super Mario Sunshine</li><li>New Super Mario Bros.</li><li>Super Mario 64 DS</li><li>Super Mario 3D Land</li><li>New Super Mario Bros. Wii</li><li>Super Mario Galaxy</li><li>Super Mario Galaxy 2</li><li>New Super Mario Bros. U</li><li>New Super Luigi U</li><li>Super Mario 3D World</li><li>Super Mario Odyssey</li><li>Super Mario Bros. Wonder</li><li>3D World + Bowser's Fury</li><li>New Super Mario Bros. U Deluxe</li><li>Super Mario 3D All-Stars</li>
+    <li>Super Mario Bros.</li><li>The Lost Levels</li><li>Super Mario Bros. 2</li><li>Super Mario Bros. 3</li><li>Super Mario World</li><li>Yoshi's Island</li><li>Super Mario All-Stars</li><li>All-Stars + Super Mario World</li><li>Super Mario Land</li><li>Super Mario Land 2</li><li>Super Mario 64</li><li>Super Mario Sunshine</li><li>New Super Mario Bros.</li><li>Super Mario 64 DS</li><li>Super Mario 3D Land</li><li>New Super Mario Bros. Wii</li><li>Super Mario Galaxy</li><li>Super Mario Galaxy 2</li><li>New Super Mario Bros. U</li><li>New Super Luigi U</li><li>Super Mario 3D World</li><li>Super Mario Odyssey</li><li>Super Mario Bros. Wonder</li><li>3D World + Bowser's Fury</li><li>New Super Mario Bros. U Deluxe</li><li>Super Mario 3D All-Stars</li><li>Paper Mario</li><li>Paper Mario: The Thousand-Year Door</li><li>Super Paper Mario</li><li>Paper Mario: Sticker Star</li><li>Paper Mario: Color Splash</li><li>Paper Mario: The Origami King</li><li>The Thousand-Year Door (Switch)</li>
   </ul>
 </section>
 
@@ -85,7 +87,7 @@
     <div class="feat"><b>Open source, built in public</b><p>Every download is built by GitHub Actions from the code you can read. The build log is public.</p></div>
     <div class="feat"><b>Verifiable</b><p>Each release has SHA-256 checksums and a build attestation signed by GitHub that ties the exe to its exact source code.</p></div>
     <div class="feat"><b>Portable, nothing hidden</b><p>No installer, no registry, no telemetry, no accounts. Delete the folder and it's gone.</p></div>
-    <div class="feat"><b>Locked-down downloads</b><p>It only downloads from official emulator and port hosts on a fixed list, and only when you press Install.</p></div>
+    <div class="feat"><b>Locked-down downloads</b><p>It only downloads from official emulator and port hosts on a fixed list, and only when you press Install. Box art comes from the libretro thumbnail library and can be turned off.</p></div>
   </div>
   <p class="small" style="text-align:center"><a href="https://github.com/martinnicev/MarioHub/blob/main/SECURITY.md">How to verify a download</a></p>
 </section>

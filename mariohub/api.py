@@ -13,9 +13,9 @@ import threading
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from . import __version__, autoconfig, catalog, controllers, installer, launcher, paths, runners, scan, sysfiles
+from . import __version__, autoconfig, catalog, controllers, covers, installer, launcher, paths, runners, scan, sysfiles
 from .ingest import IngestError, IngestManager, ingest_keys
-from .manifest import ERA_GROUPS, Manifest, ManifestError, load
+from .manifest import ERA_GROUPS, SERIES, Manifest, ManifestError, load
 from .state import State
 
 COVER_NAMES = ("cover.png", "cover.jpg", "cover.jpeg", "cover.webp")
@@ -23,7 +23,9 @@ COVER_NAMES = ("cover.png", "cover.jpg", "cover.jpeg", "cover.webp")
 
 class Api:
     def __init__(self, emit_js: Optional[Callable[[str], None]] = None):
-        self._first_run = paths.ensure_layout().get("manifest_created", False)
+        layout = paths.ensure_layout()
+        self._first_run = layout.get("manifest_created", False)
+        self._new_games = list(layout.get("manifest_added") or [])  # games an update just added
         self._window = None
         self._emit_js = emit_js
         self._state = State()
@@ -35,6 +37,7 @@ class Api:
         self._installs = installer.InstallManager(self._state, self._on_install_event)
         self._procs = launcher.ProcessManager(self._emit, self._on_game_start, self._on_game_exit)
         self._pads = controllers.PadService(self._on_pad_mapped)
+        self._covers = covers.CoverFetcher(self._emit)
         self._load_manifest()
 
     # ------------------------------------------------------------------ infra
@@ -118,6 +121,9 @@ class Api:
                 "platform": g["platform"],
                 "era_group": g["era_group"],
                 "era_label": ERA_GROUPS.get(g["era_group"], g["era_group"]),
+                "series": g.get("series") or "mario",
+                "series_label": SERIES.get(g.get("series") or "mario", "Super Mario"),
+                "cover_source": bool(covers.candidate_urls(g.get("cover_art"))),
                 "release_year": g["release_year"],
                 "accepted_extensions": g["accepted_extensions"],
                 "requires_prod_keys": bool(g.get("requires_prod_keys")),
@@ -128,6 +134,7 @@ class Api:
                 "busy": self._ingest.busy(g["id"]) or self._procs.build_running(g["id"]),
                 "checklist": sysfiles.game_checklist(g, self._manifest.games, self._state),
                 **st,
+                **self._region_info(g, st),
             })
         return {
             "ok": True,
@@ -138,7 +145,33 @@ class Api:
             "running": self._procs.running(),
             "base_dir": str(paths.base_dir()),
             "first_run": self._first_run,
+            "new_games": self._new_games,
+            "series": SERIES,
         }
+
+    def _port_index(self, game_id: str) -> Optional[int]:
+        """The native port this game uses (or would get from Install): the player's pick,
+        else the one Install everything chooses, else the first listed."""
+        lst = catalog.ports(game_id)
+        if not lst:
+            return None
+        idx = self._state.native_override(game_id).get("port_index")
+        if isinstance(idx, int) and 0 <= idx < len(lst):
+            return idx
+        best = catalog.best_port(game_id, allow_unvetted=True)
+        return best if best is not None else 0
+
+    def _region_info(self, game: dict[str, Any], st: dict[str, Any]) -> dict[str, Any]:
+        """Which dump region the native port needs, what the linked file looks like, and
+        whether they fit (None = can't tell)."""
+        idx = self._port_index(game["id"])
+        port = catalog.ports(game["id"])[idx] if idx is not None else None
+        wanted = (port or {}).get("regions")
+        rec = st.get("file") or {}
+        name = Path(rec.get("original") or rec.get("path") or "").name
+        have = scan.detect_regions(name) if name else []
+        return {"native_port_name": (port or {}).get("name", ""), "native_regions": wanted,
+                "file_regions": have, "region_ok": scan.region_fits(have, wanted)}
 
     def reload_manifest(self) -> dict[str, Any]:
         self._load_manifest()
@@ -448,7 +481,7 @@ class Api:
             games = [g for g in games if (self._state.game(g["id"]) or {}).get("file")]
         prefer_native = self._state.settings.get("prefer_native", True)
         busy = set(self._installs.busy())
-        rts, cores, ports, unvetted = [], [], [], 0
+        rts, cores, ports, unvetted, wrong_region = [], [], [], 0, []
         for g in games:
             gid = g["id"]
             emu = g.get("emulator_fallback") or {}
@@ -460,6 +493,15 @@ class Api:
                 continue
             if native_wanted:
                 idx = catalog.best_port(gid, allow_unvetted=community)
+                if idx is not None:
+                    rec = (self._state.game(gid) or {}).get("file") or {}
+                    fname = Path(rec.get("original") or rec.get("path") or "").name
+                    wanted = catalog.ports(gid)[idx].get("regions")
+                    if fname and scan.region_fits(scan.detect_regions(fname), wanted) is False:
+                        # the PC version can't read this dump: don't install it, use the emulator
+                        wrong_region.append({"game_id": gid, "title": g["title"], "needs": wanted,
+                                             "port": catalog.ports(gid)[idx]["name"]})
+                        idx = None
                 if idx is not None:
                     p = catalog.ports(gid)[idx]
                     if f"native:{gid}" not in busy:
@@ -483,6 +525,7 @@ class Api:
         port_label = ([f"native ports for {len(ports)} games" if len(ports) > 1 else f"the {ports[0]['name']} native port"]
                       if ports else [])
         return {"ports": ports, "unvetted": unvetted, "runners": rts, "cores": cores, "vcredist": vc, "files": files,
+                "wrong_region": wrong_region,
                 "labels": port_label + [catalog.EMULATORS[r]["name"] for r in rts] + cores
                 + (["Visual C++ runtime"] if vc else [])}
 
@@ -608,9 +651,21 @@ class Api:
         res = scan.scan(root, self._games())
         for m in res["matches"]:
             m["already_linked"] = bool((self._state.game(m["game_id"]) or {}).get("file"))
+            self._annotate_region(m)
         res["needs_keys"] = [g["id"] for g in self._games() if g.get("requires_prod_keys")
                              and any(m["game_id"] == g["id"] for m in res["matches"])]
         return self._ok(folder=str(root), **res)
+
+    def _annotate_region(self, m: dict[str, Any]) -> None:
+        """Add the PC version's region needs to a Find-my-games match, so the list can say
+        "this dump won't work with the PC version, it'll use the emulator" before linking."""
+        idx = self._port_index(m["game_id"])
+        port = catalog.ports(m["game_id"])[idx] if idx is not None else None
+        wanted = (port or {}).get("regions")
+        m.setdefault("regions", scan.detect_regions(m.get("name", "")))
+        m["native_port_name"] = (port or {}).get("name", "")
+        m["native_regions"] = wanted
+        m["region_ok"] = scan.region_fits(m["regions"], wanted)
 
     def scan_paths(self, items: list) -> dict[str, Any]:
         """Dropped folders and/or files -> the same review list as scan_folder."""
@@ -644,6 +699,7 @@ class Api:
         merged["matches"] = sorted(best.values(), key=lambda m: order.index(m["game_id"]))
         for m in merged["matches"]:
             m["already_linked"] = bool((self._state.game(m["game_id"]) or {}).get("file"))
+            self._annotate_region(m)
         merged["needs_keys"] = [m["game_id"] for m in merged["matches"] if self._game(m["game_id"]).get("requires_prod_keys")]
         merged["folder"] = folders[0] if len(folders) == 1 and len(items) == 1 else f"{len(items)} dropped item(s)"
         merged["ok"] = True
@@ -818,15 +874,21 @@ class Api:
                 self._emit({"type": "library_changed"})
             cmd = launcher.build_launch_command(game, self._state)
             launcher.install_keys(game, self._state, cmd["section"])
+            hint = None
             if cmd["mode"] == "native":
-                launcher.place_rom_for_port(game, self._state, cmd["section"])
+                placed = launcher.place_rom_for_port(game, self._state, cmd["section"])
+                port = launcher.port_for(game, self._state)
+                if port and port.get("rom_pick"):
+                    rom = str(placed or (self._state.game(game_id).get("file") or {}).get("path", ""))
+                    hint = {"port": port["name"], "path": rom, "placed": placed is not None,
+                            "copied": launcher.copy_to_clipboard(rom), "first_run": port.get("first_run", "")}
             cmd["env"] = controllers.launch_env(self._state.controllers())
             self._procs.launch(game, cmd)
         except launcher.LaunchError as exc:
             return self._err(str(exc))
         except OSError as exc:
             return self._err(f"Could not prepare launch: {exc}")
-        return self._ok(mode=cmd["mode"], argv=cmd["argv"])
+        return self._ok(mode=cmd["mode"], argv=cmd["argv"], rom_hint=hint)
 
     def stop_game(self) -> dict[str, Any]:
         return self._ok(stopped=self._procs.stop_game())
@@ -933,14 +995,29 @@ class Api:
 
     # ------------------------------------------------------------- covers
     def get_cover(self, game_id: str) -> Optional[str]:
-        """User-supplied cover art (user_files/<id>/cover.png) as a data URI, else None
-        (the UI then draws a generated placeholder)."""
+        """Cover art as a data URI: the player's own user_files/<id>/cover.png first, then a
+        downloaded one (Settings > Download covers), else None (the UI draws a placeholder)."""
         self._game(game_id)
         gdir = paths.game_dir(game_id)
-        for name in COVER_NAMES:
-            p = gdir / name
-            if p.is_file() and p.stat().st_size < 8 * 1024 * 1024:
+        cands = [gdir / name for name in COVER_NAMES]
+        if self._state.settings.get("download_covers", True):
+            cached = covers.cached_path(game_id)
+            if cached:
+                cands.append(cached)
+        for p in cands:
+            if p.is_file() and 0 < p.stat().st_size < 8 * 1024 * 1024:
+                name = p.name.lower()
                 mime = "image/png" if name.endswith("png") else (
                     "image/webp" if name.endswith("webp") else "image/jpeg")
                 return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
         return None
+
+    def fetch_covers(self, force: bool = False) -> dict[str, Any]:
+        """Download missing box art in the background (cover_ready / covers_done events).
+        force=True tries every game again, including ones with no thumbnail last time."""
+        if not self._manifest:
+            return self._err(self._manifest_error or "manifest not loaded")
+        if not force and not self._state.settings.get("download_covers", True):
+            return self._ok(started=0, busy=False)
+        n = self._covers.start(self._games(), force=bool(force))
+        return self._ok(started=n, busy=self._covers.busy())

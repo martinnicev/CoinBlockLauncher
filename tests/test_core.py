@@ -52,9 +52,9 @@ class ManifestTests(Base):
     def test_manifest_valid_and_complete(self):
         from mariohub.manifest import load, ERA_GROUPS
         m = load()
-        self.assertEqual(len(m.games), 26)
+        self.assertEqual(len(m.games), 33)
         ids = {g["id"] for g in m.games}
-        self.assertEqual(len(ids), 26)
+        self.assertEqual(len(ids), 33)
         for g in m.games:
             self.assertIn(g["era_group"], ERA_GROUPS)
             self.assertEqual(g["expected_sha256"], "")
@@ -63,10 +63,14 @@ class ManifestTests(Base):
             for k in ("runner_type", "executable_path", "core_path", "args_template"):
                 self.assertIn(k, g["emulator_fallback"])
         switch = [g for g in m.games if g["era_group"] == "switch"]
-        self.assertEqual(len(switch), 5)
+        self.assertEqual(len(switch), 7)
         self.assertTrue(all(g["requires_prod_keys"] for g in switch))
         counts = {e: sum(1 for g in m.games if g["era_group"] == e) for e in ERA_GROUPS}
-        self.assertEqual(counts, {"2d_classics": 10, "n64_gc": 2, "ds_3ds": 3, "wii_wiiu": 6, "switch": 5})
+        self.assertEqual(counts, {"2d_classics": 10, "n64_gc": 4, "ds_3ds": 4, "wii_wiiu": 8, "switch": 7})
+        paper = [g["id"] for g in m.games if g.get("series") == "paper_mario"]
+        self.assertEqual(paper, ["paper_mario", "ttyd", "super_paper_mario", "sticker_star", "color_splash",
+                                 "origami_king", "ttyd_nx"])
+        self.assertTrue(all(g.get("series") in ("mario", "paper_mario") for g in m.games))
 
     def test_validation_catches_errors(self):
         from mariohub.manifest import validate
@@ -291,7 +295,7 @@ class ApiTests(Base):
         api = Api(emit_js=events.append)
         lib = api.get_library()
         self.assertTrue(lib["ok"], lib)
-        self.assertEqual(len(lib["games"]), 26)
+        self.assertEqual(len(lib["games"]), 33)
         json.dumps(lib)
         self.assertTrue(all(g["status"] == "needs_file" for g in lib["games"]))
         self.assertIsNone(api.get_cover("smw"))
@@ -654,7 +658,7 @@ class PathsTests(unittest.TestCase):
         self.assertTrue(paths.ensure_layout()["manifest_created"])
         for d in paths.USER_DATA_DIRS:
             self.assertTrue((exe_dir / d).is_dir(), d)
-        self.assertEqual(len(load().games), 26)
+        self.assertEqual(len(load().games), 33)
         self.assertEqual((exe_dir / "emulators" / "README.txt").read_text(), "emulators readme")
         self.assertEqual(paths.state_path(), exe_dir.resolve() / "user_files" / "_mariohub" / "state.json")
         self.assertFalse(any(p.name == "manifest" for p in meipass.iterdir()))   # nothing written into the bundle

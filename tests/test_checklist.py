@@ -70,7 +70,7 @@ class ChecklistTests(Base):
         k.write_text("\n".join(f"key_{i} = {'ab' * 16}" for i in range(8)))
         r = api.add_system_file("ryujinx", "prod_keys", str(k))
         self.assertTrue(r["ok"], r)
-        self.assertEqual(r["added"]["games"], 5)
+        self.assertEqual(r["added"]["games"], 7)  # 5 Mario + 2 Paper Mario Switch games
         self.assertTrue((self.tmp / "emulators/Ryujinx/portable/system/prod.keys").is_file())
         lib = {g["id"]: g for g in api.get_library()["games"]}
         self.assertTrue(lib["smb_wonder"]["keys_ok"])

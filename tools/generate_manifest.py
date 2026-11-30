@@ -92,18 +92,74 @@ PLACEHOLDER_NOTE = ("User-configurable slot. No verified native port/recomp is a
                     "legally. Until then MarioHub uses the emulator fallback.")
 
 
-def g(gid, title, platform, era, year, exts, emu, nat, keys=False, notes=""):
+# Box art is never shipped. With "Download covers" on, MarioHub fetches it at runtime
+# from the libretro-thumbnails project (No-Intro / Redump names, tried in order).
+LT_SYSTEM = {
+    "NES": "Nintendo_-_Nintendo_Entertainment_System",
+    "Famicom Disk System": "Nintendo_-_Family_Computer_Disk_System",
+    "SNES": "Nintendo_-_Super_Nintendo_Entertainment_System",
+    "Game Boy": "Nintendo_-_Game_Boy",
+    "Nintendo 64": "Nintendo_-_Nintendo_64",
+    "GameCube": "Nintendo_-_GameCube",
+    "Nintendo DS": "Nintendo_-_Nintendo_DS",
+    "Nintendo 3DS": "Nintendo_-_Nintendo_3DS",
+    "Wii": "Nintendo_-_Wii",
+    "Wii U": "Nintendo_-_Wii_U",
+}
+COVERS: dict[str, list[str]] = {
+    "smb1": ["Super Mario Bros. (World)"],
+    "smb_lost_levels": ["Super Mario Bros. 2 (Japan) (En)"],
+    "smb2_usa": ["Super Mario Bros. 2 (USA)"],
+    "smb3": ["Super Mario Bros. 3 (USA)"],
+    "smw": ["Super Mario World (USA)"],
+    "yoshis_island": ["Super Mario World 2 - Yoshi's Island (USA)"],
+    "smas": ["Super Mario All-Stars (USA)"],
+    "smas_smw": ["Super Mario All-Stars + Super Mario World (USA)"],
+    "sml": ["Super Mario Land (World)"],
+    "sml2": ["Super Mario Land 2 - 6 Golden Coins (USA, Europe)"],
+    "sm64": ["Super Mario 64 (USA)"],
+    "sms": ["Super Mario Sunshine (USA)"],
+    "nsmb_ds": ["New Super Mario Bros. (USA)"],
+    "sm64ds": ["Super Mario 64 DS (USA)"],
+    "sm3dl": ["Super Mario 3D Land (USA) (En,Fr,Es)"],
+    "nsmb_wii": ["New Super Mario Bros. Wii (USA)"],
+    "smg": ["Super Mario Galaxy (USA)"],
+    "smg2": ["Super Mario Galaxy 2 (USA)"],
+    "nsmbu": ["New Super Mario Bros. U + New Super Luigi U (USA) (En,Fr,Es)",
+              "New Super Mario Bros. U (Europe) (En,Fr,De,Es,It,Nl,Pt,Ru)"],
+    "sm3dw": ["Super Mario 3D World (USA)"],
+    "nslu": ["New Super Mario Bros. U + New Super Luigi U (USA) (En,Fr,Es)"],
+    "paper_mario": ["Paper Mario (USA)"],
+    "ttyd": ["Paper Mario - The Thousand-Year Door (USA)"],
+    "super_paper_mario": ["Super Paper Mario (USA)"],
+    "sticker_star": ["Paper Mario - Sticker Star (USA) (En,Fr,Es)"],
+    "color_splash": ["Paper Mario - Color Splash (USA) (En,Fr,Es)"],
+    # Switch: libretro-thumbnails has no Switch set, so these keep the drawn cover
+}
+
+
+def cover_art(gid: str, platform: str) -> dict | None:
+    names = COVERS.get(gid)
+    system = LT_SYSTEM.get(platform)
+    if not names or not system:
+        return None
+    return {"source": "libretro-thumbnails", "system": system, "names": names}
+
+
+def g(gid, title, platform, era, year, exts, emu, nat, keys=False, notes="", series="mario"):
     return {
         "id": gid,
         "title": title,
         "platform": platform,
         "era_group": era,
+        "series": series,
         "release_year": year,
         "accepted_extensions": exts,
         "expected_sha256": "",
         "requires_prod_keys": keys,
         "native_port": nat,
         "emulator_fallback": emu,
+        "cover_art": cover_art(gid, platform),
         "notes": notes,
     }
 
@@ -209,6 +265,33 @@ def games() -> list[dict]:
         g("sm3das", "Super Mario 3D All-Stars", "Nintendo Switch", "switch", 2020, NX, RYUJINX,
           native("sm3das", P, "No native PC port of the collection is known", PLACEHOLDER_NOTE, launch=["{rom}"]),
           keys=True, notes="Super Mario 64, Sunshine and Galaxy. The PC ports of those games need the original N64/GameCube/Wii dumps, not this collection."),
+        # ---------------- Paper Mario (series="paper_mario"; sorted into their console's era tab)
+        g("paper_mario", "Paper Mario", "Nintendo 64", "n64_gc", 2000, N64, retroarch("mupen64plus_next_libretro.dll"),
+          native("paper_mario", "community", "PaperBoat (Harbour Masters, from the Paper Mario DX decompilation); one-click install in the app",
+                 "PaperBoat reads YOUR US .z64 (it asks for it on first start and extracts the assets once). Its README lists the supported dump's SHA-1.",
+                 exe="native_ports/paper_mario/Paperboat.exe"),
+          series="paper_mario"),
+        g("ttyd", "Paper Mario: The Thousand-Year Door", "GameCube", "n64_gc", 2004, GC, DOLPHIN,
+          native("ttyd", "community", "Paper Cut (native port from the TTYD decompilation); one-click install in the app",
+                 "Paper Cut plays the JP, US and EU discs. Add your own disc image in its launcher.",
+                 exe="native_ports/ttyd/Paper Cut.exe"),
+          series="paper_mario", notes="The 2004 GameCube original. The 2024 Switch remake is its own card."),
+        g("super_paper_mario", "Super Paper Mario", "Wii", "wii_wiiu", 2007, WII, DOLPHIN,
+          native("super_paper_mario", P, "Wii port/recompilation (unverified)", PLACEHOLDER_NOTE, launch=["{rom}"]),
+          series="paper_mario"),
+        g("sticker_star", "Paper Mario: Sticker Star", "Nintendo 3DS", "ds_3ds", 2012, N3DS, AZAHAR,
+          native("sticker_star", P, "3DS port/recompilation (unverified)", PLACEHOLDER_NOTE, launch=["{rom}"]),
+          series="paper_mario"),
+        g("color_splash", "Paper Mario: Color Splash", "Wii U", "wii_wiiu", 2016, WIIU, CEMU,
+          native("color_splash", P, "Wii U port/recompilation (unverified)", PLACEHOLDER_NOTE, launch=["{rom}"]),
+          series="paper_mario"),
+        g("origami_king", "Paper Mario: The Origami King", "Nintendo Switch", "switch", 2020, NX, RYUJINX,
+          native("origami_king", P, "No native PC port is known", PLACEHOLDER_NOTE, launch=["{rom}"]),
+          keys=True, series="paper_mario"),
+        g("ttyd_nx", "Paper Mario: The Thousand-Year Door (Switch)", "Nintendo Switch", "switch", 2024, NX, RYUJINX,
+          native("ttyd_nx", P, "No native PC port of the remake is known (Paper Cut is for the GameCube disc)",
+                 PLACEHOLDER_NOTE, launch=["{rom}"]),
+          keys=True, series="paper_mario", notes="The 2024 remake."),
     ]
 
 
@@ -217,6 +300,8 @@ def manifest() -> dict:
         "_meta": {
             "schema_version": 1,
             "about": "MarioHub game manifest. Bring Your Own Files: MarioHub ships no ROMs, disc images, BIOS, keys or game assets.",
+            "series": "mario = mainline platformers; paper_mario = the Paper Mario RPGs. Optional; missing = mario.",
+            "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
             "paths": "Relative paths resolve against the folder that contains MarioHub.exe. %ENV% variables and ~ are expanded.",
             "tokens": "{rom} {rom_dir} {rom_name} {game_id} {game_dir} {save_dir} {keys} {keys_dir} {exe} {exe_dir} {core} {mod_folder} {base}",
             "expected_sha256": "Empty = no reference hash; dumps are recorded but not verified. Add one hash or a list of hashes for strict checking.",

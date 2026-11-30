@@ -16,6 +16,22 @@ ERA_GROUPS = {
     "switch": "Switch",
 }
 
+SERIES = {
+    "mario": "Super Mario",
+    "paper_mario": "Paper Mario",
+}
+
+# Every game id the default manifest held up to 1.7.0. A manifest from those versions has no
+# _meta.known_ids, so these count as already offered: one the player removed stays removed.
+LEGACY_IDS = frozenset((
+    "smb1", "smb_lost_levels", "smb2_usa", "smb3", "smw", "yoshis_island", "smas", "smas_smw", "sml", "sml2",
+    "sm64", "sms", "nsmb_ds", "sm64ds", "sm3dl", "nsmb_wii", "smg", "smg2", "nsmbu", "sm3dw", "nslu",
+    "smo", "smb_wonder", "sm3dw_bf", "nsmbud", "sm3das",
+))
+
+# Optional keys a newer default manifest adds to existing games during an upgrade.
+BACKFILL_KEYS = ("series", "cover_art")
+
 REQUIRED_GAME_KEYS = (
     "id", "title", "platform", "era_group", "release_year",
     "accepted_extensions", "expected_sha256", "requires_prod_keys",
@@ -80,6 +96,13 @@ def validate(data: dict[str, Any]) -> list[str]:
         seen.add(gid)
         if g.get("era_group") not in ERA_GROUPS:
             problems.append(f"{where}: unknown era_group '{g.get('era_group')}'")
+        if "series" in g and g["series"] not in SERIES:
+            problems.append(f"{where}: unknown series '{g.get('series')}'")
+        art = g.get("cover_art")
+        if art is not None and not (isinstance(art, dict) and isinstance(art.get("system"), str)
+                                    and isinstance(art.get("names"), list)
+                                    and all(isinstance(n, str) and n for n in art["names"])):
+            problems.append(f"{where}: cover_art must be null or {{'system': str, 'names': [str, ...]}}")
         exts = g.get("accepted_extensions", [])
         if not isinstance(exts, list) or not all(isinstance(e, str) and e.startswith(".") for e in exts):
             problems.append(f"{where}: accepted_extensions must be a list like ['.sfc']")
@@ -115,3 +138,57 @@ def load(path: Path | None = None) -> Manifest:
     if problems:
         raise ManifestError("Manifest problems:\n  " + "\n  ".join(problems))
     return Manifest(data=data, path=path)
+
+
+def merge_new_games(user: dict[str, Any], bundled: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """Bring a player's manifest up to date with a newer default one, without touching their edits.
+
+    * Games the default adds (e.g. the Paper Mario titles) are inserted after the game
+      they follow in the default order. A game the player deleted on purpose is not
+      brought back: ids MarioHub has offered before are remembered in _meta.known_ids.
+    * Optional keys a newer version introduced (BACKFILL_KEYS) are filled in on existing
+      games only when the player's entry doesn't have them yet.
+
+    Returns (merged manifest, ids added). The input dicts are not modified.
+    """
+    import copy
+
+    out = copy.deepcopy(user)
+    games = out.get("games")
+    bgames = bundled.get("games") or []
+    if not isinstance(games, list):
+        return out, []
+    meta = out.setdefault("_meta", {}) if isinstance(out.get("_meta", {}), dict) else {}
+    have = {g.get("id") for g in games if isinstance(g, dict)}
+    known = set(meta.get("known_ids") or (have | LEGACY_IDS))
+    by_id = {g["id"]: g for g in bgames if isinstance(g, dict) and "id" in g}
+
+    for g in games:
+        if not isinstance(g, dict):
+            continue
+        src = by_id.get(g.get("id"))
+        if src:
+            for k in BACKFILL_KEYS:
+                if k not in g and k in src:
+                    g[k] = copy.deepcopy(src[k])
+
+    added: list[str] = []
+    for i, bg in enumerate(bgames):
+        gid = bg.get("id")
+        if gid in have or gid in known:
+            continue
+        pos = len(games)
+        for prev in reversed(bgames[:i]):  # after the nearest earlier default game the player has
+            idx = next((j for j, g in enumerate(games) if isinstance(g, dict) and g.get("id") == prev.get("id")), None)
+            if idx is not None:
+                pos = idx + 1
+                break
+        games.insert(pos, copy.deepcopy(bg))
+        have.add(gid)
+        added.append(gid)
+
+    for k, v in (bundled.get("_meta") or {}).items():
+        meta.setdefault(k, v)
+    meta["known_ids"] = sorted(known | set(by_id))
+    out["_meta"] = meta
+    return out, added

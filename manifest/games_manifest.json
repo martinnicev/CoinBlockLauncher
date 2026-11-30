@@ -2,6 +2,8 @@
   "_meta": {
     "schema_version": 1,
     "about": "MarioHub game manifest. Bring Your Own Files: MarioHub ships no ROMs, disc images, BIOS, keys or game assets.",
+    "series": "mario = mainline platformers; paper_mario = the Paper Mario RPGs. Optional; missing = mario.",
+    "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
     "paths": "Relative paths resolve against the folder that contains MarioHub.exe. %ENV% variables and ~ are expanded.",
     "tokens": "{rom} {rom_dir} {rom_name} {game_id} {game_dir} {save_dir} {keys} {keys_dir} {exe} {exe_dir} {core} {mod_folder} {base}",
     "expected_sha256": "Empty = no reference hash; dumps are recorded but not verified. Add one hash or a list of hashes for strict checking.",
@@ -13,6 +15,7 @@
       "title": "Super Mario Bros.",
       "platform": "NES",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1985,
       "accepted_extensions": [
         ".nes"
@@ -43,6 +46,13 @@
         ],
         "notes": "RetroArch with the mesen_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_Entertainment_System",
+        "names": [
+          "Super Mario Bros. (World)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -50,6 +60,7 @@
       "title": "Super Mario Bros.: The Lost Levels",
       "platform": "Famicom Disk System",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1986,
       "accepted_extensions": [
         ".fds",
@@ -81,6 +92,13 @@
         ],
         "notes": "Mesen core. .fds dumps need the FDS BIOS (disksys.rom) dumped from your own hardware in RetroArch's system folder - not supplied."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Family_Computer_Disk_System",
+        "names": [
+          "Super Mario Bros. 2 (Japan) (En)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -88,6 +106,7 @@
       "title": "Super Mario Bros. 2",
       "platform": "NES",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1988,
       "accepted_extensions": [
         ".nes"
@@ -118,6 +137,13 @@
         ],
         "notes": "RetroArch with the mesen_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_Entertainment_System",
+        "names": [
+          "Super Mario Bros. 2 (USA)"
+        ]
+      },
       "notes": "The USA/Europe release."
     },
     {
@@ -125,6 +151,7 @@
       "title": "Super Mario Bros. 3",
       "platform": "NES",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1988,
       "accepted_extensions": [
         ".nes"
@@ -155,6 +182,13 @@
         ],
         "notes": "RetroArch with the mesen_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_Entertainment_System",
+        "names": [
+          "Super Mario Bros. 3 (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -162,6 +196,7 @@
       "title": "Super Mario World",
       "platform": "SNES",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1990,
       "accepted_extensions": [
         ".sfc",
@@ -193,6 +228,13 @@
         ],
         "notes": "RetroArch with the snes9x_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Super_Nintendo_Entertainment_System",
+        "names": [
+          "Super Mario World (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -200,6 +242,7 @@
       "title": "Super Mario World 2: Yoshi's Island",
       "platform": "SNES",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1995,
       "accepted_extensions": [
         ".sfc",
@@ -231,6 +274,13 @@
         ],
         "notes": "Snes9x core (handles the Super FX 2 chip)."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Super_Nintendo_Entertainment_System",
+        "names": [
+          "Super Mario World 2 - Yoshi's Island (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -238,6 +288,7 @@
       "title": "Super Mario All-Stars",
       "platform": "SNES",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1993,
       "accepted_extensions": [
         ".sfc",
@@ -267,6 +318,13 @@
         ],
         "notes": "RetroArch with the snes9x_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Super_Nintendo_Entertainment_System",
+        "names": [
+          "Super Mario All-Stars (USA)"
+        ]
+      },
       "notes": "Super Mario Bros., The Lost Levels, Super Mario Bros. 2 and 3 on one cartridge."
     },
     {
@@ -274,6 +332,7 @@
       "title": "Super Mario All-Stars + Super Mario World",
       "platform": "SNES",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1994,
       "accepted_extensions": [
         ".sfc",
@@ -305,6 +364,13 @@
         ],
         "notes": "RetroArch with the snes9x_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Super_Nintendo_Entertainment_System",
+        "names": [
+          "Super Mario All-Stars + Super Mario World (USA)"
+        ]
+      },
       "notes": "The 1994 cartridge with Super Mario World added. The All-Stars PC ports read the plain All-Stars cartridge, not this one."
     },
     {
@@ -312,6 +378,7 @@
       "title": "Super Mario Land",
       "platform": "Game Boy",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1989,
       "accepted_extensions": [
         ".gb",
@@ -343,6 +410,13 @@
         ],
         "notes": "RetroArch with the gambatte_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Game_Boy",
+        "names": [
+          "Super Mario Land (World)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -350,6 +424,7 @@
       "title": "Super Mario Land 2: 6 Golden Coins",
       "platform": "Game Boy",
       "era_group": "2d_classics",
+      "series": "mario",
       "release_year": 1992,
       "accepted_extensions": [
         ".gb",
@@ -381,6 +456,13 @@
         ],
         "notes": "RetroArch with the gambatte_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Game_Boy",
+        "names": [
+          "Super Mario Land 2 - 6 Golden Coins (USA, Europe)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -388,6 +470,7 @@
       "title": "Super Mario 64",
       "platform": "Nintendo 64",
       "era_group": "n64_gc",
+      "series": "mario",
       "release_year": 1996,
       "accepted_extensions": [
         ".z64",
@@ -418,6 +501,13 @@
         ],
         "notes": "RetroArch with the mupen64plus_next_libretro.dll core. -f starts fullscreen."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_64",
+        "names": [
+          "Super Mario 64 (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -425,6 +515,7 @@
       "title": "Super Mario Sunshine",
       "platform": "GameCube",
       "era_group": "n64_gc",
+      "series": "mario",
       "release_year": 2002,
       "accepted_extensions": [
         ".iso",
@@ -461,6 +552,13 @@
         ],
         "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_GameCube",
+        "names": [
+          "Super Mario Sunshine (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -468,6 +566,7 @@
       "title": "New Super Mario Bros.",
       "platform": "Nintendo DS",
       "era_group": "ds_3ds",
+      "series": "mario",
       "release_year": 2006,
       "accepted_extensions": [
         ".nds"
@@ -496,6 +595,13 @@
         ],
         "notes": "melonDS runs with its built-in FreeBIOS; if you prefer real BIOS/firmware, dump them from your own DS and set them in melonDS."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_DS",
+        "names": [
+          "New Super Mario Bros. (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -503,6 +609,7 @@
       "title": "Super Mario 64 DS",
       "platform": "Nintendo DS",
       "era_group": "ds_3ds",
+      "series": "mario",
       "release_year": 2004,
       "accepted_extensions": [
         ".nds"
@@ -531,6 +638,13 @@
         ],
         "notes": "melonDS runs with its built-in FreeBIOS; if you prefer real BIOS/firmware, dump them from your own DS and set them in melonDS."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_DS",
+        "names": [
+          "Super Mario 64 DS (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -538,6 +652,7 @@
       "title": "Super Mario 3D Land",
       "platform": "Nintendo 3DS",
       "era_group": "ds_3ds",
+      "series": "mario",
       "release_year": 2011,
       "accepted_extensions": [
         ".3ds",
@@ -569,6 +684,13 @@
         ],
         "notes": "Azahar (Citra lineage). Needs a decrypted dump of your own cartridge. If your build names the exe differently (e.g. citra-qt.exe), change executable_path."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_3DS",
+        "names": [
+          "Super Mario 3D Land (USA) (En,Fr,Es)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -576,6 +698,7 @@
       "title": "New Super Mario Bros. Wii",
       "platform": "Wii",
       "era_group": "wii_wiiu",
+      "series": "mario",
       "release_year": 2009,
       "accepted_extensions": [
         ".iso",
@@ -612,6 +735,13 @@
         ],
         "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii",
+        "names": [
+          "New Super Mario Bros. Wii (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -619,6 +749,7 @@
       "title": "Super Mario Galaxy",
       "platform": "Wii",
       "era_group": "wii_wiiu",
+      "series": "mario",
       "release_year": 2007,
       "accepted_extensions": [
         ".iso",
@@ -655,6 +786,13 @@
         ],
         "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii",
+        "names": [
+          "Super Mario Galaxy (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -662,6 +800,7 @@
       "title": "Super Mario Galaxy 2",
       "platform": "Wii",
       "era_group": "wii_wiiu",
+      "series": "mario",
       "release_year": 2010,
       "accepted_extensions": [
         ".iso",
@@ -698,6 +837,13 @@
         ],
         "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii",
+        "names": [
+          "Super Mario Galaxy 2 (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -705,6 +851,7 @@
       "title": "New Super Mario Bros. U",
       "platform": "Wii U",
       "era_group": "wii_wiiu",
+      "series": "mario",
       "release_year": 2012,
       "accepted_extensions": [
         ".wud",
@@ -737,6 +884,14 @@
         ],
         "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii_U",
+        "names": [
+          "New Super Mario Bros. U + New Super Luigi U (USA) (En,Fr,Es)",
+          "New Super Mario Bros. U (Europe) (En,Fr,De,Es,It,Nl,Pt,Ru)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -744,6 +899,7 @@
       "title": "Super Mario 3D World",
       "platform": "Wii U",
       "era_group": "wii_wiiu",
+      "series": "mario",
       "release_year": 2013,
       "accepted_extensions": [
         ".wud",
@@ -776,6 +932,13 @@
         ],
         "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii_U",
+        "names": [
+          "Super Mario 3D World (USA)"
+        ]
+      },
       "notes": ""
     },
     {
@@ -783,6 +946,7 @@
       "title": "New Super Luigi U",
       "platform": "Wii U",
       "era_group": "wii_wiiu",
+      "series": "mario",
       "release_year": 2013,
       "accepted_extensions": [
         ".wud",
@@ -815,6 +979,13 @@
         ],
         "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
       },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii_U",
+        "names": [
+          "New Super Mario Bros. U + New Super Luigi U (USA) (En,Fr,Es)"
+        ]
+      },
       "notes": "The standalone disc or the add-on for New Super Mario Bros. U; link the dump you made."
     },
     {
@@ -822,6 +993,7 @@
       "title": "Super Mario Odyssey",
       "platform": "Nintendo Switch",
       "era_group": "switch",
+      "series": "mario",
       "release_year": 2017,
       "accepted_extensions": [
         ".nsp",
@@ -861,6 +1033,7 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
+      "cover_art": null,
       "notes": ""
     },
     {
@@ -868,6 +1041,7 @@
       "title": "Super Mario Bros. Wonder",
       "platform": "Nintendo Switch",
       "era_group": "switch",
+      "series": "mario",
       "release_year": 2023,
       "accepted_extensions": [
         ".nsp",
@@ -907,6 +1081,7 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
+      "cover_art": null,
       "notes": ""
     },
     {
@@ -914,6 +1089,7 @@
       "title": "Super Mario 3D World + Bowser's Fury",
       "platform": "Nintendo Switch",
       "era_group": "switch",
+      "series": "mario",
       "release_year": 2021,
       "accepted_extensions": [
         ".nsp",
@@ -953,6 +1129,7 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
+      "cover_art": null,
       "notes": ""
     },
     {
@@ -960,6 +1137,7 @@
       "title": "New Super Mario Bros. U Deluxe",
       "platform": "Nintendo Switch",
       "era_group": "switch",
+      "series": "mario",
       "release_year": 2019,
       "accepted_extensions": [
         ".nsp",
@@ -992,6 +1170,7 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
+      "cover_art": null,
       "notes": "Includes New Super Luigi U."
     },
     {
@@ -999,6 +1178,7 @@
       "title": "Super Mario 3D All-Stars",
       "platform": "Nintendo Switch",
       "era_group": "switch",
+      "series": "mario",
       "release_year": 2020,
       "accepted_extensions": [
         ".nsp",
@@ -1031,7 +1211,328 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
+      "cover_art": null,
       "notes": "Super Mario 64, Sunshine and Galaxy. The PC ports of those games need the original N64/GameCube/Wii dumps, not this collection."
+    },
+    {
+      "id": "paper_mario",
+      "title": "Paper Mario",
+      "platform": "Nintendo 64",
+      "era_group": "n64_gc",
+      "series": "paper_mario",
+      "release_year": 2000,
+      "accepted_extensions": [
+        ".z64",
+        ".n64",
+        ".v64"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "community",
+        "project_hint": "PaperBoat (Harbour Masters, from the Paper Mario DX decompilation); one-click install in the app",
+        "executable_path": "native_ports/paper_mario/Paperboat.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [],
+        "mod_folder": "native_ports/paper_mario/mods",
+        "notes": "PaperBoat reads YOUR US .z64 (it asks for it on first start and extracts the assets once). Its README lists the supported dump's SHA-1."
+      },
+      "emulator_fallback": {
+        "runner_type": "retroarch",
+        "executable_path": "emulators/RetroArch/retroarch.exe",
+        "core_path": "emulators/RetroArch/cores/mupen64plus_next_libretro.dll",
+        "args_template": [
+          "-L",
+          "{core}",
+          "{rom}",
+          "-f"
+        ],
+        "notes": "RetroArch with the mupen64plus_next_libretro.dll core. -f starts fullscreen."
+      },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_64",
+        "names": [
+          "Paper Mario (USA)"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "ttyd",
+      "title": "Paper Mario: The Thousand-Year Door",
+      "platform": "GameCube",
+      "era_group": "n64_gc",
+      "series": "paper_mario",
+      "release_year": 2004,
+      "accepted_extensions": [
+        ".iso",
+        ".gcm",
+        ".rvz",
+        ".gcz",
+        ".ciso",
+        ".wia"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "community",
+        "project_hint": "Paper Cut (native port from the TTYD decompilation); one-click install in the app",
+        "executable_path": "native_ports/ttyd/Paper Cut.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [],
+        "mod_folder": "native_ports/ttyd/mods",
+        "notes": "Paper Cut plays the JP, US and EU discs. Add your own disc image in its launcher."
+      },
+      "emulator_fallback": {
+        "runner_type": "dolphin",
+        "executable_path": "emulators/Dolphin/Dolphin.exe",
+        "core_path": "",
+        "args_template": [
+          "-b",
+          "-C",
+          "Dolphin.Display.Fullscreen=True",
+          "-e",
+          "{rom}"
+        ],
+        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+      },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_GameCube",
+        "names": [
+          "Paper Mario - The Thousand-Year Door (USA)"
+        ]
+      },
+      "notes": "The 2004 GameCube original. The 2024 Switch remake is its own card."
+    },
+    {
+      "id": "super_paper_mario",
+      "title": "Super Paper Mario",
+      "platform": "Wii",
+      "era_group": "wii_wiiu",
+      "series": "paper_mario",
+      "release_year": 2007,
+      "accepted_extensions": [
+        ".iso",
+        ".wbfs",
+        ".rvz",
+        ".wia",
+        ".ciso",
+        ".gcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Wii port/recompilation (unverified)",
+        "executable_path": "native_ports/super_paper_mario/super_paper_mario.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/super_paper_mario/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "dolphin",
+        "executable_path": "emulators/Dolphin/Dolphin.exe",
+        "core_path": "",
+        "args_template": [
+          "-b",
+          "-C",
+          "Dolphin.Display.Fullscreen=True",
+          "-e",
+          "{rom}"
+        ],
+        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+      },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii",
+        "names": [
+          "Super Paper Mario (USA)"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "sticker_star",
+      "title": "Paper Mario: Sticker Star",
+      "platform": "Nintendo 3DS",
+      "era_group": "ds_3ds",
+      "series": "paper_mario",
+      "release_year": 2012,
+      "accepted_extensions": [
+        ".3ds",
+        ".cci",
+        ".cxi",
+        ".3dsx"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "3DS port/recompilation (unverified)",
+        "executable_path": "native_ports/sticker_star/sticker_star.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/sticker_star/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "azahar",
+        "executable_path": "emulators/Azahar/azahar.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "{rom}"
+        ],
+        "notes": "Azahar (Citra lineage). Needs a decrypted dump of your own cartridge. If your build names the exe differently (e.g. citra-qt.exe), change executable_path."
+      },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Nintendo_3DS",
+        "names": [
+          "Paper Mario - Sticker Star (USA) (En,Fr,Es)"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "color_splash",
+      "title": "Paper Mario: Color Splash",
+      "platform": "Wii U",
+      "era_group": "wii_wiiu",
+      "series": "paper_mario",
+      "release_year": 2016,
+      "accepted_extensions": [
+        ".wud",
+        ".wux",
+        ".wua",
+        ".rpx"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": false,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "Wii U port/recompilation (unverified)",
+        "executable_path": "native_ports/color_splash/color_splash.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/color_splash/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "cemu",
+        "executable_path": "emulators/Cemu/Cemu.exe",
+        "core_path": "",
+        "args_template": [
+          "-f",
+          "-g",
+          "{rom}"
+        ],
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+      },
+      "cover_art": {
+        "source": "libretro-thumbnails",
+        "system": "Nintendo_-_Wii_U",
+        "names": [
+          "Paper Mario - Color Splash (USA) (En,Fr,Es)"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "origami_king",
+      "title": "Paper Mario: The Origami King",
+      "platform": "Nintendo Switch",
+      "era_group": "switch",
+      "series": "paper_mario",
+      "release_year": 2020,
+      "accepted_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": true,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "No native PC port is known",
+        "executable_path": "native_ports/origami_king/origami_king.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/origami_king/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "ryujinx",
+        "executable_path": "emulators/Ryujinx/Ryujinx.exe",
+        "core_path": "",
+        "args_template": [
+          "--fullscreen",
+          "{rom}"
+        ],
+        "keys_install_dir": "emulators/Ryujinx/portable/system",
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+      },
+      "cover_art": null,
+      "notes": ""
+    },
+    {
+      "id": "ttyd_nx",
+      "title": "Paper Mario: The Thousand-Year Door (Switch)",
+      "platform": "Nintendo Switch",
+      "era_group": "switch",
+      "series": "paper_mario",
+      "release_year": 2024,
+      "accepted_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "expected_sha256": "",
+      "requires_prod_keys": true,
+      "native_port": {
+        "status": "placeholder",
+        "project_hint": "No native PC port of the remake is known (Paper Cut is for the GameCube disc)",
+        "executable_path": "native_ports/ttyd_nx/ttyd_nx.exe",
+        "build_tool_path": "",
+        "build_args_template": [],
+        "launch_args_template": [
+          "{rom}"
+        ],
+        "mod_folder": "native_ports/ttyd_nx/mods",
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+      },
+      "emulator_fallback": {
+        "runner_type": "ryujinx",
+        "executable_path": "emulators/Ryujinx/Ryujinx.exe",
+        "core_path": "",
+        "args_template": [
+          "--fullscreen",
+          "{rom}"
+        ],
+        "keys_install_dir": "emulators/Ryujinx/portable/system",
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+      },
+      "cover_art": null,
+      "notes": "The 2024 remake."
     }
   ]
 }

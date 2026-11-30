@@ -141,7 +141,7 @@ To add a port (all from inside the app):
 
 Advanced users can still set defaults in the manifest (`native_port.executable_path`, `launch_args_template`, `build_tool_path`, `build_args_template`); anything picked in the app takes priority.
 
-### Known native ports (pinned 2026-11-29)
+### Known native ports (pinned 2026-11-29; Paper Mario ports 2026-11-30)
 
 Native is the main way to play. Each game's **Native port / recomp** section lists every port with **Install** and **Release page**. All need a dump of your own game. The first-start steps come from each project's README.
 
@@ -151,33 +151,39 @@ Native is the main way to play. Each game's **Native port / recomp** section lis
 - **Unreviewed ports are opt-in.** **Install everything** and **Set them up** use established ports and emulators unless you tick *Also use new fan-made PC versions* or say yes when asked.
 - **See who made it first.** Installing a **"new, unreviewed"** port by hand takes a second press. The first press shows the project's age, its stars and a warning when it's under 30 days old or has fewer than 10 stars.
 
-No playable PC port was found for SMB2 (USA), Super Mario Galaxy 2, Super Mario 3D World (Wii U), Super Mario All-Stars + Super Mario World, New Super Luigi U, New Super Mario Bros. U Deluxe or Super Mario 3D All-Stars; those use the emulator. The Switch ports need your game's ExeFS and RomFS folders, not the `.nsp`, so MarioHub also installs Ryujinx as their backup.
+No playable PC port was found for SMB2 (USA), Super Mario Galaxy 2, Super Mario 3D World (Wii U), Super Mario All-Stars + Super Mario World, New Super Luigi U, New Super Mario Bros. U Deluxe, Super Mario 3D All-Stars, Super Paper Mario, Paper Mario: Sticker Star, Color Splash, The Origami King or the Switch Thousand-Year Door; those use the emulator.
 
-| Game | Project | Install | Status | First start |
-|---|---|---|---|---|
-| `smb1` | [Super Mario Bros. NES Recomp](https://github.com/mstan/SuperMarioBrosNESRecomp/releases) | one-click | new, unreviewed | First start asks for your Super Mario Bros. (World) .nes. Pick the file MarioHub shows; it's remembered. |
-| `smb1` | [SMB-Vanilla (C decomp)](https://github.com/nukep/SMB-Vanilla/releases) | one-click | new, unreviewed | Nothing to do: MarioHub hands it your .nes. |
-| `smas` | [Super Mario All-Stars PC Port](https://github.com/Darhkfox/SuperMarioAllStars/releases) | one-click | new, unreviewed | Nothing to do: MarioHub puts your .sfc next to it. Pick a game on its launcher. |
-| `smb_lost_levels` | [SMB2 Japan FDS Recomp](https://github.com/mstan/SuperMarioBros2JapanFDSRecomp/releases) | one-click | new, unreviewed | In its launcher pick your .fds disk image, then Settings > System > Select BIOS... and pick your disksys.rom. |
-| `smb3` | [Mushroom Recompiled](https://github.com/gorigamia/mushroomrecompiled/releases) | one-click | new, unreviewed | Press Select ROM and pick your .nes. It's remembered. |
-| `smw` | [Super Mario World Recomp](https://github.com/mstan/SuperMarioWorldRecomp/releases) | one-click | new, unreviewed | First start opens a file picker: pick your Super Mario World (USA) .sfc/.smc. It's remembered. |
-| `smw` | [smw (snesrev C port)](https://github.com/snesrev/smw/releases) | one-click | established | Needs a one-time asset step with Python (extract_assets.bat), as its README explains. |
-| `yoshis_island` | [SMW2 Recomp](https://github.com/mpolizel/SMW2Recomp/releases) | one-click | new, unreviewed | Pick your Yoshi's Island (USA) .sfc when asked. It builds once (a few minutes), then plays. |
-| `sml` | [Super Mario Land Recomp](https://github.com/omegakatana92/Super-Mario-Land-Recomp/releases) | one-click | new, unreviewed | If it asks for a ROM, pick your Super Mario Land .gb. |
-| `sml2` | [Six Golden Coins (sml2-rs)](https://github.com/patricksmill/sml2-rs/releases) | one-click | new, unreviewed | Settings > Game > Import ROM... and pick your .gb. It restarts by itself. |
-| `sm64` | [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx/releases) | one-click | established | First start asks for your US .z64. Pick the file MarioHub shows. |
-| `sms` | [SMS Launcher (Sunshine PC port)](https://github.com/chasem-dev/sms-launcher/releases) | one-click | new, unreviewed | In the launcher: Download setup files, then Choose disc image and pick your GMSE01 disc. It builds once. |
-| `nsmb_ds` | [NSMB DS VanillaPlus](https://github.com/xcoffeetommyx/NSMB-DS-VanillaPlus-Releases/releases) | one-click | new, unreviewed | The builder opens: browse for your .nds, press Build, then Play. After that MarioHub starts the built game directly. |
-| `sm64ds` | [Super Mario 64 DS Recomp](https://github.com/mstan/supermario64dsrecomp/releases) | one-click | new, unreviewed | Nothing to do: MarioHub puts your .nds next to it. |
-| `sm3dl` | [Super Mario 3D Land Recompiled](https://github.com/Okxmir/super-mario-3d-land-recompiled/releases) | one-click | new, unreviewed | MarioHub runs its build with your .3ds once (it downloads its own tools, takes a while), then plays. |
-| `nsmb_wii` | [NSMBWiicompiled](https://github.com/ral1009/NSMBWiicompiled/releases) | one-click | new, unreviewed | The setup window asks for your disc image once, then Play. |
-| `nsmb_wii` | [NSMB Wii Recompilation](https://github.com/WitherBlitz/NSMB-Wii-Recompilation/releases) | one-click | new, unreviewed | Needs the game extracted with Dolphin (Extract Entire Disc); first start asks for that folder. |
-| `smg` | [Nebula](https://github.com/keepvaibin/nebula/releases) | opens its setup | new, unreviewed | MarioHub opens Nebula's setup: choose your disc image and Install, then Browse... to Nebula.exe. |
-| `nsmbu` | [NSMBU Recomp](https://github.com/nsmbu-recomp/nsmbu-recomp/releases) | one-click | new, unreviewed | First start opens its installer: pick your .wua, or .wud/.wux plus keys. Takes a few minutes once. |
-| `smo` | [Super Odyssey PC Recomp](https://github.com/Simon3Sarkis/super-odyssey-pc-recomp/releases) | one-click | new, unreviewed | Choose the folder with the exefs and romfs of your own game (1.0.0, or 1.4.1 with the update applied). |
-| `smo` | [OdysseyRecomp](https://github.com/rwwo8/OdysseyRecomp/releases) | one-click | new, unreviewed | Choose the folder with the exefs and romfs of your own game (1.0.0, no updates). |
-| `smb_wonder` | [SuperWonders](https://github.com/vfjoo888/SuperWonders/releases) | one-click | new, unreviewed | Run Start WonderBuilder.cmd, pick your ExeFS and RomFS folders and an output folder, Build, then Browse... to wonder.exe. |
-| `sm3dw_bf` | [Super3D](https://github.com/vfjoo888/Super3D/releases) | one-click | new, unreviewed | Its launcher prepares the game from your ExeFS and RomFS folders. |
+**Dump regions.** Many ports read only one release of the game (most need the USA one). The *Reads this dump* column comes from each project's README and is shown on the port in the app. MarioHub reads the region from the dump's file name (No-Intro / Redump tags like `(USA)`, or a GameCube/Wii disc ID like `GMSE01`). When it doesn't match, the game page and *Find my games* say so, **Set them up** doesn't install that port, and the game plays with the emulator, unless you pick *PC version* yourself. A file name with no region tag can't be checked; the game page says that too.
+
+**Getting the game into the port.** Before a port starts, MarioHub puts your linked dump next to its exe: under the fixed name the port looks for when it has one, otherwise under the dump's own name, since a port's file picker opens in its own folder. It's a hardlink when the drive allows it, otherwise a copy (disc images over 512 MB on another drive are left where they are). If the port asks for the file, MarioHub has also copied its full path to the clipboard: press Ctrl+V in the file box. The Switch ports need your game's ExeFS and RomFS folders, not the `.nsp`, so MarioHub also installs Ryujinx as their backup.
+
+| Game | Project | Install | Status | Reads this dump | First start |
+|---|---|---|---|---|---|
+| `smb1` | [Super Mario Bros. NES Recomp](https://github.com/mstan/SuperMarioBrosNESRecomp/releases) | one-click | new, unreviewed | any region | First start asks for your Super Mario Bros. (World) .nes. Pick the file MarioHub shows; it's remembered. |
+| `smb1` | [SMB-Vanilla (C decomp)](https://github.com/nukep/SMB-Vanilla/releases) | one-click | new, unreviewed | not stated | Nothing to do: MarioHub hands it your .nes. |
+| `smas` | [Super Mario All-Stars PC Port](https://github.com/Darhkfox/SuperMarioAllStars/releases) | one-click | new, unreviewed | USA | Nothing to do: MarioHub puts your .sfc next to it. Pick a game on its launcher. |
+| `smb_lost_levels` | [SMB2 Japan FDS Recomp](https://github.com/mstan/SuperMarioBros2JapanFDSRecomp/releases) | one-click | new, unreviewed | Japan | In its launcher pick your .fds disk image, then Settings > System > Select BIOS... and pick your disksys.rom. |
+| `smb3` | [Mushroom Recompiled](https://github.com/gorigamia/mushroomrecompiled/releases) | one-click | new, unreviewed | USA | Press Select ROM and pick your .nes. It's remembered. |
+| `smw` | [Super Mario World Recomp](https://github.com/mstan/SuperMarioWorldRecomp/releases) | one-click | new, unreviewed | USA | First start opens a file picker: pick your Super Mario World (USA) .sfc/.smc. It's remembered. |
+| `smw` | [smw (snesrev C port)](https://github.com/snesrev/smw/releases) | one-click | established | USA | Needs a one-time asset step with Python (extract_assets.bat), as its README explains. |
+| `yoshis_island` | [SMW2 Recomp](https://github.com/mpolizel/SMW2Recomp/releases) | one-click | new, unreviewed | USA | Pick your Yoshi's Island (USA) .sfc when asked. It builds once (a few minutes), then plays. |
+| `sml` | [Super Mario Land Recomp](https://github.com/omegakatana92/Super-Mario-Land-Recomp/releases) | one-click | new, unreviewed | not stated | If it asks for a ROM, pick your Super Mario Land .gb. |
+| `sml2` | [Six Golden Coins (sml2-rs)](https://github.com/patricksmill/sml2-rs/releases) | one-click | new, unreviewed | not stated | Settings > Game > Import ROM... and pick your .gb. It restarts by itself. |
+| `sm64` | [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx/releases) | one-click | established | USA | First start asks for your US .z64. Pick the file MarioHub shows. |
+| `sms` | [SMS Launcher (Sunshine PC port)](https://github.com/chasem-dev/sms-launcher/releases) | one-click | new, unreviewed | USA | In the launcher: Download setup files, then Choose disc image and pick your GMSE01 disc. It builds once. |
+| `nsmb_ds` | [NSMB DS VanillaPlus](https://github.com/xcoffeetommyx/NSMB-DS-VanillaPlus-Releases/releases) | one-click | new, unreviewed | USA | The builder opens: browse for your .nds, press Build, then Play. After that MarioHub starts the built game directly. |
+| `sm64ds` | [Super Mario 64 DS Recomp](https://github.com/mstan/supermario64dsrecomp/releases) | one-click | new, unreviewed | Europe | Nothing to do: MarioHub puts your .nds next to it. |
+| `sm3dl` | [Super Mario 3D Land Recompiled](https://github.com/Okxmir/super-mario-3d-land-recompiled/releases) | one-click | new, unreviewed | Europe | MarioHub runs its build with your .3ds once (it downloads its own tools, takes a while), then plays. |
+| `nsmb_wii` | [NSMBWiicompiled](https://github.com/ral1009/NSMBWiicompiled/releases) | one-click | new, unreviewed | USA or Europe | The setup window asks for your disc image once, then Play. |
+| `nsmb_wii` | [NSMB Wii Recompilation](https://github.com/WitherBlitz/NSMB-Wii-Recompilation/releases) | one-click | new, unreviewed | not stated | Needs the game extracted with Dolphin (Extract Entire Disc); first start asks for that folder. |
+| `smg` | [Nebula](https://github.com/keepvaibin/nebula/releases) | opens its setup | new, unreviewed | not stated | MarioHub opens Nebula's setup: choose your disc image and Install, then Browse... to Nebula.exe. |
+| `nsmbu` | [NSMBU Recomp](https://github.com/nsmbu-recomp/nsmbu-recomp/releases) | one-click | new, unreviewed | not stated | First start opens its installer: pick your .wua, or .wud/.wux plus keys. Takes a few minutes once. |
+| `smo` | [Super Odyssey PC Recomp](https://github.com/Simon3Sarkis/super-odyssey-pc-recomp/releases) | one-click | new, unreviewed | not stated | Choose the folder with the exefs and romfs of your own game (1.0.0, or 1.4.1 with the update applied). |
+| `smo` | [OdysseyRecomp](https://github.com/rwwo8/OdysseyRecomp/releases) | one-click | new, unreviewed | not stated | Choose the folder with the exefs and romfs of your own game (1.0.0, no updates). |
+| `smb_wonder` | [SuperWonders](https://github.com/vfjoo888/SuperWonders/releases) | one-click | new, unreviewed | not stated | Run Start WonderBuilder.cmd, pick your ExeFS and RomFS folders and an output folder, Build, then Browse... to wonder.exe. |
+| `sm3dw_bf` | [Super3D](https://github.com/vfjoo888/Super3D/releases) | one-click | new, unreviewed | not stated | Its launcher prepares the game from your ExeFS and RomFS folders. |
+| `paper_mario` | [PaperBoat (Harbour Masters)](https://github.com/HarbourMasters/PaperBoat/releases) | one-click | established | USA | First start asks for your US .z64. Pick the file MarioHub shows; it extracts the assets once. |
+| `ttyd` | [Paper Cut](https://github.com/LLCOOLT/paper-cut/releases) | one-click | new, unreviewed | Japan or USA or Europe | Add your disc image to its library (Add game), pick it and play. |
 
 ### Template tokens
 
@@ -215,6 +221,12 @@ In the app, arguments are one line of text: separate them with spaces and put do
 
 ---
 
+## 6b. Box art, filters and series
+
+- **Covers** download once in the background from the [libretro-thumbnails](https://github.com/libretro-thumbnails) project (the thumbnails RetroArch shows), using the No-Intro / Redump names in each game's `cover_art`. They're scaled down and kept in `user_files\_mariohub\covers\`. Only `raw.githubusercontent.com/libretro-thumbnails/` is contacted, only PNG data is accepted, and a game with no thumbnail is retried after a week. Switch games have no libretro set and keep their drawn cover. Your own `user_files\<game>\cover.png` always wins. **Settings → Download covers** turns it off; **Get again** retries every game.
+- **Filters** sit under the era tabs: *All / Installed / Ready to play / Not installed*, *All series / Super Mario / Paper Mario* and a console list with counts. They're remembered between starts. Keys: `I` cycles installed, `C` cycles console, `Esc` clears; on a pad LT and RT.
+- **Emulators only.** The quick start asks *PC versions where possible* or *Emulators only*. The second skips every port and installs just the emulators the games need. It's the same as turning off **Settings → Prefer PC versions**, and any game can still be switched on its page.
+
 ## 7. Manifest reference (`manifest\games_manifest.json`)
 
 ```jsonc
@@ -223,6 +235,7 @@ In the app, arguments are one line of text: separate them with spaces and put do
   "title": "Super Mario World",
   "platform": "SNES",
   "era_group": "2d_classics",           // 2d_classics | n64_gc | ds_3ds | wii_wiiu | switch
+  "series": "mario",                    // optional: mario | paper_mario (missing = mario)
   "release_year": 1990,
   "accepted_extensions": [".sfc", ".smc"],
   "expected_sha256": "",                // "" | "hash" | ["hash1", "hash2"]
@@ -247,9 +260,16 @@ In the app, arguments are one line of text: separate them with spaces and put do
     "keys_install_dir": "",             // optional (Switch emulators)
     "notes": "…"
   },
+  "cover_art": {                        // optional: where Download covers looks (null = drawn cover)
+    "source": "libretro-thumbnails",
+    "system": "Nintendo_-_Super_Nintendo_Entertainment_System",
+    "names": ["Super Mario World (USA)"]  // Named_Boxarts file names, tried in order
+  },
   "notes": ""
 }
 ```
+
+**Updating MarioHub keeps your manifest.** When a new version adds games (1.8 added the seven Paper Mario games), they're inserted into your existing `games_manifest.json` on first start, next to where they belong, and new optional keys like `series` and `cover_art` are filled in only where your entries don't have them. Nothing you edited changes, a game you deleted isn't brought back (`_meta.known_ids` remembers what was offered), and the file before the update is kept as `games_manifest.before-update.json`. A manifest with errors is left alone.
 
 Run `python main.py --check` to validate the manifest and see which data folder is in use. To reset to the defaults, run `python tools\generate_manifest.py --force`.
 

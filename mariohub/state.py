@@ -29,6 +29,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "prefer_native": True,
     "setup_complete": False,          # first-run wizard finished or skipped
     "show_advanced": False,           # paths, arguments, hashes and folders; off = simple mode
+    "download_covers": True,          # fetch box art from libretro-thumbnails (never shipped)
 }
 
 SECTIONS = ("games", "runners", "cores", "controllers")

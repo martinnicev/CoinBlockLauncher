@@ -41,6 +41,14 @@ ALIASES: dict[str, list[str]] = {
     "nslu": ["new super luigi u"],
     "nsmbud": ["new super mario bros u deluxe"],
     "sm3das": ["super mario 3d all stars"],
+    # Paper Mario
+    "paper_mario": ["paper mario", "mario story"],
+    "ttyd": ["thousand year door", "paper mario rpg", "g8me01", "g8mp01", "g8mj01"],
+    "super_paper_mario": ["super paper mario", "r8pe01", "r8pp01", "r8pj01"],
+    "sticker_star": ["sticker star", "super seal"],
+    "color_splash": ["color splash", "colour splash"],
+    "origami_king": ["origami king"],
+    "ttyd_nx": ["thousand year door"],
 }
 # words that rule a game out even when an alias matches
 EXCLUDE: dict[str, list[str]] = {
@@ -49,6 +57,9 @@ EXCLUDE: dict[str, list[str]] = {
     "smw": ["yoshi", "super mario world 2", "all stars"],
     "nsmbu": ["deluxe", "luigi"],
     "smas": ["super mario world", "3d all stars", "25th"],
+    "paper_mario": ["thousand year door", "super paper mario", "sticker star", "color splash",
+                    "origami king", "paper jam"],
+    "sms": ["paper"],
 }
 SKIP_DIRS = {"windows", "program files", "program files (x86)", "$recycle.bin", "system volume information",
              "appdata", "node_modules", ".git", "_mariohub", "_downloads"}
@@ -62,6 +73,56 @@ def normalise(name: str) -> str:
     base = re.sub(r"[\(\[][^\)\]]*[\)\]]", " ", stem)
     words = re.sub(r"[^a-z0-9]+", " ", base + " " + region)
     return " " + re.sub(r"\s+", " ", words).strip() + " "
+
+
+# Region words in No-Intro / Redump names, and the region letter of GameCube/Wii disc IDs.
+_REGION_WORDS = {
+    "USA": ("usa", "us", "u", "america", "ntsc u", "en us"),
+    "Europe": ("europe", "eur", "e", "pal", "australia", "uk", "germany", "france", "spain", "italy"),
+    "Japan": ("japan", "jpn", "j", "jp"),
+    "World": ("world",),
+}
+_DISC_ID = re.compile(r"([gr][a-z0-9]{2})([ejp])([0-9a-z][0-9])")
+
+
+def detect_regions(name: str) -> list[str]:
+    """The regions a dump's file name says it is for: some of USA, Europe, Japan, World.
+
+    Uses the bracketed tags of No-Intro/Redump names ("(USA)", "(USA, Europe)",
+    "(Europe) (En,Fr)") and GameCube/Wii disc IDs (GMSE01 = USA, G8MP01 = Europe).
+    An empty list means the name doesn't say."""
+    low = name.lower()
+    found: list[str] = []
+    for tag in re.findall(r"[\(\[]([^\)\]]*)[\)\]]", low):
+        for part in re.split(r"\s*,\s*", tag.strip()):
+            for region, words in _REGION_WORDS.items():
+                if part in words and region not in found:
+                    found.append(region)
+        if found:
+            return found
+    stem = re.sub(r"\.[a-z0-9]{1,5}$", "", low)
+    for word in re.sub(r"[^a-z0-9]+", " ", stem).split():
+        m = _DISC_ID.fullmatch(word)
+        if m:
+            return [{"e": "USA", "p": "Europe", "j": "Japan"}[m.group(2)]]
+    return []
+
+
+def detect_region(name: str) -> str | None:
+    r = detect_regions(name)
+    return r[0] if r else None
+
+
+def region_fits(found: list[str] | str | None, wanted: list[str] | None) -> bool | None:
+    """True/False when both are known, None when either is unknown.
+    A World dump counts as every region, and a port made for World takes any."""
+    if isinstance(found, str):
+        found = [found]
+    if not found or not wanted:
+        return None
+    if "World" in found or "World" in wanted:
+        return True
+    return any(r in wanted for r in found)
 
 
 def _has(text: str, phrase: str) -> bool:
@@ -130,7 +191,8 @@ def scan(root: str | Path, games: list[dict[str, Any]], max_depth: int = 6) -> d
         lst = found.get(g["id"])
         if lst:
             lst.sort(key=lambda x: -x["size"])
-            matches.append({"game_id": g["id"], "title": g["title"], **lst[0], "others": len(lst) - 1})
+            matches.append({"game_id": g["id"], "title": g["title"], **lst[0], "others": len(lst) - 1,
+                            "regions": detect_regions(lst[0]["name"])})
     return {"matches": matches, "keys": keys, "files_seen": min(seen, MAX_FILES), "truncated": truncated}
 
 

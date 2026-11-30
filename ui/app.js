@@ -8,6 +8,13 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
+  const FILTER_DEFAULTS = { installed: "all", series: "all", console: "all" };
+  function loadFilters() {
+    try { return Object.assign({}, FILTER_DEFAULTS, JSON.parse(localStorage.getItem("mariohub.filters") || "{}")); }
+    catch (e) { return Object.assign({}, FILTER_DEFAULTS); }
+  }
+  function saveFilters() { try { localStorage.setItem("mariohub.filters", JSON.stringify(S.filters)); } catch (e) { /* private mode */ } }
+
   const TABS = [
     { id: "all", label: "All" },
     { id: "2d_classics", label: "2D Classics" },
@@ -27,7 +34,8 @@
     drawerFocus: 0,
     progress: {},          // id -> {percent, message}
     logs: {},              // id -> [lines]
-    covers: {},            // id -> data url (user supplied)
+    covers: {},            // id -> data url (the player's own cover.png, else downloaded box art)
+    filters: loadFilters(), // library filters: installed / series / console (remembered)
     dropTarget: null,
     keysFor: null,
     running: null,
@@ -64,6 +72,13 @@
     renderTabs();
     bindUI();
     await refresh();
+    if (S.lib && S.lib.ok && (S.lib.new_games || []).length) {
+      const n = S.lib.new_games.length;
+      const paper = S.games.filter((g) => S.lib.new_games.includes(g.id) && g.series === "paper_mario").length;
+      toast(paper === n ? `New in this version: ${n} Paper Mario games are now in your library.`
+        : `New in this version: ${n} game${n === 1 ? "" : "s"} added to your library.`, "success", 9000);
+    }
+    call("fetch_covers", false);
     pollGamepads();
     await loadSetup();
     // First run: nothing configured yet and the wizard was never finished/skipped.
@@ -89,6 +104,7 @@
       }
     }
     renderTabs();
+    renderFilters();
     renderGrid();
     if (S.drawer) { renderDrawer(); loadNative(S.drawer); }
     refreshReadyBar();
@@ -105,6 +121,8 @@
     if (!r.ok || busy || (!L.length && !F.length)) { bar.classList.add("hidden"); return; }
     const parts = [];
     if (L.length) parts.push(`Your games need ${joinList(L)} to play.`);
+    const WR = (r.ok && r.needed.wrong_region) || [];
+    if (WR.length) parts.push(`${joinList(WR.map((w) => w.title))} ${WR.length === 1 ? "is" : "are"} not the region ${WR.length === 1 ? "its PC version needs" : "their PC versions need"}, so ${WR.length === 1 ? "it uses" : "they use"} the emulator.`);
     if (F.length) parts.push(`${L.length ? "Also add" : "Your games still need"} ${joinList(F.map((f) => shortLabel(f.label)))} from your own console.`);
     $("#readyText").textContent = parts.join(" ");
     const inst = $("#readyInstall");
@@ -223,6 +241,7 @@
           <input type="checkbox" data-fnav data-i="${i}" ${m.already_linked ? "" : "checked"} />
           <span class="fd-t"><b>${esc(m.title)}${m.already_linked ? ' <span class="pill unset">already linked</span>' : ""}</b>
           <small>${esc(m.name)} · ${fmtSize(m.size)}${m.others ? ` · ${m.others} other copy found` : ""}</small></span>
+          ${matchRegionPill(m)}
         </label>`).join("") + (sc.keys.length && sc.needs_keys.length ? `
         <label class="fd-row">
           <input type="checkbox" data-fnav data-keys="1" checked />
@@ -259,9 +278,51 @@
   // --------------------------------------------------------------- render
   function filtered() {
     const q = S.query.trim().toLowerCase();
+    const f = S.filters;
     return S.games.filter((g) =>
       (S.era === "all" || g.era_group === S.era) &&
-      (!q || (g.title + " " + g.platform + " " + g.release_year + " " + g.era_label).toLowerCase().includes(q)));
+      matchesFilters(g, f) &&
+      (!q || (g.title + " " + g.platform + " " + g.release_year + " " + g.era_label + " " + (g.series_label || "")).toLowerCase().includes(q)));
+  }
+  function matchesFilters(g, f) {
+    return (f.installed === "all" || (f.installed === "installed" ? g.linked : f.installed === "ready" ? g.status === "ready" : !g.linked)) &&
+      (f.series === "all" || (g.series || "mario") === f.series) &&
+      (f.console === "all" || g.platform === f.console);
+  }
+  function filtersOn() { return Object.keys(FILTER_DEFAULTS).some((k) => S.filters[k] !== FILTER_DEFAULTS[k]); }
+  function renderFilters() {
+    const f = S.filters;
+    $$("#fInstalled button").forEach((b) => b.classList.toggle("active", b.dataset.v === f.installed));
+    $$("#fSeries button").forEach((b) => b.classList.toggle("active", b.dataset.v === f.series));
+    // consoles in library order, each with how many games the other filters leave
+    const sel = $("#fConsole");
+    const consoles = [];
+    for (const g of S.games) if (!consoles.includes(g.platform)) consoles.push(g.platform);
+    if (f.console !== "all" && !consoles.includes(f.console)) f.console = "all";
+    const base = Object.assign({}, f, { console: "all" });
+    const count = (c) => S.games.filter((g) => (S.era === "all" || g.era_group === S.era) && matchesFilters(g, base) && (c === "all" || g.platform === c)).length;
+    sel.innerHTML = [`<option value="all">All consoles (${count("all")})</option>`]
+      .concat(consoles.map((c) => `<option value="${esc(c)}">${esc(c)} (${count(c)})</option>`)).join("");
+    sel.value = f.console;
+    sel.closest(".console-pick").classList.toggle("active", f.console !== "all");
+    $("#fClear").classList.toggle("hidden", !filtersOn());
+  }
+  function setFilter(key, value) {
+    S.filters[key] = value;
+    S.focus = 0;
+    saveFilters();
+    renderFilters();
+    renderGrid();
+  }
+  function cycleFilter(key) {
+    const order = key === "installed" ? ["all", "installed", "ready", "missing"]
+      : key === "series" ? ["all", "mario", "paper_mario"]
+      : ["all"].concat($$("#fConsole option").map((o) => o.value).filter((v) => v !== "all"));
+    const next = order[(order.indexOf(S.filters[key]) + 1) % order.length];
+    setFilter(key, next);
+    const label = key === "console" ? (next === "all" ? "All consoles" : next)
+      : $(`#${key === "installed" ? "fInstalled" : "fSeries"} button[data-v="${next}"]`).textContent;
+    toast(`Showing: ${label}`, "info", 1400);
   }
 
   function renderTabs() {
@@ -282,7 +343,7 @@
 
   function setEra(id) {
     S.era = id; S.focus = 0;
-    renderTabs(); renderGrid();
+    renderTabs(); renderFilters(); renderGrid();
   }
 
   function coverFor(g, w, h) {
@@ -295,6 +356,20 @@
     return mode + `<span class="badge ${g.status}">${g.status_label}</span>`;
   }
 
+  function regionList(r) { return (r || []).map((x) => x === "USA" ? "USA" : x).join(" or "); }
+  function regionProblem(g) {
+    return `Your file looks like the ${regionList(g.file_regions)} version, but ${g.native_port_name || "the PC version"} needs the ${regionList(g.native_regions)} version. It plays with the emulator instead.`;
+  }
+  function regionNoteHtml(g) {
+    if (!g.native_regions || !g.native_regions.length) return "";
+    const need = g.native_regions.includes("World") ? "any region" : `the ${regionList(g.native_regions)} version`;
+    if (g.linked && g.region_ok === false)
+      return `<div class="region-note bad"><span>⚠️</span><span><b>Wrong region for the PC version.</b> ${esc(regionProblem(g))} Link a ${esc(regionList(g.native_regions))} dump to use ${esc(g.native_port_name || "it")}.</span></div>`;
+    if (g.linked && g.region_ok === true)
+      return `<div class="region-note"><span>✅</span><span><b>${esc(g.native_port_name)}</b> needs ${esc(need)}. Your file matches.</span></div>`;
+    return `<div class="region-note"><span>🌎</span><span><b>${esc(g.native_port_name)}</b> needs ${esc(need)} of the game.${g.linked ? " MarioHub can't tell your file's region from its name, so check it if the PC version won't start." : ""}</span></div>`;
+  }
+
   function renderGrid() {
     const grid = $("#grid");
     const list = filtered();
@@ -303,7 +378,15 @@
     const linked = list.filter((g) => g.linked).length;
     const ready = list.filter((g) => g.status === "ready").length;
     $("#viewStats").textContent = `${list.length} titles · ${linked} linked · ${ready} ready to play`;
-    $("#emptyState").classList.toggle("hidden", list.length > 0);
+    const empty = $("#emptyState");
+    empty.classList.toggle("hidden", list.length > 0);
+    if (!list.length) {
+      empty.innerHTML = filtersOn()
+        ? `No games match these filters. <button class="link-btn" id="emptyClear">Clear filters</button>`
+        : "No games match your search.";
+      const ec = $("#emptyClear");
+      if (ec) ec.onclick = () => { S.filters = Object.assign({}, FILTER_DEFAULTS); saveFilters(); renderFilters(); renderGrid(); };
+    }
     $("#startHere").classList.toggle("hidden", S.games.some((x) => x.linked) || !!S.query);
     if (S.focus >= list.length) S.focus = Math.max(0, list.length - 1);
 
@@ -319,6 +402,7 @@
         <div class="art">
           <img alt="" src="${coverFor(g)}" draggable="false" />
           <div class="badges">${badgesHtml(g)}</div>
+          ${g.linked && g.region_ok === false ? `<div class="region-flag" title="${esc(regionProblem(g))}">!</div>` : ""}
           ${g.linked ? "" : `<div class="lock"><div class="padlock">🔒</div><button class="btn primary link-btn-card">Link Game File</button></div>`}
           ${prog ? `<div class="progress"><div class="bar"><span style="width:${prog.percent || 0}%"></span></div><small>${esc(prog.message || "")}</small></div>` : ""}
         </div>
@@ -374,7 +458,7 @@
     $("#dCover").src = coverFor(g, 900, 1200);
     $("#dBadges").innerHTML = badgesHtml(g);
     $("#dTitle").textContent = g.title;
-    $("#dMeta").textContent = `${g.platform} · ${g.release_year} · ${g.era_label}`;
+    $("#dMeta").textContent = `${g.platform} · ${g.release_year} · ${g.series === "paper_mario" ? "Paper Mario" : g.era_label}`;
 
     const play = $("#dPlay");
     play.disabled = g.status !== "ready" || !!S.running;
@@ -428,6 +512,7 @@
     info.push(["Emulator", `${g.emulator.runner_type || "none"}${g.emulator.executable_found ? " · found" : " · not found"}${g.emulator.core_found ? "" : " · core missing"}`]);
     $("#dInfo").innerHTML = info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>`).join("");
 
+    $("#dRegion").innerHTML = regionNoteHtml(g);
     const notes = [];
     if (g.native.project_hint) notes.push(`<p class="adv"><b>Native slot:</b> ${esc(g.native.project_hint)}</p>`);
     if (g.native_notes) notes.push(`<p class="adv">${esc(g.native_notes)}</p>`);
@@ -471,7 +556,14 @@
     if (!g.linked) { linkFile(id); return; }
     if (g.status !== "ready") { openDrawer(id); toast(statusHelp(g), "error"); return; }
     const r = await call("play", id);
-    if (!r.ok) toast(r.error, "error", 9000);
+    if (!r.ok) { toast(r.error, "error", 9000); return; }
+    const h = r.rom_hint;
+    if (h) {
+      const file = h.path.split(/[\\/]/).pop();
+      toast(h.placed
+        ? `If ${h.port} asks for your game, pick "${file}". It's already in its folder${h.copied ? ", and its path is copied: press Ctrl+V in the file box" : ""}.`
+        : `If ${h.port} asks for your game${h.copied ? ", press Ctrl+V in its file box: the path is copied" : `, pick ${h.path}`}.`, "info", 14000);
+    }
   }
   async function cycleMode(id) {
     const g = game(id);
@@ -513,6 +605,18 @@
   function onEvent(ev) {
     const id = ev.game_id;
     switch (ev.type) {
+      case "cover_ready":
+        call("get_cover", id).then((url) => {
+          if (!url) return;
+          S.covers[id] = url;
+          const img = $(`.card[data-id="${id}"] .art img`);
+          if (img) img.src = url; else renderGrid();
+          if (S.drawer === id) $("#dCover").src = url;
+        });
+        break;
+      case "covers_done":
+        if (S.coversAsked) { S.coversAsked = false; toast(ev.fetched ? `Got ${ev.fetched} cover${ev.fetched === 1 ? "" : "s"}.` : ev.failed ? "Couldn't reach the cover library. Check your connection." : "No new covers found.", ev.failed && !ev.fetched ? "error" : "success"); }
+        break;
       case "ingest_status":
         S.progress[id] = { percent: (S.progress[id] || {}).percent || 0, message: ev.message };
         addLog(id, ev.message);
@@ -620,6 +724,23 @@
     if (bindUI.done) return;
     bindUI.done = true;
     $("#search").addEventListener("input", (e) => { S.query = e.target.value; S.focus = 0; renderGrid(); });
+    $("#fInstalled").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) setFilter("installed", b.dataset.v); });
+    $("#fSeries").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) setFilter("series", b.dataset.v); });
+    $("#fConsole").addEventListener("change", (e) => { setFilter("console", e.target.value); e.target.blur(); });
+    $("#fClear").onclick = () => { S.filters = Object.assign({}, FILTER_DEFAULTS); saveFilters(); S.focus = 0; renderFilters(); renderGrid(); };
+    $("#sCovers").onchange = async (e) => {
+      await call("set_settings", { download_covers: e.target.checked });
+      S.covers = {};
+      if (e.target.checked) { S.coversAsked = true; const r = await call("fetch_covers", false); if (r.ok && !r.started) { S.coversAsked = false; } }
+      refresh();
+    };
+    $("#sCoversAgain").onclick = async () => {
+      S.coversAsked = true;
+      const r = await call("fetch_covers", true);
+      if (r.ok && !r.started && !r.busy) { S.coversAsked = false; toast("No games with a cover source.", "info"); }
+      else toast("Getting covers…", "info");
+    };
+    $$("#wizard .qs-opt").forEach((b) => { b.onclick = () => qsSetHow(b.dataset.how); });
     $("#settingsBtn").onclick = openSettings;
     $("#setupBtn").onclick = () => openSetup();
     $("#dFix").onclick = () => {
@@ -708,6 +829,7 @@
     $("#sBypass").checked = !!s.bypass_hash_check;
     $("#sAdv").checked = !!s.show_advanced;
     $("#sNative").checked = s.prefer_native !== false;
+    $("#sCovers").checked = s.download_covers !== false;
     $("#sHide").checked = s.hide_launcher_while_playing !== false;
     $("#sLinkMode").value = s.link_mode || "auto";
     $("#sBase").textContent = S.lib && S.lib.base_dir ? `Data folder: ${S.lib.base_dir}` : "";
@@ -983,15 +1105,36 @@
       : "MarioHub looks for names like \"Super Mario World (USA).sfc\". Try the folder that holds your game files.";
     $("#qsGames").innerHTML = all.map((m, i) => `
       <label class="qs-game"><input type="checkbox" data-mnav data-i="${i}" checked />
-        <span><b>${esc(m.title)}</b><small>${esc(m.name)}</small></span></label>`).join("");
+        <span><b>${esc(m.title)}</b><small>${esc(m.name)}</small></span>${matchRegionPill(m)}</label>`).join("");
+    S.qsHow = !(S.lib && S.lib.settings && S.lib.settings.prefer_native === false) ? "native" : "emulator";
     $("#qsGo").classList.toggle("hidden", !all.length);
     const pre = all.length ? await call("get_needed", all.map((m) => m.game_id)) : null;
     const unv = pre && pre.ok ? pre.needed.unvetted : 0;
     $("#qsCommRow").classList.toggle("hidden", !unv);
     $("#qsComm").checked = false;  // unreviewed ports are opt-in
     $("#qsCommText").textContent = `${unv} of these game${unv === 1 ? " has" : "s have"} a new fan-made PC version MarioHub hasn't reviewed. Tick to use ${unv === 1 ? "it" : "them"} instead of an emulator. MarioHub installs only the pinned release and checks its checksum.`;
+    S.qsUnvetted = unv;
     S.qsFoundCount = found.length;
+    qsSetHow(S.qsHow, true);
     wizardGo(2);
+  }
+  function matchRegionPill(m) {
+    if (m.region_ok === false) return `<span class="pill region-bad" title="${esc(`${m.native_port_name} needs the ${regionList(m.native_regions)} version`)}">${esc(regionList(m.regions))} · emulator</span>`;
+    if (m.regions && m.regions.length) return `<span class="pill region">${esc(regionList(m.regions))}</span>`;
+    return "";
+  }
+  function qsSetHow(how, quiet) {
+    S.qsHow = how === "emulator" ? "emulator" : "native";
+    $$("#wizard .qs-opt").forEach((b) => b.classList.toggle("active", b.dataset.how === S.qsHow));
+    const native = S.qsHow === "native";
+    $("#qsCommRow").classList.toggle("hidden", !native || !S.qsUnvetted);
+    const sc = S.scan, bad = sc ? sc.matches.filter((m) => m.region_ok === false) : [];
+    const box = $("#qsRegion");
+    box.classList.toggle("hidden", !native || !bad.length);
+    box.innerHTML = bad.length ? `<b>⚠️ Region check.</b> ` + bad.map((m) =>
+      `${esc(m.title)}: your file is the ${esc(regionList(m.regions))} version, but ${esc(m.native_port_name)} needs ${esc(regionList(m.native_regions))}.`).join(" ")
+      + " These use the emulator, so they still play." : "";
+    if (!quiet) call("set_settings", { prefer_native: native });
   }
   async function qsGo() {
     const sc = S.scan;
@@ -1004,7 +1147,8 @@
       const l = await call("link_many", items, needKeys);
       if (!l.ok) { toast(l.error, "error"); return; }
     }
-    const r = await call("install_needed", picked.map((m) => m.game_id), $("#qsComm").checked);
+    await call("set_settings", { prefer_native: S.qsHow !== "emulator" });
+    const r = await call("install_needed", picked.map((m) => m.game_id), S.qsHow !== "emulator" && $("#qsComm").checked);
     if (!r.ok) { toast(r.error, "error", 8000); return; }
     S.qs = { keys: r.keys.slice(), done: {}, failed: {}, labels: {}, errors: r.errors || [], games: picked.length };
     for (const k of r.keys) S.installs[k] = { percent: 0, message: "Waiting…" };
@@ -1068,9 +1212,10 @@
       <div class="port">
         <div class="rn-head"><div class="rn-name"><b>${esc(p.name)}</b><small>github.com/${esc(p.repo)}</small></div>
           <span class="pill ${p.vetted ? "found" : "placeholder"}">${p.vetted ? "established" : "new · unreviewed"}</span>
+          ${p.regions && p.regions.length ? `<span class="pill region" title="The dump region this PC version reads">${p.regions.includes("World") ? "any region" : esc(regionList(p.regions)) + " dump"}</span>` : ""}
           <div class="rn-actions">${portButtons(n.game_id, p, n.executable_found, "data-nav")}</div></div>
         ${p.note ? `<div class="rn-hint">${esc(p.note)}</div>` : ""}
-        ${p.first_run ? `<div class="rn-hint adv"><b>First start:</b> ${esc(p.first_run)}</div>` : ""}
+        ${p.first_run ? `<div class="rn-hint"><b>First start:</b> ${esc(p.first_run)}${p.rom_pick ? " MarioHub puts your file in its folder and copies the path, so you can paste it." : ""}</div>` : ""}
         ${p.needs_extracted ? `<div class="rn-hint">Needs your game's ExeFS and RomFS folders, not the .nsp/.xci. Until you have them, the emulator plays it.</div>` : ""}
         ${p.requirements ? reqHtml(p.requirements) : `<div class="rn-hint adv">System requirements: not stated by the project.</div>`}
       </div>`).join("")}
@@ -1356,8 +1501,13 @@
       case "mode": if (id) cycleMode(id); break;
       case "tabPrev": tabStep(-1); break;
       case "tabNext": tabStep(1); break;
+      case "filterInstalled": cycleFilter("installed"); break;
+      case "filterConsole": cycleFilter("console"); break;
       case "settings": openSettings(); break;
-      case "back": if (S.query) { S.query = ""; $("#search").value = ""; renderGrid(); focusCard(); } break;
+      case "back":
+        if (S.query) { S.query = ""; $("#search").value = ""; renderGrid(); focusCard(); }
+        else if (filtersOn()) { S.filters = Object.assign({}, FILTER_DEFAULTS); saveFilters(); renderFilters(); renderGrid(); focusCard(); }
+        break;
     }
   }
   function activate(el) {
@@ -1387,6 +1537,9 @@
       p: "play", l: "link", m: "mode", q: "tabPrev", e: "tabNext", o: "settings",
     };
     if (e.key === "/" ) { e.preventDefault(); $("#search").focus(); return; }
+    const noModal = !S.drawer && $$(".modal").every((m) => m.classList.contains("hidden"));
+    if (noModal && (e.key === "i" || e.key === "I")) { e.preventDefault(); cycleFilter("installed"); return; }
+    if (noModal && (e.key === "c" || e.key === "C")) { e.preventDefault(); cycleFilter("console"); return; }
     if ((e.key === "f" || e.key === "F") && $("#finder").classList.contains("hidden") && !S.drawer) { e.preventDefault(); openFinder(); return; }
     if (e.key === "s" || e.key === "S") { e.preventDefault(); act(S.drawer ? "down" : "settings"); return; }
     const action = map[e.key] !== undefined ? map[e.key] : map[e.key.toLowerCase()];
@@ -1401,7 +1554,7 @@
   }
 
   // Standard gamepad mapping (XInput via WebView2): 0=A 1=B 2=X 3=Y 4=LB 5=RB 9=Start 12-15=D-pad
-  const PAD = { 0: "confirm", 1: "back", 2: "link", 3: "mode", 4: "tabPrev", 5: "tabNext", 9: "settings", 8: "play", 12: "up", 13: "down", 14: "left", 15: "right" };
+  const PAD = { 0: "confirm", 1: "back", 2: "link", 3: "mode", 4: "tabPrev", 5: "tabNext", 6: "filterInstalled", 7: "filterConsole", 9: "settings", 8: "play", 12: "up", 13: "down", 14: "left", 15: "right" };
   const padPrev = {};
   let lastAxis = 0;
   function pollGamepads() {

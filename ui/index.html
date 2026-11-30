@@ -51,6 +51,25 @@
       </div>
     </section>
 
+    <div class="filters" id="filters" role="toolbar" aria-label="Filters">
+      <div class="segmented" id="fInstalled" role="radiogroup" aria-label="Installed">
+        <button data-v="all" class="active">All</button>
+        <button data-v="installed" title="Games you've linked a file for">Installed</button>
+        <button data-v="ready" title="Installed and ready to play">Ready to play</button>
+        <button data-v="missing">Not installed</button>
+      </div>
+      <div class="segmented" id="fSeries" role="radiogroup" aria-label="Series">
+        <button data-v="all" class="active">All series</button>
+        <button data-v="mario">Super Mario</button>
+        <button data-v="paper_mario">Paper Mario</button>
+      </div>
+      <label class="console-pick" title="Filter by console (C)">
+        <span>Console</span>
+        <select id="fConsole" aria-label="Console"><option value="all">All consoles</option></select>
+      </label>
+      <button class="link-btn hidden" id="fClear">Clear filters</button>
+    </div>
+
     <div id="readyBar" class="ready-bar hidden" role="status">
       <span id="readyText"></span>
       <span class="spacer"></span>
@@ -71,6 +90,8 @@
       <span><kbd>L</kbd>/<kbd>X</kbd> Link file</span>
       <span><kbd>M</kbd>/<kbd>Y</kbd> Switch mode</span>
       <span><kbd>Q</kbd><kbd>E</kbd>/<kbd>LB</kbd><kbd>RB</kbd> Tabs</span>
+      <span><kbd>I</kbd>/<kbd>LT</kbd> Installed</span>
+      <span><kbd>C</kbd>/<kbd>RT</kbd> Console</span>
       <span><kbd>Esc</kbd>/<kbd>B</kbd> Back</span>
       <span class="pad-status" id="padStatus"></span>
     </footer>
@@ -93,6 +114,7 @@
         <button class="btn" id="dLink" data-nav>Link Game File</button>
         <button class="btn hidden" id="dFix" data-nav>Set up emulator…</button>
       </div>
+      <div id="dRegion"></div>
 
       <div class="d-row">
         <span class="d-label">Play with</span>
@@ -152,8 +174,11 @@
         <label class="switch"><input type="checkbox" id="sAdv" data-snav /><span></span></label></div>
       <div class="s-row adv"><div><b>Bypass hash checks globally</b><p>Accept dumps that don't match a reference hash.</p></div>
         <label class="switch"><input type="checkbox" id="sBypass" data-snav /><span></span></label></div>
-      <div class="s-row adv"><div><b>Prefer native ports</b><p>Native-first: use a port when its exe or setup tool is present.</p></div>
+      <div class="s-row"><div><b>Prefer PC versions</b><p>On: native ports and recompilations where one exists (best quality, slower first setup). Off: emulators for everything (fastest setup, often the most compatible).</p></div>
         <label class="switch"><input type="checkbox" id="sNative" data-snav /><span></span></label></div>
+      <div class="s-row"><div><b>Download covers</b><p>Box art from the libretro thumbnail library, fetched once and kept in user_files. A cover.png you put in a game's folder always wins.</p></div>
+        <div class="s-btns"><button class="btn small" id="sCoversAgain" data-snav>Get again</button>
+        <label class="switch"><input type="checkbox" id="sCovers" data-snav /><span></span></label></div></div>
       <div class="s-row"><div><b>Hide launcher while playing</b><p>Restores automatically when the game exits.</p></div>
         <label class="switch"><input type="checkbox" id="sHide" data-snav /><span></span></label></div>
       <div class="s-row adv"><div><b>How to store linked files</b><p>Auto copies small ROMs and hardlinks or references big disc images.</p></div>
@@ -236,6 +261,11 @@
         <h2 id="qsFoundTitle">Found your games</h2>
         <p class="qs-lead" id="qsFoundSub"></p>
         <div class="qs-games" id="qsGames"></div>
+        <div class="qs-how" role="radiogroup" aria-label="How should they run?">
+          <button class="qs-opt active" data-how="native" data-mnav><b>PC versions where possible</b><small>Best quality. The first setup downloads and prepares each port, so it takes longer.</small></button>
+          <button class="qs-opt" data-how="emulator" data-mnav><b>Emulators only</b><small>Fastest setup and often the most compatible. You can switch any game later.</small></button>
+        </div>
+        <p class="qs-region hidden" id="qsRegion"></p>
         <label class="qs-check" id="qsCommRow"><input type="checkbox" id="qsComm" data-mnav />
           <span><b>Also use new fan-made PC versions</b><small id="qsCommText">Some games have new fan-made PC versions MarioHub hasn't reviewed. Tick to use them instead of an emulator.</small></span></label>
         <button class="qs-big" id="qsGo" data-mnav>Set them up</button>

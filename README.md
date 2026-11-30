@@ -8,7 +8,7 @@
 
 ![MarioHub: find your games, set them up, play](docs/img/tour.gif)
 
-A Windows desktop launcher for the **mainline Mario platformers**. It runs a game through a **native PC port or static recompilation when you have one**, and falls back to a **configured emulator** when you don't.
+A Windows desktop launcher for the **mainline Mario platformers** and **every Paper Mario**. It runs a game through a **native PC port or static recompilation when you have one**, and falls back to a **configured emulator** when you don't.
 
 **Bring Your Own Files (BYOF).** MarioHub ships **no** ROMs, disc images, NSP/XCI files, BIOS, firmware, keys or game assets, and it never downloads any. You link dumps of games you own, made from your own hardware.
 
@@ -39,7 +39,11 @@ MarioHub downloads only official emulator and port builds from their own release
 
 ## What it plays
 
-26 mainline games from NES to Switch. Where a native PC port or static recompilation exists (Super Mario 64, Super Mario World, Sunshine, Odyssey and more), MarioHub runs that; everything else runs through RetroArch, Dolphin, Cemu, melonDS, Azahar or a Ryujinx-family emulator. The full list of ports, what each needs on first start, and the emulator defaults are in the **[reference](docs/REFERENCE.md)**.
+33 games from NES to Switch: the 26 mainline platformers plus all 7 Paper Mario games. Where a native PC port or static recompilation exists (Super Mario 64, Super Mario World, Sunshine, Odyssey, Paper Mario, The Thousand-Year Door and more), MarioHub can run that; everything else runs through RetroArch, Dolphin, Cemu, melonDS, Azahar or a Ryujinx-family emulator. Prefer emulators? Pick **Emulators only** when you set up (or turn off **Settings → Prefer PC versions**) and setup is one click too.
+
+Each PC version shows which dump region it reads (many need the USA release). If your file is from another region, MarioHub says so and plays that game with the emulator instead. When a PC version asks for your game on first start, MarioHub has already put the file in its folder and copied its path, so you just paste it.
+
+**Box art** downloads automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails) the first time you open MarioHub (Switch games keep a drawn cover; turn it off in Settings, or drop your own `cover.png` in `user_files\<game>\`). The library can be filtered by **installed / ready to play**, **console** and **series** (`I` / `C` keys, LT / RT on a pad). The full list of ports, what each needs on first start, and the emulator defaults are in the **[reference](docs/REFERENCE.md)**.
 
 ## More
 
@@ -54,6 +58,7 @@ MarioHub downloads only official emulator and port builds from their own release
 python -m pip install -r requirements.txt
 python main.py --debug                         :: WebView2 dev tools
 python -m unittest discover -s tests -v        :: no game data needed
+python tools/ui_e2e.py                         :: headless UI check (pip install playwright)
 python -m http.server 8000                     :: then open http://localhost:8000/ui/index.html?mock=1
 ```
 
@@ -73,6 +78,7 @@ MarioHub\
 │   ├─ manifest.py           load + validate games_manifest.json
 │   ├─ state.py              per-user state incl. picked emulators/cores/ports (atomic JSON writes)
 │   ├─ runners.py            emulator/core/port picks: validation, resolution order, auto-detect
+│   ├─ covers.py             automatic box art from libretro-thumbnails (cached, never shipped)
 │   ├─ hashing.py            chunked SHA-256 with progress + cancel
 │   ├─ ingest.py             BYOF ingestion: ext check, zip, hash, copy/link, prod.keys
 │   ├─ sysfiles.py           BIOS / keys / firmware checklist (checks + copies files the player picks)
@@ -81,12 +87,13 @@ MarioHub\
 │   ├─ launcher.py           native-first mode logic, arg templates, processes, setup logs
 │   └─ api.py                JS ⇄ Python bridge (pywebview)
 ├─ ui\                       ← HTML/CSS/JS dashboard, wizard and setup screen (bundled into the exe)
-├─ manifest\games_manifest.json   ← game definitions + default paths/arguments (26 titles)
+├─ manifest\games_manifest.json   ← game definitions + default paths/arguments (33 titles)
 ├─ native_ports\  emulators\  user_files\   ← user data (never inside the exe)
 ├─ tests\                   ← unit tests (python -m unittest discover -s tests)
 └─ tools\
     ├─ generate_manifest.py  regenerate the default manifest (--force)
     ├─ update_pins.py        list newer port releases and their SHA-256 to review
+    ├─ ui_e2e.py             headless UI check against the mock backend (Chromium)
     └─ mock_api.js           browser preview backend (dev only)
 ```
 

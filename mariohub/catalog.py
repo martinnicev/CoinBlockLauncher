@@ -217,6 +217,11 @@ PORT_PINS: dict[str, tuple[str, str, str]] = {
                               "577883e66af81a17a3970ec0e688454dd00c1f301c1a8a66d8171c90400a0688"),
     "vfjoo888/Super3D": ("v0.3.0", "Super3D-v0.3.0-Windows-x64.zip",
                          "8fd0128cbf791f90d346a7934d7122f878f0fcb093d7c6fc2ff19180ef97f268"),
+    # read 2026-11-30 (GitHub asset digests, re-checked against the downloads)
+    "HarbourMasters/PaperBoat": ("1.0.3", "Paperboat-Mulberry-Delta-Win64.zip",
+                                 "ad7a825befbbad2d925f511fc97cfa26027f825935b413040b9d294d953983f3"),
+    "LLCOOLT/paper-cut": ("v0.6.0", "papercut-0.6.0-windows-x64.zip",
+                          "842242cb35079a82fd173aab958bc36cf2e91c1aeff904e4c355c8ad6e2b98d5"),
 }
 
 
@@ -235,17 +240,21 @@ def _pin_fields(repo: str) -> dict[str, str]:
 # --------------------------------------------------------------------------
 def _gh(name, repo, asset, *, vetted=False, archive="zip", note="", requirements=None, installable=True,
         exe_hint=None, easy=True, first_run="", launch_args=None, rom_name=None, needs_extracted=False,
-        build_tool=None, build_args=None, exe_after=None):
+        build_tool=None, build_args=None, exe_after=None, regions=None):
     """One native port.
 
     easy            runs from its own download with no extra tools (Install everything prefers these)
     first_run       what the player does the first time it starts (shown in the game page)
     launch_args     arguments MarioHub passes ([] = none; most ports pick the game in their own launcher)
     rom_name        MarioHub copies the linked dump next to the exe under this name before launch
+                    (without one, a port that picks the game itself still gets the dump next to it under
+                    its own file name, and its path on the clipboard: see rom_pick)
     needs_extracted needs the game's extracted folders (Switch ExeFS/RomFS), not the .nsp/.xci MarioHub links
     build_tool      regex of a builder/script in the download; MarioHub runs it with build_args once
     exe_after       regex of the program the builder makes; MarioHub switches to it when it appears
     archive         zip | tar.gz | 7z | rar | file (a single portable .exe) | installer (run the setup .exe)
+    regions         the dump regions the port is made for (USA, Europe, Japan, World), from its README;
+                    None = the project doesn't say. Shown in the app and checked against the linked file.
     """
     return {
         "exe_hint": exe_hint,
@@ -260,55 +269,59 @@ def _gh(name, repo, asset, *, vetted=False, archive="zip", note="", requirements
         "launch_args": launch_args if launch_args is not None else [],
         "rom_name": rom_name, "needs_extracted": needs_extracted,
         "build_tool": build_tool, "build_args": build_args or [], "exe_after": exe_after,
+        "regions": list(regions) if regions else None,
+        # the port finds the game itself only through its own picker / launcher: MarioHub puts the
+        # dump next to the exe (where that picker opens) and copies its path for pasting
+        "rom_pick": not rom_name and not needs_extracted and launch_args is None and not build_tool,
     }
 
 
 # First-run steps come from each project's README (read 2026-11-28).
 PORTS: dict[str, list[dict[str, Any]]] = {
-    "smb1": [_gh("Super Mario Bros. NES Recomp", "mstan/SuperMarioBrosNESRecomp", r"windows-x64\.zip$",
+    "smb1": [_gh("Super Mario Bros. NES Recomp", "mstan/SuperMarioBrosNESRecomp", r"windows-x64\.zip$", regions=['World'],
                  first_run="First start asks for your Super Mario Bros. (World) .nes. Pick the file MarioHub shows; it's remembered."),
              _gh("SMB-Vanilla (C decomp)", "nukep/SMB-Vanilla", r"win32-x64.*\.zip$", launch_args=["{rom}"],
                  first_run="Nothing to do: MarioHub hands it your .nes.")],
-    "smas": [_gh("Super Mario All-Stars PC Port", "Darhkfox/SuperMarioAllStars", r"PC-v.*\.zip$",
+    "smas": [_gh("Super Mario All-Stars PC Port", "Darhkfox/SuperMarioAllStars", r"PC-v.*\.zip$", regions=['USA'],
                   exe_hint=r"^SuperMarioAllStars\.exe$", rom_name="Super Mario All-Stars (USA).sfc",
                   note="Made for the 1993 USA cartridge (CRC32 925637C7).",
                   first_run="Nothing to do: MarioHub puts your .sfc next to it. Pick a game on its launcher.")],
-    "smb_lost_levels": [_gh("SMB2 Japan FDS Recomp", "mstan/SuperMarioBros2JapanFDSRecomp", r"windows-x64\.zip$",
+    "smb_lost_levels": [_gh("SMB2 Japan FDS Recomp", "mstan/SuperMarioBros2JapanFDSRecomp", r"windows-x64\.zip$", regions=['Japan'],
                             note="Needs your own FDS disk image and FDS BIOS dump.",
                             first_run="In its launcher pick your .fds disk image, then Settings > System > Select BIOS... and pick your disksys.rom.")],
-    "smb3": [_gh("Mushroom Recompiled", "gorigamia/mushroomrecompiled", r"Windows-x64\.zip$",
+    "smb3": [_gh("Mushroom Recompiled", "gorigamia/mushroomrecompiled", r"Windows-x64\.zip$", regions=['USA'],
                  note="Made for the USA PRG1 cartridge.",
                  first_run="Press Select ROM and pick your .nes. It's remembered.")],
-    "smw": [_gh("Super Mario World Recomp", "mstan/SuperMarioWorldRecomp", r"windows-x64.*\.zip$",
+    "smw": [_gh("Super Mario World Recomp", "mstan/SuperMarioWorldRecomp", r"windows-x64.*\.zip$", regions=['USA'],
                 first_run="First start opens a file picker: pick your Super Mario World (USA) .sfc/.smc. It's remembered."),
-            _gh("smw (snesrev C port)", "snesrev/smw", r"^smw_.*\.zip$", vetted=True, easy=False,
+            _gh("smw (snesrev C port)", "snesrev/smw", r"^smw_.*\.zip$", regions=['USA'], vetted=True, easy=False,
                 rom_name="smw.sfc",
                 first_run="Needs a one-time asset step with Python (extract_assets.bat), as its README explains.")],
-    "yoshis_island": [_gh("SMW2 Recomp", "mpolizel/SMW2Recomp", r"windows-x64\.zip$",
+    "yoshis_island": [_gh("SMW2 Recomp", "mpolizel/SMW2Recomp", r"windows-x64\.zip$", regions=['USA'],
                           note="Builds locally on first run.", exe_hint=r"YoshisIsland",
                           first_run="Pick your Yoshi's Island (USA) .sfc when asked. It builds once (a few minutes), then plays.")],
     "sml": [_gh("Super Mario Land Recomp", "omegakatana92/Super-Mario-Land-Recomp", r"^Super\.Mario\.Land\.\d.*\.zip$",
                 first_run="If it asks for a ROM, pick your Super Mario Land .gb.")],
     "sml2": [_gh("Six Golden Coins (sml2-rs)", "patricksmill/sml2-rs", r"windows-x64\.zip$",
                  first_run="Settings > Game > Import ROM... and pick your .gb. It restarts by itself.")],
-    "sm64": [_gh("sm64coopdx", "coop-deluxe/sm64coopdx", r"Windows\.zip$", vetted=True,
+    "sm64": [_gh("sm64coopdx", "coop-deluxe/sm64coopdx", r"Windows\.zip$", regions=['USA'], vetted=True,
                  note="Needs a US .z64 dump of your own cartridge.", exe_hint=r"^sm64coopdx\.exe$",
                  first_run="First start asks for your US .z64. Pick the file MarioHub shows.")],
-    "sms": [_gh("SMS Launcher (Sunshine PC port)", "chasem-dev/sms-launcher", r"win-portable\.exe$", archive="file",
+    "sms": [_gh("SMS Launcher (Sunshine PC port)", "chasem-dev/sms-launcher", r"win-portable\.exe$", regions=['USA'], archive="file",
                 note="Made for GMSE01 rev 0.",
                 first_run="In the launcher: Download setup files, then Choose disc image and pick your GMSE01 disc. It builds once.")],
-    "nsmb_ds": [_gh("NSMB DS VanillaPlus", "xcoffeetommyx/NSMB-DS-VanillaPlus-Releases", r"Builder\.zip$",
+    "nsmb_ds": [_gh("NSMB DS VanillaPlus", "xcoffeetommyx/NSMB-DS-VanillaPlus-Releases", r"Builder\.zip$", regions=['USA'],
                     note="Needs a clean USA ROM.", exe_hint=r"Builder", exe_after=r"^Play-VanillaPlus",
                     first_run="The builder opens: browse for your .nds, press Build, then Play. After that MarioHub starts the built game directly.")],
-    "sm64ds": [_gh("Super Mario 64 DS Recomp", "mstan/supermario64dsrecomp", r"windows-x64.*\.zip$",
+    "sm64ds": [_gh("Super Mario 64 DS Recomp", "mstan/supermario64dsrecomp", r"windows-x64.*\.zip$", regions=['Europe'],
                    note="Made for the EU cartridge.", rom_name="Super Mario 64 DS.nds",
                    first_run="Nothing to do: MarioHub puts your .nds next to it.")],
     "sm3dl": [_gh("Super Mario 3D Land Recompiled", "Okxmir/super-mario-3d-land-recompiled",
-                  r"Windows-x64.*\.rar$", archive="rar", note="Made for the EU cartridge (decrypted).",
+                  r"Windows-x64.*\.rar$", regions=['Europe'], archive="rar", note="Made for the EU cartridge (decrypted).",
                   build_tool=r"^build\.cmd$", build_args=["-Portable", "-Cartridge", "{rom}", "-Language", "en"],
                   exe_after=r"^SuperMario3DLandRecompiled\.exe$",
                   first_run="MarioHub runs its build with your .3ds once (it downloads its own tools, takes a while), then plays.")],
-    "nsmb_wii": [_gh("NSMBWiicompiled", "ral1009/NSMBWiicompiled", r"\.zip$",
+    "nsmb_wii": [_gh("NSMBWiicompiled", "ral1009/NSMBWiicompiled", r"\.zip$", regions=['USA', 'Europe'],
                      note="Made for PAL SMNP01 and USA SMNE01 rev 1.", exe_hint=r"^NSMBWCompiled\.exe$",
                      first_run="The setup window asks for your disc image once, then Play."),
                  _gh("NSMB Wii Recompilation", "WitherBlitz/NSMB-Wii-Recompilation", r"windows-x64\.zip$",
@@ -330,8 +343,18 @@ PORTS: dict[str, list[dict[str, Any]]] = {
                        first_run="Run Start WonderBuilder.cmd, pick your ExeFS and RomFS folders and an output folder, Build, then Browse... to wonder.exe.")],
     "sm3dw_bf": [_gh("Super3D", "vfjoo888/Super3D", r"Windows-x64\.zip$", needs_extracted=True,
                      first_run="Its launcher prepares the game from your ExeFS and RomFS folders.")],
+    # ---- Paper Mario (checked on GitHub 2026-11-30)
+    "paper_mario": [_gh("PaperBoat (Harbour Masters)", "HarbourMasters/PaperBoat", r"Win64\.zip$", regions=['USA'], vetted=True,
+                        note="Needs the US .z64 of your own cartridge (SHA-1 3837f44c...).",
+                        exe_hint=r"^Paperboat\.exe$",
+                        first_run="First start asks for your US .z64. Pick the file MarioHub shows; it extracts the assets once.")],
+    "ttyd": [_gh("Paper Cut", "LLCOOLT/paper-cut", r"windows-x64\.zip$", regions=['Japan', 'USA', 'Europe'],
+                 note="Plays the JP (G8MJ01), US (G8ME01) and EU (G8MP01) discs (.iso, .gcm or .rvz).",
+                 exe_hint=r"^Paper Cut\.exe$",
+                 first_run="Add your disc image to its library (Add game), pick it and play.")],
 }
-# no playable native port found as of VERIFIED_ON: smb2_usa, smg2, sm3dw (Wii U), smas_smw, nslu, nsmbud, sm3das
+# no playable native port found as of VERIFIED_ON: smb2_usa, smg2, sm3dw (Wii U), smas_smw, nslu, nsmbud, sm3das,
+# super_paper_mario, sticker_star, color_splash, origami_king, ttyd_nx
 
 # Program names each port's README gives, used by "Already have tools?" folder scans:
 # game id -> [(port index, regex on the file name)]
@@ -353,6 +376,8 @@ PORT_EXES: dict[str, list[tuple[int, str]]] = {
     "smo": [(0, r"^SuperOdysseyRecomp\.exe$"), (1, r"^OdysseyRecomp\.exe$")],
     "smb_wonder": [(0, r"^wonder\.exe$")],
     "smas": [(0, r"^SuperMarioAllStars\.exe$")],
+    "paper_mario": [(0, r"^Paperboat\.exe$")],
+    "ttyd": [(0, r"^Paper Cut\.exe$")],
 }
 
 ALLOWED_HOSTS = (
@@ -398,7 +423,8 @@ def public_ports(game_id: str) -> list[dict[str, Any]]:
              "note": p["note"], "requirements": p["requirements"], "verified_on": VERIFIED_ON,
              "easy": p["easy"], "first_run": p["first_run"], "needs_extracted": p["needs_extracted"],
              "archive": (p["install"] or {}).get("archive", ""),
-             "pinned_tag": (p["install"] or {}).get("tag", "")}
+             "pinned_tag": (p["install"] or {}).get("tag", ""),
+             "regions": p.get("regions"), "rom_pick": p.get("rom_pick", False)}
             for i, p in enumerate(ports(game_id))]
 
 

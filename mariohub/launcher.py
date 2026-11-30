@@ -100,6 +100,18 @@ def keys_ok(game: dict[str, Any], state: Any) -> bool:
     return bool(k and Path(k.get("path", "")).is_file())
 
 
+def wrong_region_for_port(game: dict[str, Any], state: Any) -> bool:
+    """True when the linked dump's file name says it's a region the native port can't read
+    (e.g. a Japanese Super Mario 64 with sm64coopdx, which needs the USA ROM)."""
+    from .scan import detect_regions, region_fits  # late: scan pulls in ingest
+    rec = state.game(game["id"]).get("file") or {}
+    name = Path(rec.get("original") or rec.get("path") or "").name
+    if not name:
+        return False
+    port = port_for(game, state)
+    return region_fits(detect_regions(name), (port or {}).get("regions")) is False
+
+
 def resolve_mode(game: dict[str, Any], state: Any) -> str:
     """'native' or 'emulator'. User override wins; otherwise native-first."""
     override = state.game(game["id"]).get("mode")
@@ -113,7 +125,7 @@ def resolve_mode(game: dict[str, Any], state: Any) -> str:
         return override
     prefer_native = state.settings.get("prefer_native", True)
     native_usable = nat["executable_found"] or nat["build_tool_found"]
-    if prefer_native and native_usable:
+    if prefer_native and native_usable and not (emu["configured"] and wrong_region_for_port(game, state)):
         return "native"
     if emu["configured"]:
         return "emulator"
@@ -211,25 +223,63 @@ def install_keys(game: dict[str, Any], state: Any, section: dict[str, Any]) -> N
         shutil.copy2(src, dest)
 
 
-def place_rom_for_port(game: dict[str, Any], state: Any, section: dict[str, Any]) -> Optional[Path]:
-    """Ports that look for the game next to their exe under a fixed name get the linked dump there."""
-    idx = state.native_override(game["id"]).get("port_index")
+PLACE_COPY_LIMIT = 512 * 1024 * 1024
+
+
+def port_for(game: dict[str, Any], state: Any) -> Optional[dict[str, Any]]:
+    """The catalog port this game's native slot uses: the player's pick, else the one
+    MarioHub would install, else the first listed."""
     lst = catalog.ports(game["id"])
-    if idx is None or not (0 <= idx < len(lst)) or not lst[idx].get("rom_name"):
+    if not lst:
+        return None
+    idx = state.native_override(game["id"]).get("port_index")
+    if not (isinstance(idx, int) and 0 <= idx < len(lst)):
+        idx = catalog.best_port(game["id"], allow_unvetted=True)
+    return lst[idx if idx is not None else 0]
+
+
+def place_rom_for_port(game: dict[str, Any], state: Any, section: dict[str, Any]) -> Optional[Path]:
+    """Put the linked dump next to the port's exe so the port finds it without the player hunting
+    for it: under the fixed name a port looks for (rom_name), or, for ports that pick the game in
+    their own file picker (rom_pick), under the dump's own name, since those pickers open in the
+    port's folder. A hardlink when the drive allows it, else a copy. Returns the placed file."""
+    port = port_for(game, state)
+    if not port or not (port.get("rom_name") or port.get("rom_pick")):
         return None
     exe = paths.resolve_user_path(section.get("executable_path"))
-    src = Path((state.game(game["id"]).get("file") or {}).get("path", ""))
-    if not exe or not src.is_file():
+    rec = state.game(game["id"]).get("file") or {}
+    src = Path(rec.get("path", ""))
+    if not exe or not exe.parent.is_dir() or not src.is_file():
         return None
-    dest = exe.parent / lst[idx]["rom_name"]
-    if dest.exists() and dest.stat().st_size == src.stat().st_size:
-        return dest
-    dest.unlink(missing_ok=True)
+    name = port.get("rom_name") or Path(rec.get("original") or src).name
+    dest = exe.parent / name
     try:
-        os.link(src, dest)
+        if dest.resolve() == src.resolve():
+            return dest
+        if dest.exists() and dest.stat().st_size == src.stat().st_size:
+            return dest
+        dest.unlink(missing_ok=True)
+        try:
+            os.link(src, dest)
+        except OSError:
+            if src.stat().st_size > PLACE_COPY_LIMIT:
+                return None  # a disc image on another drive: don't fill the disk, the path on the clipboard does it
+            shutil.copy2(src, dest)
     except OSError:
-        shutil.copy2(src, dest)
+        return None
     return dest
+
+
+def copy_to_clipboard(text: str) -> bool:
+    """Windows clipboard via clip.exe (no console window). False elsewhere or on failure."""
+    if sys.platform != "win32" or not text:
+        return False
+    try:
+        subprocess.run(["clip"], input=text.encode("utf-16-le"), check=True, timeout=5,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return True
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 def build_launch_command(game: dict[str, Any], state: Any, mode: Optional[str] = None) -> dict[str, Any]:

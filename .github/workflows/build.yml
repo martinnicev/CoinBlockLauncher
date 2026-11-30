@@ -3,7 +3,7 @@ name: Build MarioHub.exe
 on:
   push:
     tags: ["v*"]
-    branches: [main]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
@@ -13,6 +13,24 @@ permissions:
   attestations: write
 
 jobs:
+  ui:
+    name: UI check (headless Chromium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: python -m pip install playwright && python -m playwright install --with-deps chromium
+      - name: Drive the UI against the mock backend
+        run: python tools/ui_e2e.py --shots ui-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screenshots
+          path: ui-shots
+
   build:
     runs-on: windows-latest
     steps:
@@ -26,6 +44,8 @@ jobs:
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
       - name: Run tests
+        env:
+          MARIOHUB_LIVE: "1"   # also checks every cover name against libretro-thumbnails
         run: python -m unittest discover -s tests -v
 
       - name: Build exe

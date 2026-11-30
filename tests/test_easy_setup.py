@@ -82,8 +82,8 @@ class OnePressInstallTests(Base):
         self.assertEqual(api.get_needed("linked")["needed"]["labels"], [])
         allneed = api.get_needed("all")["needed"]
         # native first: emulators only for games with no one-click port (or a port that needs extracted files)
-        self.assertEqual(set(allneed["runners"]), {"retroarch", "dolphin", "cemu", "ryujinx"})
-        self.assertEqual(len(allneed["ports"]), 17)
+        self.assertEqual(set(allneed["runners"]), {"retroarch", "dolphin", "cemu", "azahar", "ryujinx"})
+        self.assertEqual(len(allneed["ports"]), 19)
         api._state.update_game("smw", file={"path": "x"})
         n = api.get_needed("linked")["needed"]
         self.assertEqual(n["runners"], [])

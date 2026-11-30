@@ -128,7 +128,8 @@ def logs_dir() -> Path:
 def ensure_layout() -> dict[str, bool]:
     """Create the data folders and seed first-run files. Never overwrites.
 
-    Returns {"manifest_created": bool} so callers can tell a first run apart.
+    Returns {"manifest_created": bool, "manifest_added": [game ids]} so callers can
+    tell a first run apart and say which games an update brought in.
     """
     root = base_dir()
     for name in USER_DATA_DIRS:
@@ -143,6 +144,7 @@ def ensure_layout() -> dict[str, bool]:
         if src is not None and src.resolve() != target.resolve():
             shutil.copyfile(src, target)
             created = True
+    added = [] if created else upgrade_manifest(target)
     for name in ("native_ports", "emulators", "user_files"):
         dest = root / name / "README.txt"
         if not dest.exists():
@@ -152,7 +154,37 @@ def ensure_layout() -> dict[str, bool]:
                     shutil.copyfile(src, dest)
                 except OSError:
                     pass
-    return {"manifest_created": created}
+    return {"manifest_created": created, "manifest_added": added}
+
+
+def upgrade_manifest(target: Path) -> list[str]:
+    """Add games a newer bundled manifest brings (see manifest.merge_new_games).
+
+    The player's file is backed up once per upgrade and replaced atomically. Any
+    problem (unreadable JSON, read-only folder) leaves it exactly as it was."""
+    import json
+
+    from .manifest import merge_new_games, validate  # late import: manifest imports paths
+
+    src = bundled_manifest_path()
+    if src is None or not target.exists() or src.resolve() == target.resolve():
+        return []
+    try:
+        user = json.loads(target.read_text(encoding="utf-8"))
+        bundled = json.loads(src.read_text(encoding="utf-8"))
+        if validate(user):  # a broken manifest is the player's to fix; the app shows the error
+            return []
+        merged, added = merge_new_games(user, bundled)
+        if merged == user:
+            return []
+        backup = target.with_name("games_manifest.before-update.json")
+        shutil.copyfile(target, backup)
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, target)
+        return added
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
 
 
 def resolve_user_path(value: str | None) -> Path | None:
