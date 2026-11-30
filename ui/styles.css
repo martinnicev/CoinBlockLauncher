@@ -647,3 +647,19 @@ body {
 .drawer[data-motif="paper"] .segmented button.active { color: #fff; background: var(--g-accent); }
 .drawer[data-motif="paper"] .region-note b, .drawer[data-motif="paper"] .rn-name b { color: #3a2414; }
 .drawer[data-motif="paper"] .console { background: #3a2414; color: #fbf5e6; }
+
+/* 1.9.1: readable pills and taglines on light backgrounds (Overworld theme, Paper Mario pages) */
+[data-theme="light"] .pill.found, .drawer[data-motif="paper"] .pill.found { color: #166534; background: rgba(34,197,94,0.16); }
+[data-theme="light"] .pill.missing, .drawer[data-motif="paper"] .pill.missing { color: #991b1b; background: rgba(248,113,113,0.16); }
+[data-theme="light"] .pill.community, .drawer[data-motif="paper"] .pill.community { color: #5b21b6; background: rgba(139,92,246,0.16); }
+[data-theme="light"] .pill.unset, [data-theme="light"] .pill.placeholder,
+.drawer[data-motif="paper"] .pill.unset, .drawer[data-motif="paper"] .pill.placeholder { color: #6b4a2f; border-color: rgba(74,34,0,0.35); }
+.drawer[data-motif="paper"] .pill.region { color: #1d4fb3; background: rgba(61,139,255,0.14); }
+.drawer[data-motif="paper"] .pill.region-bad { color: #9a3412; background: rgba(251,146,60,0.16); }
+[data-theme="light"] .drawer:not([data-motif="gameboy"]):not([data-motif="galaxy"]) .tagline,
+[data-theme="light"] .drawer:not([data-motif="gameboy"]):not([data-motif="galaxy"]) .d-label,
+[data-theme="light"] .drawer:not([data-motif="gameboy"]):not([data-motif="galaxy"]) h3,
+.drawer[data-motif="paper"] .tagline, .drawer[data-motif="paper"] .d-label, .drawer[data-motif="paper"] h3 { color: color-mix(in srgb, var(--g-accent) 35%, #2b1505); }
+/* Galaxy keeps its night sky in Overworld too, so its text stays light */
+[data-theme="light"] .drawer[data-motif="galaxy"] { --text: #f3f5ff; --muted: #b8b0e0; --line: rgba(255,255,255,0.15); }
+[data-theme="light"] .drawer[data-motif="galaxy"] .drawer-hero::after { background: linear-gradient(180deg, transparent 40%, #1b1240); }
