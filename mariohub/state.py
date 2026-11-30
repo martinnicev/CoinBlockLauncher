@@ -30,6 +30,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "setup_complete": False,          # first-run wizard finished or skipped
     "show_advanced": False,           # paths, arguments, hashes and folders; off = simple mode
     "download_covers": True,          # fetch box art from libretro-thumbnails (never shipped)
+    "theme": "dark",                  # dark (underground) | light (overworld) | system
+    "library_filters": None,          # last installed/series/console filters
 }
 
 SECTIONS = ("games", "runners", "cores", "controllers")

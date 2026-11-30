@@ -43,6 +43,8 @@ MarioHub downloads only official emulator and port builds from their own release
 
 Each PC version shows which dump region it reads (many need the USA release). If your file is from another region, MarioHub says so and plays that game with the emulator instead. When a PC version asks for your game on first start, MarioHub has already put the file in its folder and copied its path, so you just paste it.
 
+**Two themes**: *Underground* (dark, blue cave bricks) and *Overworld* (light, brown bricks and a blue sky), switched with the sun/moon button or `T`. Each game's page dresses like its game: Game Boy titles go four-shade green, Galaxy gets a starfield, Sunshine waves, Paper Mario a sheet of ruled paper, and the accent colour is picked from the game's own cover.
+
 **Box art** downloads automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails) the first time you open MarioHub (Switch games keep a drawn cover; turn it off in Settings, or drop your own `cover.png` in `user_files\<game>\`). The library can be filtered by **installed / ready to play**, **console** and **series** (`I` / `C` keys, LT / RT on a pad). The full list of ports, what each needs on first start, and the emulator defaults are in the **[reference](docs/REFERENCE.md)**.
 
 ## More

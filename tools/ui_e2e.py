@@ -159,6 +159,23 @@ def main() -> int:
         check("matches" in page.locator("#dRegion").inner_text(), "matching region is confirmed")
         page.keyboard.press("Escape")
 
+        # themes and game pages
+        check(page.evaluate("document.documentElement.dataset.theme") == "dark", "underground (dark) theme by default")
+        page.click("#themeBtn")
+        check(page.evaluate("document.documentElement.dataset.theme") == "light", "theme button switches to overworld")
+        check(page.evaluate("window.MarioHubMockApi.get_settings().then(r => r.settings.theme)") == "light", "theme is saved in settings")
+        page.click('.card[data-id="ttyd"] .meta h3')
+        page.wait_for_timeout(300)
+        check(page.locator("#drawer").get_attribute("data-motif") == "paper", "Paper Mario page uses the paper look")
+        check(page.locator("#dTagline").inner_text() != "", "game page has its own line")
+        page.keyboard.press("Escape")
+        page.click('.card[data-id="sml"] .meta h3')
+        page.wait_for_timeout(300)
+        check(page.locator("#drawer").get_attribute("data-motif") == "gameboy", "Game Boy page goes green")
+        page.keyboard.press("Escape")
+        page.locator("body").press("t")
+        check(page.evaluate("document.documentElement.dataset.theme") == "dark", "T key switches back")
+
         # settings: covers toggle
         page.click("#settingsBtn")
         check(page.locator("#sCovers").is_checked(), "Download covers is on by default")

@@ -13,7 +13,10 @@
     try { return Object.assign({}, FILTER_DEFAULTS, JSON.parse(localStorage.getItem("mariohub.filters") || "{}")); }
     catch (e) { return Object.assign({}, FILTER_DEFAULTS); }
   }
-  function saveFilters() { try { localStorage.setItem("mariohub.filters", JSON.stringify(S.filters)); } catch (e) { /* private mode */ } }
+  function saveFilters() {
+    try { localStorage.setItem("mariohub.filters", JSON.stringify(S.filters)); } catch (e) { /* private mode */ }
+    call("set_settings", { library_filters: S.filters });
+  }
 
   const TABS = [
     { id: "all", label: "All" },
@@ -68,7 +71,11 @@
   }
 
   async function start() {
-    call("get_settings").then((r) => document.body.classList.toggle("simple", !(r.settings || {}).show_advanced));
+    // pywebview forgets localStorage between starts, so the theme and filters live in settings
+    const st = ((await call("get_settings")) || {}).settings || {};
+    document.body.classList.toggle("simple", !st.show_advanced);
+    if (st.theme) applyTheme(st.theme);
+    if (st.library_filters) S.filters = Object.assign({}, FILTER_DEFAULTS, st.library_filters);
     renderTabs();
     bindUI();
     await refresh();
@@ -403,7 +410,7 @@
           <img alt="" src="${coverFor(g)}" draggable="false" />
           <div class="badges">${badgesHtml(g)}</div>
           ${g.linked && g.region_ok === false ? `<div class="region-flag" title="${esc(regionProblem(g))}">!</div>` : ""}
-          ${g.linked ? "" : `<div class="lock"><div class="padlock">🔒</div><button class="btn primary link-btn-card">Link Game File</button></div>`}
+          ${g.linked ? "" : `<div class="lock"><div class="padlock qblock" aria-hidden="true">?</div><button class="btn primary link-btn-card">Link Game File</button></div>`}
           ${prog ? `<div class="progress"><div class="bar"><span style="width:${prog.percent || 0}%"></span></div><small>${esc(prog.message || "")}</small></div>` : ""}
         </div>
         <div class="meta"><h3>${esc(g.title)}</h3><p>${esc(g.platform)} · ${g.release_year}</p></div>`;
@@ -452,10 +459,104 @@
     focusCard();
   }
 
+  // ------------------------------------------------ game page dressing
+  // each game's page borrows something from its game: a motif, a line of flavour,
+  // and its accent colour, picked from the game's own cover art
+  const MOTIFS = {
+    overworld: { ids: ["smb1", "smb_lost_levels", "smb2_usa", "smb3", "smas", "smas_smw"], accent: "#5c94fc" },
+    dinoland: { ids: ["smw", "yoshis_island"], accent: "#3fd16a" },
+    gameboy: { ids: ["sml", "sml2"], accent: "#9bbc0f" },
+    castle: { ids: ["sm64", "sm64ds"], accent: "#e8b84a" },
+    tropical: { ids: ["sms"], accent: "#2ec4e6" },
+    galaxy: { ids: ["smg", "smg2"], accent: "#ffd84a" },
+    blocks: { ids: ["nsmb_ds", "nsmb_wii", "nsmbu", "nslu", "nsmbud"], accent: "#f8b800" },
+    tiles: { ids: ["sm3dl", "sm3dw", "sm3dw_bf", "sm3das"], accent: "#ff7a3d" },
+    cap: { ids: ["smo"], accent: "#e4002b" },
+    wonder: { ids: ["smb_wonder"], accent: "#b05cff" },
+    paper: { ids: ["paper_mario", "ttyd", "super_paper_mario", "sticker_star", "color_splash", "origami_king", "ttyd_nx"], accent: "#e0281d" },
+  };
+  const TAGLINES = {
+    smb1: "World 1-1 is waiting.", smb_lost_levels: "The hard one. Watch out for poison mushrooms.", smb2_usa: "Pluck turnips, pick a hero.",
+    smb3: "Eight worlds, one raccoon tail.", smw: "Dinosaur Land, cape feather ready.", yoshis_island: "Keep the baby safe.",
+    smas: "Four classics, one cartridge.", smas_smw: "Four classics and Dinosaur Land.", sml: "Sarasaland in four shades of green.",
+    sml2: "Six golden coins to win back.", sm64: "The castle's doors are open.", sms: "Isle Delfino needs a cleanup.",
+    nsmb_ds: "Mega mushrooms, mini pipes.", sm64ds: "Four heroes, one castle.", sm3dl: "A 3D world, step by step.",
+    nsmb_wii: "Four players, total chaos.", smg: "Gather the Power Stars.", smg2: "Yoshi in space.", nsmbu: "Flying squirrels over the map.",
+    sm3dw: "Cat suits for everyone.", nslu: "Luigi's turn, on a tighter clock.", smo: "Throw the cap, take the shape.",
+    smb_wonder: "Expect the unexpected flower.", sm3dw_bf: "Cat suits and a giant Bowser.", nsmbud: "Every U level, one cartridge.",
+    sm3das: "Three 3D classics.", paper_mario: "Seven Star Spirits to rescue.", ttyd: "A door, a map, a thousand years.",
+    super_paper_mario: "Flip into the third dimension.", sticker_star: "Peel it, stick it, stomp it.", color_splash: "Paint the island back.",
+    origami_king: "Unfold the kingdom.", ttyd_nx: "The door opens again.",
+  };
+  function motifFor(id) {
+    for (const [name, m] of Object.entries(MOTIFS)) if (m.ids.includes(id)) return [name, m.accent];
+    return ["", ""];
+  }
+  const ACCENTS = {};
+  function coverAccent(id, url, done) {
+    if (ACCENTS[id] !== undefined) { done(ACCENTS[id]); return; }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 24; c.height = 32;
+        const x = c.getContext("2d", { willReadFrequently: true });
+        x.drawImage(img, 0, 0, 24, 32);
+        const d = x.getImageData(0, 0, 24, 32).data;
+        // the most colourful bright-ish pixels win: that's the logo or Mario's cap, not the background
+        const bins = {};
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+          if (sat < 0.45 || mx < 90) continue;
+          const k = `${r >> 5},${g >> 5},${b >> 5}`;
+          const e = bins[k] || (bins[k] = { n: 0, r: 0, g: 0, b: 0, w: 0 });
+          e.n++; e.r += r; e.g += g; e.b += b; e.w += sat * mx;
+        }
+        const best = Object.values(bins).sort((a, b) => b.w - a.w)[0];
+        ACCENTS[id] = best && best.n >= 6 ? `rgb(${Math.round(best.r / best.n)}, ${Math.round(best.g / best.n)}, ${Math.round(best.b / best.n)})` : null;
+      } catch (e) { ACCENTS[id] = null; } // a cover from another origin can't be read: keep the motif colour
+      done(ACCENTS[id]);
+    };
+    img.onerror = () => { ACCENTS[id] = null; done(null); };
+    img.src = url;
+  }
+  function dressDrawer(g, coverUrl) {
+    const d = $("#drawer");
+    const [motif, fallback] = motifFor(g.id);
+    if (d.dataset.motifFor === g.id) return;
+    d.dataset.motifFor = g.id;
+    d.dataset.motif = motif;
+    d.style.setProperty("--g-accent", fallback || "var(--accent)");
+    $("#dTagline").textContent = TAGLINES[g.id] || "";
+    if (motif !== "gameboy" && coverUrl && !coverUrl.startsWith("data:image/svg")) {
+      coverAccent(g.id, coverUrl, (c) => { if (c && S.drawer === g.id) d.style.setProperty("--g-accent", c); });
+    }
+  }
+
+  // ------------------------------------------------ theme
+  function applyTheme(t) {
+    try { localStorage.setItem("mariohub.theme", t); } catch (e) { /* private mode */ }
+    const real = t === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
+    document.documentElement.dataset.theme = real;
+    $$("#sTheme button").forEach((b) => b.classList.toggle("active", b.dataset.v === t));
+  }
+  function currentThemeSetting() { try { return localStorage.getItem("mariohub.theme") || "dark"; } catch (e) { return "dark"; } }
+  function toggleTheme() {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next);
+    call("set_settings", { theme: next });
+    toast(next === "light" ? "Overworld theme" : "Underground theme", "info", 1200);
+  }
+
   function renderDrawer() {
     const g = game(S.drawer);
     if (!g) return;
-    $("#dCover").src = coverFor(g, 900, 1200);
+    const cov = coverFor(g, 900, 1200);
+    $("#dCover").src = cov;
+    dressDrawer(g, cov);
+    $("#dPlay").classList.toggle("pipe", g.status === "ready");
     $("#dBadges").innerHTML = badgesHtml(g);
     $("#dTitle").textContent = g.title;
     $("#dMeta").textContent = `${g.platform} · ${g.release_year} · ${g.series === "paper_mario" ? "Paper Mario" : g.era_label}`;
@@ -611,7 +712,7 @@
           S.covers[id] = url;
           const img = $(`.card[data-id="${id}"] .art img`);
           if (img) img.src = url; else renderGrid();
-          if (S.drawer === id) $("#dCover").src = url;
+          if (S.drawer === id) { $("#dCover").src = url; $("#drawer").dataset.motifFor = ""; dressDrawer(game(id), url); }
         });
         break;
       case "covers_done":
@@ -742,6 +843,8 @@
     };
     $$("#wizard .qs-opt").forEach((b) => { b.onclick = () => qsSetHow(b.dataset.how); });
     $("#settingsBtn").onclick = openSettings;
+    $("#themeBtn").onclick = toggleTheme;
+    $("#sTheme").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; applyTheme(b.dataset.v); call("set_settings", { theme: b.dataset.v }); });
     $("#setupBtn").onclick = () => openSetup();
     $("#dFix").onclick = () => {
       const g = game(S.drawer);
@@ -830,6 +933,7 @@
     $("#sAdv").checked = !!s.show_advanced;
     $("#sNative").checked = s.prefer_native !== false;
     $("#sCovers").checked = s.download_covers !== false;
+    $$("#sTheme button").forEach((b) => b.classList.toggle("active", b.dataset.v === currentThemeSetting()));
     $("#sHide").checked = s.hide_launcher_while_playing !== false;
     $("#sLinkMode").value = s.link_mode || "auto";
     $("#sBase").textContent = S.lib && S.lib.base_dir ? `Data folder: ${S.lib.base_dir}` : "";
@@ -1538,6 +1642,7 @@
     };
     if (e.key === "/" ) { e.preventDefault(); $("#search").focus(); return; }
     const noModal = !S.drawer && $$(".modal").every((m) => m.classList.contains("hidden"));
+    if (noModal && (e.key === "t" || e.key === "T")) { e.preventDefault(); toggleTheme(); return; }
     if (noModal && (e.key === "i" || e.key === "I")) { e.preventDefault(); cycleFilter("installed"); return; }
     if (noModal && (e.key === "c" || e.key === "C")) { e.preventDefault(); cycleFilter("console"); return; }
     if ((e.key === "f" || e.key === "F") && $("#finder").classList.contains("hidden") && !S.drawer) { e.preventDefault(); openFinder(); return; }
