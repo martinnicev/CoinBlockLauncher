@@ -167,7 +167,7 @@
     async set_settings(c) { Object.assign(settings, c); return { ok: true, settings }; },
     async set_mode(id, m) { modeOverride[id] = m === "auto" ? null : m; return { ok: true }; },
     async set_bypass() { return { ok: true }; },
-    async get_cover(id) { await load(); const g = games.find((x) => x.id === id); return settings.download_covers !== false && coversGot[id] && g && g.cover_art ? `https://raw.githubusercontent.com/libretro-thumbnails/${g.cover_art.system}/master/Named_Boxarts/${encodeURIComponent(g.cover_art.names[0].replace(/[&*\/:`<>?\\|"]/g, "_"))}.png` : null; },
+    async get_cover(id) { await load(); const g = games.find((x) => x.id === id); return settings.download_covers !== false && coversGot[id] && g && g.cover_art && g.cover_art.system !== "wikipedia" ? `https://raw.githubusercontent.com/libretro-thumbnails/${g.cover_art.system}/master/Named_Boxarts/${encodeURIComponent(g.cover_art.names[0].replace(/[&*\/:`<>?\\|"]/g, "_"))}.png` : null; },
     async fetch_covers(force) {
       await load();
       const todo = games.filter((g) => g.cover_art && (force || !coversGot[g.id]));

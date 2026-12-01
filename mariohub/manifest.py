@@ -169,7 +169,7 @@ def merge_new_games(user: dict[str, Any], bundled: dict[str, Any]) -> tuple[dict
         src = by_id.get(g.get("id"))
         if src:
             for k in BACKFILL_KEYS:
-                if k not in g and k in src:
+                if (k not in g or g[k] is None) and src.get(k) is not None:
                     g[k] = copy.deepcopy(src[k])
 
     added: list[str] = []

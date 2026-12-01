@@ -62,3 +62,39 @@ class UnpackTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DownloadQueueTests(unittest.TestCase):
+    def test_at_most_three_downloads_at_once(self):
+        import io
+        import tempfile
+        import threading
+        import time
+        from pathlib import Path
+        from unittest import mock
+        from mariohub import installer
+
+        live, peak, lock = [0], [0], threading.Lock()
+
+        class Slow(io.BytesIO):
+            headers = {"Content-Length": "4"}
+            def __enter__(self):
+                with lock:
+                    live[0] += 1
+                    peak[0] = max(peak[0], live[0])
+                time.sleep(0.15)
+                return self
+            def __exit__(self, *a):
+                with lock:
+                    live[0] -= 1
+
+        events = []
+        m = installer.InstallManager(state=None, emit=events.append)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(installer, "_open", lambda url, t: Slow(b"data")):
+            ts = [threading.Thread(target=m._download, args=(f"k{i}", "https://x/y", Path(d) / f"f{i}", f"f{i}"))
+                  for i in range(7)]
+            [t.start() for t in ts]
+            [t.join() for t in ts]
+            self.assertEqual(sum(1 for i in range(7) if (Path(d) / f"f{i}").exists()), 7)
+        self.assertLessEqual(peak[0], installer.MAX_PARALLEL_DOWNLOADS)
+        self.assertTrue(any("Waiting to download" in e.get("message", "") for e in events))

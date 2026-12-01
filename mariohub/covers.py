@@ -24,6 +24,11 @@ from . import paths
 
 HOST = "raw.githubusercontent.com"
 BASE = f"https://{HOST}/libretro-thumbnails/"
+# libretro-thumbnails has no Switch set, so Switch games use the cover file from their
+# English Wikipedia article (fetched at runtime, like the libretro ones; nothing is shipped)
+WIKI_HOST = "upload.wikimedia.org"
+WIKI_BASE = f"https://{WIKI_HOST}/wikipedia/en/"
+JPEG_MAGIC = b"\xff\xd8\xff"
 UA = "MarioHub-covers (+https://github.com/martinnicev/MarioHub)"
 MAX_BYTES = 6 * 1024 * 1024
 MISS_TTL = 7 * 24 * 3600
@@ -72,6 +77,14 @@ def candidate_urls(art: Optional[dict[str, Any]]) -> list[str]:
     """Thumbnail URLs to try, in order. libretro-thumbnails replaces &*/:`<>?\\| with _."""
     if not isinstance(art, dict) or not art.get("system"):
         return []
+    if art["system"] == "wikipedia":
+        import hashlib
+        out = []
+        for name in art.get("names") or []:
+            f = str(name).replace(" ", "_")
+            h = hashlib.md5(f.encode("utf-8")).hexdigest()
+            out.append(f"{WIKI_BASE}{h[0]}/{h[:2]}/{urllib.parse.quote(f)}")
+        return out
     system = urllib.parse.quote(str(art["system"]))
     out = []
     for name in art.get("names") or []:
@@ -82,20 +95,24 @@ def candidate_urls(art: Optional[dict[str, Any]]) -> list[str]:
 
 def _check_url(url: str) -> None:
     u = urllib.parse.urlparse(url)
-    if u.scheme != "https" or (u.hostname or "").lower() != HOST or not u.path.startswith("/libretro-thumbnails/"):
+    host = (u.hostname or "").lower()
+    ok = u.scheme == "https" and (
+        (host == HOST and u.path.startswith("/libretro-thumbnails/"))
+        or (host == WIKI_HOST and u.path.startswith("/wikipedia/en/")))
+    if not ok:
         raise CoverError(f"Refusing to fetch a cover from {url}")
 
 
 def _get(url: str, timeout: float = 20) -> bytes:
     _check_url(url)
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "image/png"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "image/png, image/jpeg"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         _check_url(resp.geturl())
         data = resp.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise CoverError("cover too large")
-    if not data.startswith(PNG_MAGIC):
-        raise CoverError("not a PNG")
+    if not (data.startswith(PNG_MAGIC) or data.startswith(JPEG_MAGIC)):
+        raise CoverError("not a PNG or JPEG")
     return data
 
 
@@ -109,7 +126,7 @@ def _shrink(png: bytes, dest_stem: Path) -> Path:
         os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
         import pygame  # already a MarioHub dependency (Controllers window)
 
-        img = pygame.image.load(io.BytesIO(png), "cover.png")
+        img = pygame.image.load(io.BytesIO(png), "cover.jpg" if png.startswith(JPEG_MAGIC) else "cover.png")
         w, h = img.get_size()
         flat = pygame.Surface((w, h), 0, 24)  # JPEG has no alpha: flatten onto the app's background
         flat.fill((11, 15, 30))
@@ -125,7 +142,7 @@ def _shrink(png: bytes, dest_stem: Path) -> Path:
         os.replace(tmp, out)
         return out
     except Exception:
-        out = dest_stem.with_suffix(".png")
+        out = dest_stem.with_suffix(".jpg" if png.startswith(JPEG_MAGIC) else ".png")
         tmp = out.with_suffix(".part")
         tmp.write_bytes(png)
         tmp.replace(out)

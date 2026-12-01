@@ -134,11 +134,24 @@ COVERS: dict[str, list[str]] = {
     "super_paper_mario": ["Super Paper Mario (USA)"],
     "sticker_star": ["Paper Mario - Sticker Star (USA) (En,Fr,Es)"],
     "color_splash": ["Paper Mario - Color Splash (USA) (En,Fr,Es)"],
-    # Switch: libretro-thumbnails has no Switch set, so these keep the drawn cover
+}
+# libretro-thumbnails has no Switch set: these use the cover file of the game's English
+# Wikipedia article. NSMBU Deluxe and the 2024 TTYD have no cover of their own there, so they
+# use the original's box art / key art.
+WIKI_COVERS = {
+    "smo": ["Super_Mario_Odyssey.jpg"],
+    "smb_wonder": ["Mariowonder.png"],
+    "sm3dw_bf": ["Bowser's_Fury_cover.jpg"],
+    "nsmbud": ["New_Super_Mario_Bros._U_box_art.png"],
+    "sm3das": ["Super_Mario_3D_All_Stars.jpg"],
+    "origami_king": ["Paper_Mario_The_Origami_King.jpg"],
+    "ttyd_nx": ["Paper_Mario_The_Thousand-Year_Door_(artwork).jpg"],
 }
 
 
 def cover_art(gid: str, platform: str) -> dict | None:
+    if gid in WIKI_COVERS:
+        return {"source": "wikipedia", "system": "wikipedia", "names": WIKI_COVERS[gid]}
     names = COVERS.get(gid)
     system = LT_SYSTEM.get(platform)
     if not names or not system:
@@ -301,7 +314,7 @@ def manifest() -> dict:
             "schema_version": 1,
             "about": "MarioHub game manifest. Bring Your Own Files: MarioHub ships no ROMs, disc images, BIOS, keys or game assets.",
             "series": "mario = mainline platformers; paper_mario = the Paper Mario RPGs. Optional; missing = mario.",
-            "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
+            "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order; system 'wikipedia' = file names on upload.wikimedia.org/wikipedia/en/). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
             "paths": "Relative paths resolve against the folder that contains MarioHub.exe. %ENV% variables and ~ are expanded.",
             "tokens": "{rom} {rom_dir} {rom_name} {game_id} {game_dir} {save_dir} {keys} {keys_dir} {exe} {exe_dir} {core} {mod_folder} {base}",
             "expected_sha256": "Empty = no reference hash; dumps are recorded but not verified. Add one hash or a list of hashes for strict checking.",

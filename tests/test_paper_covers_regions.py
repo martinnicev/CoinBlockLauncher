@@ -167,7 +167,11 @@ class CoverTests(Base):
         self.assertTrue(urls[0].startswith("https://raw.githubusercontent.com/libretro-thumbnails/"
                                            "Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/"))
         self.assertIn("Yoshi%27s%20Island", urls[0])
-        self.assertEqual(covers.candidate_urls(self.game("smo").get("cover_art")), [])  # no Switch set
+        smo = covers.candidate_urls(self.game("smo").get("cover_art"))  # Switch: Wikipedia's cover file
+        self.assertEqual(smo, ["https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg"])
+        covers._check_url(smo[0])
+        with self.assertRaises(covers.CoverError):
+            covers._check_url("https://upload.wikimedia.org/wikipedia/commons/x.jpg")
         with self.assertRaises(covers.CoverError):
             covers._check_url("https://example.com/libretro-thumbnails/x.png")
         with self.assertRaises(covers.CoverError):
@@ -242,11 +246,23 @@ class CoverTests(Base):
         f = covers.CoverFetcher(ev.append)
         games = [g for g in load().games if g["id"] in ("smw", "sm64", "smo")]
         n = f.start(games, fetch=lambda url: tiny_png())
-        self.assertEqual(n, 2)  # smo has no source
+        self.assertEqual(n, 3)  # smo's comes from Wikipedia
         self.assertTrue(wait_for(lambda: any(e["type"] == "covers_done" for e in ev)))
-        self.assertEqual(sorted(e["game_id"] for e in ev if e["type"] == "cover_ready"), ["sm64", "smw"])
+        self.assertEqual(sorted(e["game_id"] for e in ev if e["type"] == "cover_ready"), ["sm64", "smo", "smw"])
         self.assertEqual(f.start(games, fetch=lambda url: tiny_png()), 0)  # all cached now
-        self.assertEqual(f.start(games, force=True, fetch=lambda url: tiny_png()), 2)
+        self.assertEqual(f.start(games, force=True, fetch=lambda url: tiny_png()), 3)
+
+    def test_old_manifest_with_null_cover_gets_the_new_source(self):
+        from mariohub import manifest
+        bundled = manifest.load().data
+        import copy
+        user = copy.deepcopy(bundled)
+        for g in user["games"]:
+            if g["id"] == "smo":
+                g["cover_art"] = None  # what 1.8-1.10 shipped for Switch games
+        merged, _ = manifest.merge_new_games(user, bundled)
+        smo = next(g for g in merged["games"] if g["id"] == "smo")
+        self.assertEqual(smo["cover_art"]["system"], "wikipedia")
 
     def test_api_fetch_covers_respects_setting(self):
         from mariohub.api import Api

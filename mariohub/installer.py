@@ -31,6 +31,7 @@ from . import catalog, paths, runners
 
 UA = "MarioHub-installer (+https://github.com)"
 CHUNK = 256 * 1024
+MAX_PARALLEL_DOWNLOADS = 3
 
 
 class InstallError(Exception):
@@ -301,6 +302,9 @@ class InstallManager:
         self._jobs: dict[str, threading.Thread] = {}
         self._lock = threading.Lock()
         self._vc_lock = threading.Lock()
+        # A few downloads at a time instead of all at once: with everything in parallel every
+        # game finished at the very end; this way the first ones are playable within minutes.
+        self._dl_slots = threading.BoundedSemaphore(MAX_PARALLEL_DOWNLOADS)
 
     def busy(self) -> list[str]:
         with self._lock:
@@ -332,6 +336,16 @@ class InstallManager:
                   expected_sha256: Optional[str] = None) -> Path:
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_suffix(dest.suffix + ".part")
+        if not self._dl_slots.acquire(blocking=False):
+            self._progress(key, 0, f"Waiting to download {label}…")
+            self._dl_slots.acquire()
+        try:
+            return self._download_now(key, url, dest, tmp, label, expected_sha256)
+        finally:
+            self._dl_slots.release()
+
+    def _download_now(self, key: str, url: str, dest: Path, tmp: Path, label: str,
+                      expected_sha256: Optional[str]) -> Path:
         self._progress(key, 0, f"Downloading {label}…")
         h = hashlib.sha256()
         with _open(url, 60) as r, open(tmp, "wb") as f:

@@ -3,7 +3,7 @@
     "schema_version": 1,
     "about": "MarioHub game manifest. Bring Your Own Files: MarioHub ships no ROMs, disc images, BIOS, keys or game assets.",
     "series": "mario = mainline platformers; paper_mario = the Paper Mario RPGs. Optional; missing = mario.",
-    "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
+    "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order; system 'wikipedia' = file names on upload.wikimedia.org/wikipedia/en/). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
     "paths": "Relative paths resolve against the folder that contains MarioHub.exe. %ENV% variables and ~ are expanded.",
     "tokens": "{rom} {rom_dir} {rom_name} {game_id} {game_dir} {save_dir} {keys} {keys_dir} {exe} {exe_dir} {core} {mod_folder} {base}",
     "expected_sha256": "Empty = no reference hash; dumps are recorded but not verified. Add one hash or a list of hashes for strict checking.",
@@ -1033,7 +1033,13 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
-      "cover_art": null,
+      "cover_art": {
+        "source": "wikipedia",
+        "system": "wikipedia",
+        "names": [
+          "Super_Mario_Odyssey.jpg"
+        ]
+      },
       "notes": ""
     },
     {
@@ -1081,7 +1087,13 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
-      "cover_art": null,
+      "cover_art": {
+        "source": "wikipedia",
+        "system": "wikipedia",
+        "names": [
+          "Mariowonder.png"
+        ]
+      },
       "notes": ""
     },
     {
@@ -1129,7 +1141,13 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
-      "cover_art": null,
+      "cover_art": {
+        "source": "wikipedia",
+        "system": "wikipedia",
+        "names": [
+          "Bowser's_Fury_cover.jpg"
+        ]
+      },
       "notes": ""
     },
     {
@@ -1170,7 +1188,13 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
-      "cover_art": null,
+      "cover_art": {
+        "source": "wikipedia",
+        "system": "wikipedia",
+        "names": [
+          "New_Super_Mario_Bros._U_box_art.png"
+        ]
+      },
       "notes": "Includes New Super Luigi U."
     },
     {
@@ -1211,7 +1235,13 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
-      "cover_art": null,
+      "cover_art": {
+        "source": "wikipedia",
+        "system": "wikipedia",
+        "names": [
+          "Super_Mario_3D_All_Stars.jpg"
+        ]
+      },
       "notes": "Super Mario 64, Sunshine and Galaxy. The PC ports of those games need the original N64/GameCube/Wii dumps, not this collection."
     },
     {
@@ -1490,7 +1520,13 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
-      "cover_art": null,
+      "cover_art": {
+        "source": "wikipedia",
+        "system": "wikipedia",
+        "names": [
+          "Paper_Mario_The_Origami_King.jpg"
+        ]
+      },
       "notes": ""
     },
     {
@@ -1531,7 +1567,13 @@
         "keys_install_dir": "emulators/Ryujinx/portable/system",
         "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
-      "cover_art": null,
+      "cover_art": {
+        "source": "wikipedia",
+        "system": "wikipedia",
+        "names": [
+          "Paper_Mario_The_Thousand-Year_Door_(artwork).jpg"
+        ]
+      },
       "notes": "The 2024 remake."
     }
   ]

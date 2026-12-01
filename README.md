@@ -45,7 +45,7 @@ Each PC version shows which dump region it reads (many need the USA release). If
 
 **Two themes**: *Underground* (dark, blue cave bricks) and *Overworld* (light, brown bricks and a blue sky), switched with the sun/moon button or `T`. Each game's page dresses like its game: Game Boy titles go four-shade green, Galaxy gets a starfield, Sunshine waves, Paper Mario a sheet of ruled paper, and the accent colour is picked from the game's own cover.
 
-**Box art** downloads automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails) the first time you open MarioHub (Switch games keep a drawn cover; turn it off in Settings, or drop your own `cover.png` in `user_files\<game>\`). The library can be filtered by **installed / ready to play**, **console** and **series** (`I` / `C` keys, LT / RT on a pad). The full list of ports, what each needs on first start, and the emulator defaults are in the **[reference](docs/REFERENCE.md)**.
+**Box art** downloads automatically from the [libretro thumbnail library](https://github.com/libretro-thumbnails) the first time you open MarioHub (Switch games get theirs from Wikipedia; turn it off in Settings, or drop your own `cover.png` in `user_files\<game>\`). The library can be filtered by **installed / ready to play**, **console** and **series** (`I` / `C` keys, LT / RT on a pad). The full list of ports, what each needs on first start, and the emulator defaults are in the **[reference](docs/REFERENCE.md)**.
 
 ## More
 
@@ -80,7 +80,7 @@ MarioHub\
 │   ├─ manifest.py           load + validate games_manifest.json
 │   ├─ state.py              per-user state incl. picked emulators/cores/ports (atomic JSON writes)
 │   ├─ runners.py            emulator/core/port picks: validation, resolution order, auto-detect
-│   ├─ covers.py             automatic box art from libretro-thumbnails (cached, never shipped)
+│   ├─ covers.py             automatic box art from libretro-thumbnails / Wikipedia (cached, never shipped)
 │   ├─ hashing.py            chunked SHA-256 with progress + cancel
 │   ├─ ingest.py             BYOF ingestion: ext check, zip, hash, copy/link, prod.keys
 │   ├─ sysfiles.py           BIOS / keys / firmware checklist (checks + copies files the player picks)
