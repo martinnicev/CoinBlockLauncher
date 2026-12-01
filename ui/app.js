@@ -1514,7 +1514,7 @@
       if (r.result.message !== "Cancelled.") toast(r.result.message, r.result.ok ? "success" : "error", 7000);
     }
     if (!r.result) S.pads.lastResult = "";
-    const sig = JSON.stringify([r.devices, r.saved, wiz, r.error]);
+    const sig = JSON.stringify([r.devices, r.saved, wiz, r.error, r.windows_sees]);
     if (sig === S.pads.sig) return;
     S.pads.sig = sig;
     $("#padWiz").classList.toggle("hidden", !wiz);
@@ -1533,7 +1533,14 @@
         <button class="btn small${d.mapped || d.standard ? "" : " primary"}" data-pnav data-act="map" data-id="${d.id}">${d.mapped ? "Map again" : "Map"}</button>
         ${d.mapped ? `<button class="btn small" data-pnav data-act="forget" data-guid="${esc(d.guid)}">Forget</button>` : ""}</div>`);
     }
-    if (!(r.devices || []).length && !r.error) rows.push(`<p class="muted">No controller found. Plug it in; it shows up here by itself.</p>`);
+    if (!(r.devices || []).length && !r.error) {
+      const w = r.windows_sees;
+      rows.push(`<p class="muted">${w > 0
+        ? `Windows sees ${w} controller${w > 1 ? "s" : ""}, but MarioHub can't read ${w > 1 ? "them" : "it"} yet. Unplug it and plug it back in with this window open; if it still doesn't show, close MarioHub and start it again.`
+        : w === 0
+          ? "Windows doesn't see a controller either. Try another USB port on the PC itself (not a hub or the front panel), then check it moves in Windows' Set up USB game controllers (Win+R, joy.cpl)."
+          : "No controller found. Plug it in; it shows up here by itself."}</p>`);
+    }
     for (const s2 of r.saved || []) {
       rows.push(`<div class="pad-row"><div class="pad-name"><b>${esc(s2.name)}</b><small>Not connected</small></div><span class="pill found">Mapped</span>
         <button class="btn small" data-pnav data-act="forget" data-guid="${esc(s2.guid)}">Forget</button></div>`);
@@ -1739,7 +1746,16 @@
         prev[i] = pressed;
       });
       padPrev[p.index] = prev;
-      const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+      let ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+      // Off-brand pads (no "standard" mapping) report their D-pad as one hat axis, usually
+      // axis 9 on Windows: up -1, right about -0.43, down about 0.14, left about 0.71, idle > 1.
+      if (p.mapping !== "standard" && p.axes.length > 9 && Math.abs(ax) < 0.6 && Math.abs(ay) < 0.6) {
+        const h = p.axes[9];
+        if (h >= -1.05 && h <= 1.05) {
+          const dir = Math.round((h + 1) / (2 / 7));  // 0 up, 1 up-right, 2 right, ... 7 up-left
+          if (dir === 0) ay = -1; else if (dir === 2) ax = 1; else if (dir === 4) ay = 1; else if (dir === 6) ax = -1;
+        }
+      }
       if (now - lastAxis > 180 && !S.pads.wizard) {
         if (ax < -0.6) { act("left"); lastAxis = now; }
         else if (ax > 0.6) { act("right"); lastAxis = now; }

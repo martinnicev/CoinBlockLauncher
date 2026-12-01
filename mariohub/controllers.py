@@ -155,10 +155,41 @@ SETTLE_S = 0.5        # SDL reports 0 for axes until the first HID report: wait 
 IDLE_TIMEOUT_S = 30   # stop reading pads if the UI stops polling (window closed / crashed)
 
 _SDL_ENV = {
-    "SDL_VIDEODRIVER": "dummy",                    # no window; joystick events still flow
     "SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS": "1",
     "PYGAME_HIDE_SUPPORT_PROMPT": "1",
 }
+# Elsewhere SDL needs no window at all. On Windows the real video driver stays: SDL's
+# DirectInput pads (what cheap USB N64 pads are) and plug-in detection hang off its hidden
+# helper window, and display.init() alone never opens a window.
+if os.name != "nt":
+    _SDL_ENV["SDL_VIDEODRIVER"] = "dummy"
+RESCAN_S = 1.0  # also list pads directly, in case a plug-in event never arrives
+
+
+def windows_pad_count() -> Optional[int]:
+    """How many game controllers Windows itself reports (WinMM, the API behind joy.cpl),
+    independent of SDL. None when not on Windows or the call fails."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class JOYINFOEX(ctypes.Structure):
+            _fields_ = [("dwSize", wintypes.DWORD), ("dwFlags", wintypes.DWORD)] + \
+                       [(f"f{i}", wintypes.DWORD) for i in range(11)]
+
+        winmm = ctypes.windll.winmm
+        n = 0
+        for i in range(min(int(winmm.joyGetNumDevs()), 16)):
+            info = JOYINFOEX()
+            info.dwSize = ctypes.sizeof(JOYINFOEX)
+            info.dwFlags = 0xFF  # JOY_RETURNALL
+            if winmm.joyGetPosEx(i, ctypes.byref(info)) == 0:  # JOYERR_NOERROR = plugged in
+                n += 1
+        return n
+    except Exception:
+        return None
 
 
 class PadService:
@@ -175,6 +206,7 @@ class PadService:
         self._wiz: Optional[dict[str, Any]] = None       # running wizard (internal)
         self._cmd: list[tuple[str, Any]] = []             # commands for the worker
         self._result: Optional[dict[str, Any]] = None     # last finished/cancelled wizard
+        self._windows_sees: Optional[int] = None
 
     # ---- public (called from API threads) ----
     def open(self) -> None:
@@ -213,6 +245,7 @@ class PadService:
                     "phase": w["phase"], "mapped": len(w["bindings"]),
                 }
             return {"running": running, "error": self._error, "devices": list(self._devices),
+                    "windows_sees": self._windows_sees,
                     "wizard": wiz, "result": self._result}
 
     # ---- worker ----
@@ -246,6 +279,24 @@ class PadService:
             sdl_controller = None
 
         pads: dict[int, Any] = {}
+
+        def add(index: int) -> None:
+            try:
+                j = pygame.joystick.Joystick(index)
+                j.init()
+                if j.get_instance_id() in pads:
+                    return
+                known = False
+                if sdl_controller is not None:
+                    try:
+                        known = bool(sdl_controller.is_controller(index))
+                    except Exception:
+                        known = False
+                pads[j.get_instance_id()] = (j, known)
+            except Exception:
+                pass
+
+        last_scan = 0.0
         try:
             while not self._stop.is_set():
                 with self._lock:
@@ -254,22 +305,22 @@ class PadService:
                     cmds, self._cmd = self._cmd, []
                 for e in pygame.event.get():
                     if e.type == pygame.JOYDEVICEADDED:
-                        try:
-                            j = pygame.joystick.Joystick(e.device_index)
-                            j.init()
-                            known = False
-                            if sdl_controller is not None:
-                                try:
-                                    known = bool(sdl_controller.is_controller(e.device_index))
-                                except Exception:
-                                    known = False
-                            pads[j.get_instance_id()] = (j, known)
-                        except Exception:
-                            pass
+                        add(e.device_index)
                     elif e.type == pygame.JOYDEVICEREMOVED:
                         pads.pop(e.instance_id, None)
                         if self._wiz and self._wiz["id"] == e.instance_id:
                             self._finish(False, "The controller was unplugged.")
+                if time.monotonic() - last_scan >= RESCAN_S:
+                    last_scan = time.monotonic()
+                    try:
+                        count = pygame.joystick.get_count()
+                    except Exception:
+                        count = len(pads)
+                    if count > len(pads):
+                        for i in range(count):
+                            add(i)
+                    with self._lock:
+                        self._windows_sees = windows_pad_count()
                 for name, arg in cmds:
                     self._command(name, arg, pads)
                 if self._wiz:
