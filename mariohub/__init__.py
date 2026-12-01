@@ -4,5 +4,5 @@ MarioHub ships no games, ROMs, disc images, BIOS files, keys or game assets.
 It only organises and launches files the user legally owns and dumps.
 """
 
-__version__ = "1.9.1"
+__version__ = "1.10.0"
 APP_NAME = "MarioHub"

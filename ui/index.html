@@ -220,22 +220,40 @@
     </div>
   </div>
 
-  <!-- Emulators & Ports -->
+  <!-- Emulators & Ports: the warp zone -->
   <div id="setup" class="modal hidden" role="dialog" aria-labelledby="suTitle">
-    <div class="modal-card wide">
+    <div class="modal-card wide warp">
       <div class="su-head">
-        <div>
-          <h2 id="suTitle">Native ports &amp; emulators</h2>
-          <p class="muted"><b>Need something?</b> Press <i>Install</i>: MarioHub downloads it from the project's own release into its folders. <b>Already have tools?</b> Pick the folder they're in, or press <i>Auto-detect</i> or <i>Browse…</i>. Games, BIOS, firmware and keys are never downloaded.</p>
+        <div class="su-title">
+          <span class="su-kicker">Warp zone</span>
+          <h2 id="suTitle">Emulators &amp; Ports</h2>
         </div>
-        <div class="wz-btns">
-          <button class="btn" id="suHave" data-mnav>Already have tools? Pick folder…</button>
-          <button class="btn" id="suDetect" data-mnav>Auto-detect</button>
+        <div class="su-score" id="suScore" aria-live="polite"></div>
+      </div>
+      <div class="su-paths">
+        <div class="su-path">
+          <div class="su-path-ic get" aria-hidden="true">?</div>
+          <div class="su-path-t"><b>Get them for me</b><small>MarioHub downloads each one from its project's own release. Games, BIOS, firmware and keys are never downloaded.</small></div>
+          <button class="btn primary" id="suGetAll" data-mnav>Install what my games need</button>
+        </div>
+        <div class="su-path">
+          <div class="su-path-ic own" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2h8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>
+          </div>
+          <div class="su-path-t"><b>I have my own</b><small>Point MarioHub at the folder they're in and it finds them, or press <i>Use mine…</i> on any row below.</small></div>
+          <div class="su-path-btns">
+            <button class="btn" id="suHave" data-mnav>Pick folder…</button>
+            <button class="btn" id="suDetect" data-mnav>Auto-detect</button>
+          </div>
         </div>
       </div>
+      <div class="su-tabs segmented" id="suTabs" role="tablist">
+        <button role="tab" data-sutab="ports" class="active" data-mnav>PC ports <span class="count" id="suCountPorts"></span></button>
+        <button role="tab" data-sutab="emus" data-mnav>Emulators <span class="count" id="suCountEmus"></span></button>
+      </div>
       <div class="su-list" id="suList"></div>
-      <p class="fineprint">Each game's page also has its native port / recomp options, setup notes and requirements.</p>
-      <div class="modal-actions">
+      <div class="modal-actions su-foot">
+        <p class="fineprint">Every game's page has its own PC version options, first-start notes and requirements.</p>
         <button class="btn primary" id="suClose" data-mnav>Done</button>
       </div>
     </div>

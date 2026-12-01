@@ -186,6 +186,33 @@ def main() -> int:
         page.keyboard.press("Escape")
         if shots:
             page.screenshot(path=str(shots / "6-library.png"))
+
+        # Emulators & Ports (warp zone): two paths, tabs, a score, "Use mine…" on every row
+        page.click("#setupBtn")
+        page.wait_for_selector("#setup:not(.hidden) #suList .rn")
+        check(page.locator("#suGetAll").is_visible() and page.locator("#suHave").is_visible(), "setup shows both paths: get them / have my own")
+        rows = page.locator("#suList > .rn").count()
+        mine = page.locator('#suList > .rn [data-act="pick-native-su"]').count()
+        check(rows > 0 and rows == mine, f"every PC port row has Use mine… ({mine}/{rows})")
+        check("set up" in page.locator("#suScore").inner_text(), "setup score shows how many are set up")
+        page.click('#suTabs [data-sutab="emus"]')
+        check(page.locator('#suList [data-act="pick-runner"]').count() > 0 and page.locator('#suList [data-act="pick-native-su"]').count() == 0,
+              "Emulators tab lists the emulators only")
+        if shots:
+            page.screenshot(path=str(shots / "7-setup.png"))
+        b = page.locator('#suList [data-act="install-runner"]').first
+        if b.count():
+            b.click()
+            page.wait_for_timeout(500)
+            n1 = page.evaluate("document.querySelector('#suList .inst:not(.hidden)') && document.querySelector('#suList .inst:not(.hidden)').dataset.ikey")
+            page.evaluate("window.__inst = document.querySelector('#suList .inst:not(.hidden)')")
+            page.wait_for_timeout(400)
+            check(bool(n1) and page.evaluate("window.__inst && window.__inst.isConnected"), "install progress bar updates in place (no flicker)")
+        page.click("#suClose")
+
+        # the yellow outline follows the mouse
+        page.locator("#grid .card").nth(2).hover()
+        check("focused" in (page.locator("#grid .card").nth(2).get_attribute("class") or ""), "hovering a card moves the yellow outline to it")
         browser.close()
     srv.shutdown()
     print(f"\n{checks} checks, {len(errors)} problems")

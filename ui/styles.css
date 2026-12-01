@@ -663,3 +663,65 @@ body {
 /* Galaxy keeps its night sky in Overworld too, so its text stays light */
 [data-theme="light"] .drawer[data-motif="galaxy"] { --text: #f3f5ff; --muted: #b8b0e0; --line: rgba(255,255,255,0.15); }
 [data-theme="light"] .drawer[data-motif="galaxy"] .drawer-hero::after { background: linear-gradient(180deg, transparent 40%, #1b1240); }
+
+/* ------------------- Emulators & Ports: the warp zone ------------------- */
+.modal-card.warp { width: min(900px, 94vw); padding-top: 0; overflow: hidden; }
+.modal-card.warp::before { content: ""; display: block; flex: none; height: 16px; margin: 0 -28px 14px; background: var(--brick-dark); background-size: 16px 16px; border-bottom: 2px solid #050c26; }
+[data-theme="light"] .modal-card.warp::before { background-image: var(--brick-light); border-bottom-color: #2a0d00; }
+.warp .su-head { align-items: center; margin-bottom: 14px; }
+.su-kicker { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; color: var(--qgold);
+  text-shadow: 1px 1px 0 #000; margin-bottom: 2px; }
+[data-theme="light"] .su-kicker { color: #c84c0c; text-shadow: 1px 1px 0 #fcbcb0; }
+.su-score { display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 8px; row-gap: 6px; min-width: 210px; font-size: 13px; color: var(--muted); }
+.su-score b { font-size: 22px; font-weight: 900; color: var(--text); text-shadow: 2px 2px 0 rgba(0,0,0,0.45); }
+[data-theme="light"] .su-score b { text-shadow: 1px 1px 0 #fcbcb0; }
+.su-coin { width: 14px; height: 19px; border-radius: 50%; background: var(--coin); box-shadow: 0 0 0 1.5px rgba(0,0,0,0.55); animation: coinspin 2.4s steps(6) infinite; }
+.su-meter { grid-column: 1 / -1; height: 10px; border-radius: 3px; background: rgba(0,0,0,0.4); border: 2px solid rgba(0,0,0,0.55); overflow: hidden; }
+.su-meter i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #ffd23a 0 10px, #f8b800 10px 12px); transition: width .35s; }
+[data-theme="light"] .su-meter { background: #f1dcbc; border-color: #4a2200; }
+
+.su-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.su-path { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 10px 12px; padding: 14px; border-radius: 12px;
+  background: rgba(0,0,0,0.25); border: 2px solid rgba(0,0,0,0.45); box-shadow: inset 0 2px 0 rgba(255,255,255,0.06), 0 4px 0 rgba(0,0,0,0.35); }
+.su-path > .btn, .su-path-btns { grid-column: 1 / -1; justify-self: start; }
+.su-path-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.su-path-t b { display: block; font-size: 15px; font-weight: 900; }
+.su-path-t small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.su-path-ic { width: 40px; height: 40px; border-radius: 5px; display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #fff;
+  border: 3px solid #2b1505; box-shadow: inset -3px -3px 0 rgba(0,0,0,0.25), inset 3px 3px 0 rgba(255,255,255,0.4), 0 3px 0 rgba(0,0,0,0.45); }
+.su-path-ic.get { background: linear-gradient(180deg, #ffd23a, var(--qgold) 60%, var(--qgold-dark)); text-shadow: 2px 2px 0 #7a3f00; font-family: "Arial Black", "Segoe UI", sans-serif; }
+.su-path-ic.own { background: linear-gradient(90deg, #0b6e1f, #39c44f 35%, #8ff09a 45%, #2fae45 65%, #0b6e1f); border-color: #053d10; }
+[data-theme="light"] .su-path { background: rgba(255,255,255,0.75); border-color: #4a2200; box-shadow: inset 0 2px 0 #fff, 0 4px 0 rgba(74,34,0,0.35); }
+
+.su-tabs { align-self: flex-start; margin-bottom: 10px; }
+.su-tabs button { font-weight: 800; }
+.su-tabs .count { margin-left: 6px; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(0,0,0,0.3); }
+.su-note { margin: 0 0 4px; font-size: 12.5px; color: var(--muted); }
+
+/* rows: a ? block until set up, then a used block with a check */
+.warp .rn { border-radius: 10px; border-width: 2px; border-color: rgba(0,0,0,0.45); box-shadow: 0 3px 0 rgba(0,0,0,0.3); }
+.warp .rn.ok { border-color: rgba(57,196,79,0.6); }
+[data-theme="light"] .warp .rn { border-color: rgba(74,34,0,0.4); box-shadow: 0 3px 0 rgba(74,34,0,0.2); }
+[data-theme="light"] .warp .rn.ok { border-color: #2fae45; }
+.su-ic { flex: none; width: 30px; height: 30px; border-radius: 4px; display: grid; place-items: center; font-weight: 900; font-size: 17px; color: #fff;
+  border: 2px solid #2b1505; box-shadow: inset -2px -2px 0 rgba(0,0,0,0.25), inset 2px 2px 0 rgba(255,255,255,0.4); font-family: "Arial Black", "Segoe UI", sans-serif; }
+.su-ic.q { background: linear-gradient(180deg, #ffd23a, var(--qgold) 60%, var(--qgold-dark)); text-shadow: 1px 1px 0 #7a3f00; }
+.su-ic.done { background: linear-gradient(180deg, #b0601c, #8a3f0a); color: #ffe9a8; text-shadow: 1px 1px 0 #2b1505; }
+.rn-core .su-ic { width: 24px; height: 24px; font-size: 13px; }
+.warp .rn-head .pill { display: none; }  /* the block says it */
+.btn.small.link-like { box-shadow: none; border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+
+/* install progress: a coin bar on a brick track */
+.inst .bar { height: 12px; border-radius: 3px; background: rgba(0,0,0,0.45); border: 2px solid rgba(0,0,0,0.6); }
+.inst .bar i { background: repeating-linear-gradient(90deg, #ffd23a 0 10px, #f8b800 10px 12px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.45); }
+[data-theme="light"] .inst .bar { background: #f1dcbc; border-color: #4a2200; }
+
+.su-foot { align-items: center; gap: 14px; }
+.su-foot .fineprint { flex: 1; margin: 0; text-align: left; }
+@media (max-width: 760px) { .su-paths { grid-template-columns: 1fr; } }
+
+/* ? block bump: played once when the pointer or the cursor arrives, never on a redraw */
+.card:hover .lock .padlock.qblock, .card.focused .lock .padlock.qblock { animation: none; }
+.card.bump .lock .padlock.qblock { animation: bump 0.32s ease; }
+/* the yellow outline follows the mouse, and only shows once you start pointing or navigating */
+body:not(.nav-on) .card.focused:not(:hover) { box-shadow: none; transform: none; }

@@ -106,7 +106,14 @@
       for (const g of S.games) {
         if (!(g.id in S.covers)) {
           S.covers[g.id] = null;
-          call("get_cover", g.id).then((url) => { if (url) { S.covers[g.id] = url; renderGrid(); if (S.drawer === g.id) renderDrawer(); } });
+          call("get_cover", g.id).then((url) => {
+            if (!url) return;
+            S.covers[g.id] = url;
+            // swap just the picture: redrawing the whole grid made the cards twitch while covers arrived
+            const img = $(`#grid .card[data-id="${CSS.escape(g.id)}"] .art img`);
+            if (img) img.src = coverFor(game(g.id) || g); else renderGrid();
+            if (S.drawer === g.id) renderDrawer();
+          });
         }
       }
     }
@@ -414,6 +421,13 @@
           ${prog ? `<div class="progress"><div class="bar"><span style="width:${prog.percent || 0}%"></span></div><small>${esc(prog.message || "")}</small></div>` : ""}
         </div>
         <div class="meta"><h3>${esc(g.title)}</h3><p>${esc(g.platform)} · ${g.release_year}</p></div>`;
+      // the yellow outline follows the mouse; the ? block bumps once per arrival, not on redraws
+      card.addEventListener("mouseenter", () => {
+        document.body.classList.add("nav-on");
+        if (S.focus !== i) { S.focus = i; markFocus(); }
+        if (S.lastBump !== g.id) { S.lastBump = g.id; bumpCard(card); }
+      });
+      card.addEventListener("mouseleave", () => { S.lastBump = null; });
       card.addEventListener("click", (e) => {
         S.focus = i;
         if (e.target.closest(".link-btn-card")) { e.stopPropagation(); linkFile(g.id); return; }
@@ -860,6 +874,9 @@
     $("#suDetect").onclick = autoDetect;
     $("#wzHave").onclick = async () => { await haveTools(); };
     $("#suHave").onclick = haveTools;
+    $("#suGetAll").onclick = () => installNeeded("linked");
+    document.addEventListener("keydown", () => document.body.classList.add("nav-on"), true);
+    $("#suTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-sutab]"); if (b) setSetupTab(b.dataset.sutab); });
     $("#qsFind").onclick = qsFind;
     $("#wzDiy").onclick = async () => { document.body.classList.remove("simple"); await call("set_settings", { show_advanced: true }); wizardGo(4); };
     $("#diyGo").onclick = async () => { await finishWizard(false); openSetup(); };
@@ -996,7 +1013,12 @@
     return `<div class="inst" data-ikey="${esc(key)}"><div class="bar">${pct}</div><small>${esc(j.message || "Working…")}</small></div>`;
   }
   function paintInstall(key) {
-    $$(`.inst[data-ikey="${CSS.escape(key)}"]`).forEach((el) => { el.outerHTML = installLine(key); });
+    const j = S.installs[key];
+    $$(`.inst[data-ikey="${CSS.escape(key)}"]`).forEach((el) => {
+      const i = el.querySelector(".bar i"), t = el.querySelector("small");
+      if (j && i && t && j.percent != null) { i.style.width = `${j.percent}%`; if (t.textContent !== (j.message || "Working…")) t.textContent = j.message || "Working…"; el.classList.remove("hidden"); }
+      else el.outerHTML = installLine(key);
+    });
     $$(`button[data-ikey-btn="${CSS.escape(key)}"]`).forEach((b) => { b.disabled = !!S.installs[key]; if (S.installs[key]) b.textContent = "Installing…"; });
   }
   function linkBtn(url, label, nav) {
@@ -1031,11 +1053,12 @@
     const cores = r.cores.map((c) => `
       <div class="rn-core" data-core="${esc(c.name)}">
         <div class="rn-head">
+          ${blockIc(c.found)}
           <div class="rn-name"><b>${esc(c.label)}</b><small>${esc(c.systems.join(", "))} · ${c.game_count} game${c.game_count === 1 ? "" : "s"}</small></div>
           ${pill(c.source)}
           <div class="rn-actions">
             ${c.installable && !c.found ? `<button class="btn small primary" data-act="install-core" data-core="${esc(c.name)}" data-ikey-btn="core:${esc(c.name)}" data-mnav ${S.installs["core:" + c.name] ? "disabled" : ""}>Install core</button>` : ""}
-            <button class="btn small" data-act="pick-core" data-core="${esc(c.name)}" data-mnav>Have it? Browse…</button>
+            <button class="btn small" data-act="pick-core" data-core="${esc(c.name)}" data-mnav>${c.found ? "Change…" : "Use mine…"}</button>
             <button class="btn small adv" data-act="clear-core" data-core="${esc(c.name)}" data-mnav ${c.user_path ? "" : "disabled"}>Clear</button>
           </div>
         </div>
@@ -1046,11 +1069,12 @@
     return `
       <div class="rn ${r.ready ? "ok" : ""}" data-rt="${esc(r.runner_type)}">
         <div class="rn-head">
+          ${blockIc(r.found)}
           <div class="rn-name"><b>${esc(r.label)}</b><small>${esc(r.systems.join(", "))} · ${r.game_count} game${r.game_count === 1 ? "" : "s"}</small></div>
           ${pill(r.source)}
           <div class="rn-actions">
             ${r.info && r.info.installable && !r.found ? `<button class="btn small primary" data-act="install-runner" data-rt="${esc(r.runner_type)}" data-ikey-btn="runner:${esc(r.runner_type)}" data-mnav ${S.installs["runner:" + r.runner_type] ? "disabled" : ""}>Install</button>` : ""}
-            <button class="btn small ${r.found ? "" : (r.info && r.info.installable ? "" : "primary")}" data-act="pick-runner" data-rt="${esc(r.runner_type)}" data-mnav>${r.found ? "Change…" : "Already have it? Browse…"}</button>
+            <button class="btn small ${r.found ? "" : (r.info && r.info.installable ? "" : "primary")}" data-act="pick-runner" data-rt="${esc(r.runner_type)}" data-mnav>${r.found ? "Change…" : "Use mine…"}</button>
             <button class="btn small adv" data-act="clear-runner" data-rt="${esc(r.runner_type)}" data-mnav ${r.user_path ? "" : "disabled"}>Clear</button>
           </div>
         </div>
@@ -1079,31 +1103,52 @@
       </div>`;
   }
 
+  // a ? block until it's set up, then a used block with a check: the same idea as the library cards
+  function blockIc(found) {
+    return found ? `<span class="su-ic done" aria-hidden="true">✓</span>` : `<span class="su-ic q" aria-hidden="true">?</span>`;
+  }
   function renderSetupLists() {
     if (!S.setup) return;
-    let html = "";
+    const tab = S.suTab || "ports";
     const nat = (S.setup.natives || []).filter((n) => (n.ports || []).length);
     const none = (S.setup.natives || []).filter((n) => !(n.ports || []).length);
-    if (nat.length) {
-      html += `<h3 class="su-sub first">Native PC ports: the main way to play</h3><p class="muted small">Games with a port run natively. Install everything picks the best one-click port for each game; you can also install them one by one here or in each game's page.</p>`;
+    const runners = S.setup.runners || [];
+    const natReady = nat.filter((n) => n.found).length, emuReady = runners.filter((r) => r.found).length;
+    $("#suCountPorts").textContent = `${natReady}/${nat.length}`;
+    $("#suCountEmus").textContent = `${emuReady}/${runners.length}`;
+    const total = nat.length + runners.length, done = natReady + emuReady;
+    $("#suScore").innerHTML = `<span class="su-coin" aria-hidden="true"></span><b>${done}</b><span>of ${total} set up</span>
+      <div class="su-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${total ? Math.round(done * 100 / total) : 0}%"></i></div>`;
+    $$("#suTabs [data-sutab]").forEach((b) => { const on = b.dataset.sutab === tab; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
+    let html = "";
+    if (tab === "ports") {
+      html += `<p class="su-note">PC versions of the games themselves: the best way to play. Each one needs a dump of your own game.</p>`;
       html += nat.map((n) => `
         <div class="rn ${n.found ? "ok" : ""}" data-game="${esc(n.id)}">
-          <div class="rn-head"><div class="rn-name"><b>${esc(n.title)}</b><small>${esc(n.ports[0].name)}${n.ports.length > 1 ? ` (+${n.ports.length - 1} more in the game's page)` : ""}</small></div>${pill(n.found ? "user" : "none")}
-            <div class="rn-actions">${portButtons(n.id, n.ports[0], n.found, "data-mnav")}</div></div>
+          <div class="rn-head">${blockIc(n.found)}<div class="rn-name"><b>${esc(n.title)}</b><small>${esc(n.ports[0].name)}${n.ports.length > 1 ? ` · ${n.ports.length - 1} more on the game's page` : ""}</small></div>
+            <div class="rn-actions">${portButtons(n.id, n.ports[0], n.found, "data-mnav", true)}
+              <button class="btn small" data-act="pick-native-su" data-game="${esc(n.id)}" data-mnav>${n.found ? "Change…" : "Use mine…"}</button></div></div>
           ${n.found ? pathLine(true, "user", n.path) : ""}
           ${installLine("native:" + n.id)}
-        </div>`).join("");
+        </div>`).join("") || `<p class="muted">No PC versions in the manifest.</p>`;
+    } else {
+      html += `<p class="su-note">The backup: plays ${none.length ? `the ${none.length} games with no PC version, ` : ""}Switch games until you have their ExeFS/RomFS folders, and any game you switch to Emulator.</p>`;
+      html += runners.map(runnerHtml).join("") || `<p class="muted">The manifest lists no emulators.</p>`;
     }
-    html += `<h3 class="su-sub">Emulators: the backup</h3><p class="muted small">Used for games with no native port${none.length ? ` (${none.map((n) => esc(n.title)).join(", ")})` : ""}, Switch games until you have their ExeFS/RomFS folders, and any game you switch to Emulator.</p>`;
-    html += S.setup.runners.map(runnerHtml).join("") || `<p class="muted">The manifest lists no emulators.</p>`;
-    for (const sel of ["#suList"]) {
-      const el = $(sel);
-      const ae = document.activeElement;
-      if (ae && el.contains(ae) && ae.classList.contains("txt")) continue; // don't clobber typing
-      const keepScroll = el.scrollTop;
-      el.innerHTML = html;
-      el.scrollTop = keepScroll;
-    }
+    const el = $("#suList");
+    const ae = document.activeElement;
+    if (ae && el.contains(ae) && ae.classList.contains("txt")) return; // don't clobber typing
+    const keepScroll = el.scrollTop;
+    el.innerHTML = html;
+    el.scrollTop = S.suTabJustChanged ? 0 : keepScroll;
+    S.suTabJustChanged = false;
+  }
+  function setSetupTab(tab) {
+    if ((S.suTab || "ports") === tab) return;
+    S.suTab = tab; S.suTabJustChanged = true;
+    renderSetupLists();
+    const items = modalItems("#setup");
+    S.modalFocus = focusIn("#setup", Math.max(0, items.indexOf($(`#suTabs [data-sutab="${tab}"]`))));
   }
 
   async function afterSetupChange(r, okMsg) {
@@ -1137,6 +1182,13 @@
         break;
       }
       case "reset-args": await afterSetupChange(await call("set_runner_args", rt, null), "Launch arguments reset."); break;
+      case "pick-native-su": {
+        const r = await call("pick_native_file", b.dataset.game, "executable_path");
+        if (!r.ok) { if (r.error !== "cancelled") toast(r.error, "error", 8000); break; }
+        await loadSetup(); await refresh();
+        toast("PC version set.", "success");
+        break;
+      }
     }
   }
   function onArgsKey(e) {
@@ -1165,6 +1217,7 @@
   }
 
   async function openSetup(highlight) {
+    if (highlight) S.suTab = "emus";
     await loadSetup();
     $("#setup").classList.remove("hidden");
     S.modalFocus = 0;
@@ -1304,10 +1357,11 @@
   }
 
   // ---- per-game native port / static recomp (drawer) ----
-  function portButtons(gameId, p, have, nav) {
+  function portButtons(gameId, p, have, nav, compact) {
     const key = `native:${gameId}`;
     const inst = p.installable && !have
       ? `<button class="btn small primary" data-act="install-port" data-game="${esc(gameId)}" data-idx="${p.index}" data-vetted="${p.vetted ? 1 : 0}" data-ikey-btn="${esc(key)}" ${nav} ${S.installs[key] ? "disabled" : ""}>Install</button>` : "";
+    if (compact) return inst + (p.download_page ? `<button class="btn small link-like" data-act="open-url" data-url="${esc(p.download_page)}" ${nav}>Release page</button>` : "");
     return inst + linkBtn(p.download_page, p.installable ? "Release page" : "Get it", nav);
   }
   function portsHtml(n) {
@@ -1503,6 +1557,14 @@
     for (const c of cards) { if (c.offsetTop === top) n++; else break; }
     return Math.max(1, n);
   }
+  function markFocus() {
+    $$("#grid .card").forEach((c, i) => { c.classList.toggle("focused", i === S.focus); c.tabIndex = i === S.focus ? 0 : -1; });
+  }
+  function bumpCard(card) {
+    if (!card || !card.classList.contains("locked")) return;
+    card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
+    setTimeout(() => card.classList.remove("bump"), 400);
+  }
   function focusCard() {
     const cards = $$("#grid .card");
     cards.forEach((c, i) => { c.classList.toggle("focused", i === S.focus); c.tabIndex = i === S.focus ? 0 : -1; });
@@ -1515,8 +1577,11 @@
     const cols = gridColumns();
     let i = S.focus + dx + dy * cols;
     i = Math.max(0, Math.min(n - 1, i));
+    const moved = i !== S.focus;
     S.focus = i;
+    document.body.classList.add("nav-on");
     focusCard();
+    if (moved) { const c = $$("#grid .card")[i]; S.lastBump = c && c.dataset.id; bumpCard(c); }
   }
   function tabStep(d) {
     const i = TABS.findIndex((t) => t.id === S.era);
