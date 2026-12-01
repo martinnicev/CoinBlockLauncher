@@ -149,6 +149,42 @@ class WizardTests(unittest.TestCase):
         self.assertEqual(b["stick_up"], {"type": "axis", "index": 1, "sign": -1})
         self.assertTrue(svc.poll()["result"]["ok"])
 
+    def test_dpad_sent_as_axes(self):
+        """Cheap N64 pads: D-pad up/down share one axis, left/right another."""
+        saved = {}
+        svc = controllers.PadService(lambda g, n, b: saved.update(bindings=b))
+        pad = FakePad()
+        pad.ax = [0.0, 0.0, -1.0, 0.0, 0.0]
+        pads = {7: (pad, False)}
+        svc._command("begin", 7, pads)
+        svc._wiz["t0"] -= 1
+        svc._tick(pads)
+
+        def press(i, v):
+            svc._tick(pads)
+            pad.ax[i] = v
+            svc._tick(pads)
+            pad.ax[i] = 0.0
+
+        for b in [2, 1, 6, 4, 5, 12, 9, 3, 0, 8]:
+            svc._tick(pads); pad.btn[b] = 1; svc._tick(pads); pad.btn[b] = 0
+        for i, v in [(4, -1.0), (4, 1.0), (3, -1.0), (3, 1.0)]:  # up, down, left, right
+            press(i, v)
+        press(0, 1.0)
+        press(1, -1.0)
+        self.assertIsNone(svc._wiz)
+        b = saved["bindings"]
+        self.assertEqual(b["dpad_up"], {"type": "axis", "index": 4, "sign": -1})
+        self.assertEqual(b["dpad_down"], {"type": "axis", "index": 4, "sign": 1})
+        self.assertEqual(b["dpad_left"], {"type": "axis", "index": 3, "sign": -1})
+        self.assertEqual(b["dpad_right"], {"type": "axis", "index": 3, "sign": 1})
+        self.assertEqual(b["stick_right"], {"type": "axis", "index": 0, "sign": 1})
+        self.assertEqual(b["stick_up"], {"type": "axis", "index": 1, "sign": -1})
+        body = controllers.mapping_body("N64", b)
+        self.assertIn("dpup:-a4", body)
+        self.assertIn("dpdown:+a4", body)
+        self.assertIn("leftx:a0", body)
+
     def test_held_button_waits_for_release(self):
         svc = controllers.PadService(lambda *a: None)
         pad = FakePad()

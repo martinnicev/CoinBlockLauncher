@@ -386,7 +386,11 @@ class PadService:
             return
         key = STEPS[w["step"]][0]
         stick = key in STICK_KEYS
-        used_axes = {b["index"] for b in w["bindings"].values() if b["type"] == "axis"}
+        # Cheap pads often send the D-pad as an axis pair (up = one half of an axis, down = the
+        # other half), so only the exact half already taken is off limits, not the whole axis.
+        used_axes = {(b["index"], b.get("sign", 1)) for b in w["bindings"].values() if b["type"] == "axis"}
+        if stick:  # the stick needs an axis no button already uses at all
+            used_axes |= {(i, s) for (i, _s) in list(used_axes) for s in (1, -1)}
         found: Optional[dict[str, Any]] = None
         if not stick:
             for i, down in enumerate(buttons):
@@ -402,7 +406,7 @@ class PadService:
             best, best_d = None, AXIS_PRESS
             for i, (a, r) in enumerate(zip(axes, rest)):
                 d = abs(a - r)
-                if d > best_d and i not in used_axes:
+                if d > best_d and (i, 1 if a > r else -1) not in used_axes:
                     best, best_d = i, d
             if best is not None:
                 found = {"type": "axis", "index": best, "sign": 1 if axes[best] > rest[best] else -1}
