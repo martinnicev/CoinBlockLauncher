@@ -1,10 +1,10 @@
 {
   "_meta": {
     "schema_version": 1,
-    "about": "MarioHub game manifest. Bring Your Own Files: MarioHub ships no ROMs, disc images, BIOS, keys or game assets.",
+    "about": "CoinBlock Launcher game manifest. Bring Your Own Files: CoinBlock Launcher ships no ROMs, disc images, BIOS, keys or game assets.",
     "series": "mario = mainline platformers; paper_mario = the Paper Mario RPGs. Optional; missing = mario.",
     "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order; system 'wikipedia' = file names on upload.wikimedia.org/wikipedia/en/). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
-    "paths": "Relative paths resolve against the folder that contains MarioHub.exe. %ENV% variables and ~ are expanded.",
+    "paths": "Relative paths resolve against the folder that contains CoinBlockLauncher.exe. %ENV% variables and ~ are expanded.",
     "tokens": "{rom} {rom_dir} {rom_name} {game_id} {game_dir} {save_dir} {keys} {keys_dir} {exe} {exe_dir} {core} {mod_folder} {base}",
     "expected_sha256": "Empty = no reference hash; dumps are recorded but not verified. Add one hash or a list of hashes for strict checking.",
     "native_port.status": "community = known open-source PC port you supply yourself; placeholder = configurable slot, project names are hints only."
@@ -32,7 +32,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smb1/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -78,7 +78,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smb_lost_levels/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -123,7 +123,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smb2_usa/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -168,7 +168,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smb3/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -260,7 +260,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/yoshis_island/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -304,7 +304,7 @@
         "build_args_template": [],
         "launch_args_template": [],
         "mod_folder": "native_ports/smas/mods",
-        "notes": "The PC port reads the 1993 USA cartridge (Super Mario All-Stars (USA).sfc). MarioHub puts your linked dump next to it."
+        "notes": "The PC port reads the 1993 USA cartridge (Super Mario All-Stars (USA).sfc). CoinBlock Launcher puts your linked dump next to it."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -350,7 +350,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smas_smw/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -396,7 +396,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sml/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -442,7 +442,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sml2/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "retroarch",
@@ -537,7 +537,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sms/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "dolphin",
@@ -550,7 +550,7 @@
           "-e",
           "{rom}"
         ],
-        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+        "notes": "-b exits Dolphin when emulation stops so CoinBlock Launcher regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -583,7 +583,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/nsmb_ds/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "melonds",
@@ -626,7 +626,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sm64ds/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "melonds",
@@ -672,7 +672,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sm3dl/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "azahar",
@@ -720,7 +720,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/nsmb_wii/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "dolphin",
@@ -733,7 +733,7 @@
           "-e",
           "{rom}"
         ],
-        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+        "notes": "-b exits Dolphin when emulation stops so CoinBlock Launcher regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -771,7 +771,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smg/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "dolphin",
@@ -784,7 +784,7 @@
           "-e",
           "{rom}"
         ],
-        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+        "notes": "-b exits Dolphin when emulation stops so CoinBlock Launcher regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -822,7 +822,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smg2/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "dolphin",
@@ -835,7 +835,7 @@
           "-e",
           "{rom}"
         ],
-        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+        "notes": "-b exits Dolphin when emulation stops so CoinBlock Launcher regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -871,7 +871,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/nsmbu/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "cemu",
@@ -882,7 +882,7 @@
           "-g",
           "{rom}"
         ],
-        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; CoinBlock Launcher references it in place."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -919,7 +919,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sm3dw/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "cemu",
@@ -930,7 +930,7 @@
           "-g",
           "{rom}"
         ],
-        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; CoinBlock Launcher references it in place."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -966,7 +966,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/nslu/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "cemu",
@@ -977,7 +977,7 @@
           "-g",
           "{rom}"
         ],
-        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; CoinBlock Launcher references it in place."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -1020,7 +1020,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smo/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
       },
       "emulator_fallback": {
         "runner_type": "ryujinx",
@@ -1031,7 +1031,7 @@
           "{rom}"
         ],
         "keys_install_dir": "emulators/Ryujinx/portable/system",
-        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
       "cover_art": {
         "source": "wikipedia",
@@ -1074,7 +1074,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/smb_wonder/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
       },
       "emulator_fallback": {
         "runner_type": "ryujinx",
@@ -1085,7 +1085,7 @@
           "{rom}"
         ],
         "keys_install_dir": "emulators/Ryujinx/portable/system",
-        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
       "cover_art": {
         "source": "wikipedia",
@@ -1128,7 +1128,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sm3dw_bf/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback. Switch recomps typically need your prod.keys: use {keys} in the templates."
       },
       "emulator_fallback": {
         "runner_type": "ryujinx",
@@ -1139,7 +1139,7 @@
           "{rom}"
         ],
         "keys_install_dir": "emulators/Ryujinx/portable/system",
-        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
       "cover_art": {
         "source": "wikipedia",
@@ -1175,7 +1175,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/nsmbud/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "ryujinx",
@@ -1186,7 +1186,7 @@
           "{rom}"
         ],
         "keys_install_dir": "emulators/Ryujinx/portable/system",
-        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
       "cover_art": {
         "source": "wikipedia",
@@ -1222,7 +1222,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sm3das/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "ryujinx",
@@ -1233,7 +1233,7 @@
           "{rom}"
         ],
         "keys_install_dir": "emulators/Ryujinx/portable/system",
-        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
       "cover_art": {
         "source": "wikipedia",
@@ -1327,7 +1327,7 @@
           "-e",
           "{rom}"
         ],
-        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+        "notes": "-b exits Dolphin when emulation stops so CoinBlock Launcher regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -1365,7 +1365,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/super_paper_mario/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "dolphin",
@@ -1378,7 +1378,7 @@
           "-e",
           "{rom}"
         ],
-        "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
+        "notes": "-b exits Dolphin when emulation stops so CoinBlock Launcher regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -1414,7 +1414,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/sticker_star/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "azahar",
@@ -1460,7 +1460,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/color_splash/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "cemu",
@@ -1471,7 +1471,7 @@
           "-g",
           "{rom}"
         ],
-        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place."
+        "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; CoinBlock Launcher references it in place."
       },
       "cover_art": {
         "source": "libretro-thumbnails",
@@ -1507,7 +1507,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/origami_king/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "ryujinx",
@@ -1518,7 +1518,7 @@
           "{rom}"
         ],
         "keys_install_dir": "emulators/Ryujinx/portable/system",
-        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
       "cover_art": {
         "source": "wikipedia",
@@ -1554,7 +1554,7 @@
           "{rom}"
         ],
         "mod_folder": "native_ports/ttyd_nx/mods",
-        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then MarioHub uses the emulator fallback."
+        "notes": "User-configurable slot. No verified native port/recomp is assumed; point executable_path (and optionally build_tool_path) at one you build or obtain legally. Until then CoinBlock Launcher uses the emulator fallback."
       },
       "emulator_fallback": {
         "runner_type": "ryujinx",
@@ -1565,7 +1565,7 @@
           "{rom}"
         ],
         "keys_install_dir": "emulators/Ryujinx/portable/system",
-        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
+        "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir."
       },
       "cover_art": {
         "source": "wikipedia",

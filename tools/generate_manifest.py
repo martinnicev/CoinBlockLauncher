@@ -1,4 +1,4 @@
-"""Regenerates manifest/games_manifest.json with MarioHub's default layout.
+"""Regenerates manifest/games_manifest.json with CoinBlock Launcher's default layout.
 
 You normally edit games_manifest.json by hand. Run this only to reset it:
     python tools/generate_manifest.py            (refuses to overwrite)
@@ -40,14 +40,14 @@ DOLPHIN = {
     "executable_path": "emulators/Dolphin/Dolphin.exe",
     "core_path": "",
     "args_template": ["-b", "-C", "Dolphin.Display.Fullscreen=True", "-e", "{rom}"],
-    "notes": "-b exits Dolphin when emulation stops so MarioHub regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder.",
+    "notes": "-b exits Dolphin when emulation stops so CoinBlock Launcher regains focus. Put an empty portable.txt next to Dolphin.exe to keep its settings in that folder.",
 }
 CEMU = {
     "runner_type": "cemu",
     "executable_path": "emulators/Cemu/Cemu.exe",
     "core_path": "",
     "args_template": ["-f", "-g", "{rom}"],
-    "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; MarioHub references it in place.",
+    "notes": "Cemu needs your own console's keys.txt in its folder for encrypted .wud/.wux dumps (not supplied). Loose title folders: link the code/*.rpx file; CoinBlock Launcher references it in place.",
 }
 MELONDS = {
     "runner_type": "melonds",
@@ -69,7 +69,7 @@ RYUJINX = {
     "core_path": "",
     "args_template": ["--fullscreen", "{rom}"],
     "keys_install_dir": "emulators/Ryujinx/portable/system",
-    "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). MarioHub copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir.",
+    "notes": "Ryujinx-family emulator in portable mode (create a 'portable' folder next to the exe). CoinBlock Launcher copies the prod.keys you linked into portable/system before launch. For other Switch emulators change executable_path, args_template and keys_install_dir.",
 }
 
 
@@ -89,10 +89,10 @@ def native(gid: str, status: str, hint: str, notes: str, exe: str | None = None,
 
 PLACEHOLDER_NOTE = ("User-configurable slot. No verified native port/recomp is assumed; point "
                     "executable_path (and optionally build_tool_path) at one you build or obtain "
-                    "legally. Until then MarioHub uses the emulator fallback.")
+                    "legally. Until then CoinBlock Launcher uses the emulator fallback.")
 
 
-# Box art is never shipped. With "Download covers" on, MarioHub fetches it at runtime
+# Box art is never shipped. With "Download covers" on, CoinBlock Launcher fetches it at runtime
 # from the libretro-thumbnails project (No-Intro / Redump names, tried in order).
 LT_SYSTEM = {
     "NES": "Nintendo_-_Nintendo_Entertainment_System",
@@ -215,7 +215,7 @@ def games() -> list[dict]:
           native("yoshis_island", P, "SNES port/recompilation (unverified)", PLACEHOLDER_NOTE, launch=["{rom}"])),
         g("smas", "Super Mario All-Stars", "SNES", "2d_classics", 1993, SNES, retroarch("snes9x_libretro.dll"),
           native("smas", P, "Super Mario All-Stars PC port (Darhkfox), one-click install in the app",
-                 "The PC port reads the 1993 USA cartridge (Super Mario All-Stars (USA).sfc). MarioHub puts your linked dump next to it.",
+                 "The PC port reads the 1993 USA cartridge (Super Mario All-Stars (USA).sfc). CoinBlock Launcher puts your linked dump next to it.",
                  exe="native_ports/smas/SuperMarioAllStars.exe", launch=[]),
           notes="Super Mario Bros., The Lost Levels, Super Mario Bros. 2 and 3 on one cartridge."),
         g("smas_smw", "Super Mario All-Stars + Super Mario World", "SNES", "2d_classics", 1994,
@@ -312,10 +312,10 @@ def manifest() -> dict:
     return {
         "_meta": {
             "schema_version": 1,
-            "about": "MarioHub game manifest. Bring Your Own Files: MarioHub ships no ROMs, disc images, BIOS, keys or game assets.",
+            "about": "CoinBlock Launcher game manifest. Bring Your Own Files: CoinBlock Launcher ships no ROMs, disc images, BIOS, keys or game assets.",
             "series": "mario = mainline platformers; paper_mario = the Paper Mario RPGs. Optional; missing = mario.",
             "cover_art": "Optional. Where 'Download covers' looks for box art at runtime (libretro-thumbnails Named_Boxarts, names tried in order; system 'wikipedia' = file names on upload.wikimedia.org/wikipedia/en/). Nothing is shipped; a cover.png you put in user_files/<id>/ always wins.",
-            "paths": "Relative paths resolve against the folder that contains MarioHub.exe. %ENV% variables and ~ are expanded.",
+            "paths": "Relative paths resolve against the folder that contains CoinBlockLauncher.exe. %ENV% variables and ~ are expanded.",
             "tokens": "{rom} {rom_dir} {rom_name} {game_id} {game_dir} {save_dir} {keys} {keys_dir} {exe} {exe_dir} {core} {mod_folder} {base}",
             "expected_sha256": "Empty = no reference hash; dumps are recorded but not verified. Add one hash or a list of hashes for strict checking.",
             "native_port.status": "community = known open-source PC port you supply yourself; placeholder = configurable slot, project names are hints only.",

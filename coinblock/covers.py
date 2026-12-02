@@ -1,9 +1,9 @@
 """Automatic box art.
 
-MarioHub ships no artwork. When "Download covers" is on, it fetches box art at
+CoinBlock Launcher ships no artwork. When "Download covers" is on, it fetches box art at
 runtime from the libretro-thumbnails project (the same thumbnails RetroArch
 shows), using the No-Intro / Redump names in each game's ``cover_art`` entry,
-and caches it in user_files/_mariohub/covers/. A cover.png the player puts in
+and caches it in user_files/_coinblock/covers/. A cover.png the player puts in
 user_files/<id>/ always wins over a downloaded one.
 
 Only https://raw.githubusercontent.com/libretro-thumbnails/... is contacted,
@@ -29,7 +29,7 @@ BASE = f"https://{HOST}/libretro-thumbnails/"
 WIKI_HOST = "upload.wikimedia.org"
 WIKI_BASE = f"https://{WIKI_HOST}/wikipedia/en/"
 JPEG_MAGIC = b"\xff\xd8\xff"
-UA = "MarioHub-covers (+https://github.com/martinnicev/MarioHub)"
+UA = "CoinBlockLauncher-covers (+https://github.com/martinnicev/CoinBlockLauncher)"
 MAX_BYTES = 6 * 1024 * 1024
 MISS_TTL = 7 * 24 * 3600
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
@@ -124,7 +124,7 @@ def _shrink(png: bytes, dest_stem: Path) -> Path:
         import os
 
         os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
-        import pygame  # already a MarioHub dependency (Controllers window)
+        import pygame  # already a CoinBlock Launcher dependency (Controllers window)
 
         img = pygame.image.load(io.BytesIO(png), "cover.jpg" if png.startswith(JPEG_MAGIC) else "cover.png")
         w, h = img.get_size()
@@ -200,7 +200,7 @@ class CoverFetcher:
             if self.busy() or not todo:
                 return 0
             self._thread = threading.Thread(target=self._run, args=(todo, force, fetch), daemon=True,
-                                            name="mariohub-covers")
+                                            name="coinblock-covers")
             self._thread.start()
         return len(todo)
 

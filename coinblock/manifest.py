@@ -145,7 +145,7 @@ def merge_new_games(user: dict[str, Any], bundled: dict[str, Any]) -> tuple[dict
 
     * Games the default adds (e.g. the Paper Mario titles) are inserted after the game
       they follow in the default order. A game the player deleted on purpose is not
-      brought back: ids MarioHub has offered before are remembered in _meta.known_ids.
+      brought back: ids CoinBlock Launcher has offered before are remembered in _meta.known_ids.
     * Optional keys a newer version introduced (BACKFILL_KEYS) are filled in on existing
       games only when the player's entry doesn't have them yet.
 

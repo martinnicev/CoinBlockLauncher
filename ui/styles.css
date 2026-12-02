@@ -536,13 +536,7 @@ body {
 .tab.active { background: linear-gradient(180deg, #ff5a4c 0 50%, #e0281d 50% 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 3px 0 #6b0c05; text-shadow: 1px 1px 0 rgba(0,0,0,0.4); }
 .segmented button.active { box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 2px 0 rgba(0,0,0,0.5); }
 
-/* locked cards: a ? block instead of a padlock; it bumps on hover like being hit */
-.lock .padlock.qblock { width: 54px; height: 54px; border-radius: 6px; font-size: 32px; font-weight: 900; color: #fff;
-  background: radial-gradient(circle at 6px 6px, #7a3f00 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 6px) 6px, #7a3f00 2px, transparent 2.5px), radial-gradient(circle at 6px calc(100% - 6px), #7a3f00 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #7a3f00 2px, transparent 2.5px), linear-gradient(180deg, #ffd23a, var(--qgold) 60%, var(--qgold-dark));
-  border: 3px solid #4a2200; box-shadow: inset -3px -3px 0 rgba(0,0,0,0.25), inset 3px 3px 0 rgba(255,255,255,0.45), 0 4px 0 rgba(0,0,0,0.45);
-  text-shadow: 2px 2px 0 #7a3f00; display: grid; place-items: center; font-family: "Arial Black", "Segoe UI", sans-serif; }
-.card:hover .lock .padlock.qblock, .card.focused .lock .padlock.qblock { animation: bump 0.32s ease; }
-@keyframes bump { 0% { transform: translateY(0); } 35% { transform: translateY(-10px); } 70% { transform: translateY(1px); } 100% { transform: translateY(0); } }
+/* locked cards: a ? block instead of a padlock (styled per era at the end of this file) */
 .card.focused, .card:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--qgold), 0 18px 50px rgba(248,184,0,0.3); }
 .card { border: 2px solid rgba(0,0,0,0.45); }
 .badge { border: 1.5px solid rgba(0,0,0,0.45); }
@@ -720,8 +714,315 @@ body {
 .su-foot .fineprint { flex: 1; margin: 0; text-align: left; }
 @media (max-width: 760px) { .su-paths { grid-template-columns: 1fr; } }
 
-/* ? block bump: played once when the pointer or the cursor arrives, never on a redraw */
-.card:hover .lock .padlock.qblock, .card.focused .lock .padlock.qblock { animation: none; }
-.card.bump .lock .padlock.qblock { animation: bump 0.32s ease; }
 /* the yellow outline follows the mouse, and only shows once you start pointing or navigating */
 body:not(.nav-on) .card.focused:not(:hover) { box-shadow: none; transform: none; }
+
+
+/* ======================================================================
+   1.12 · CoinBlock Launcher: coin-block colours.
+   Underground (dark) = a dark cave of brown bricks lit by gold;
+   Overworld (light) = sky and brown bricks with gold blocks.
+   ? block gold #F8B800 → amber #E89C00, outline #5C2A00 / #8B4513, coin #FFD84A.
+   Text pairs are checked for 4.5:1 or better (see tools/ui_e2e.py).
+   ====================================================================== */
+:root {
+  --cb-gold: #f8b800; --cb-amber: #e89c00; --cb-light: #ffd84a; --cb-cream: #fff6d8;
+  --cb-outline: #5c2a00; --cb-rivet: #8b4513; --cb-ink: #3a1a00;
+  --bg: #170d04; --bg2: #24140a;
+  --panel: rgba(255, 216, 120, 0.06); --panel-strong: rgba(255, 216, 120, 0.12);
+  --line: rgba(248, 184, 0, 0.2);
+  --text: #fff4dc; --muted: #d9bf95;
+  --accent: #f8b800; --accent2: #ffd84a;
+  --qgold: #f8b800; --qgold-dark: #e89c00;
+  --focus: 0 0 0 3px #fff6d8, 0 0 0 7px #f8b800, 0 18px 50px rgba(248, 184, 0, 0.3);
+  --brick-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%234a2608'/%3E%3Crect width='15' height='1' fill='%23a0581c'/%3E%3Crect width='1' height='7' fill='%23a0581c'/%3E%3Crect y='6' width='15' height='1' fill='%232e1604'/%3E%3Crect x='15' width='1' height='7' fill='%230f0702'/%3E%3Crect y='7' width='16' height='1' fill='%230f0702'/%3E%3Crect y='8' width='7' height='1' fill='%23a0581c'/%3E%3Crect x='8' y='8' width='8' height='1' fill='%23a0581c'/%3E%3Crect x='8' y='8' width='1' height='7' fill='%23a0581c'/%3E%3Crect y='14' width='7' height='1' fill='%232e1604'/%3E%3Crect x='8' y='14' width='8' height='1' fill='%232e1604'/%3E%3Crect x='7' y='8' width='1' height='7' fill='%230f0702'/%3E%3Crect y='15' width='16' height='1' fill='%230f0702'/%3E%3C/svg%3E");
+  --coin: radial-gradient(ellipse at 40% 35%, #fff6d8 0 18%, #ffd84a 19% 55%, #e89c00 56% 100%);
+  --q-pixel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1z'/%3E%3C/svg%3E");
+  --q-smooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Cpath d='M4.2 8.6a5.8 5.8 0 1 1 8.4 5.2c-1.7.9-2.6 1.9-2.6 4.1' fill='none' stroke='black' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='24' r='2.7'/%3E%3C/svg%3E");
+}
+body {
+  background:
+    radial-gradient(1100px 560px at 85% -10%, rgba(248, 184, 0, 0.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(232, 156, 0, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(23, 13, 4, 0.86), rgba(18, 10, 3, 0.94)),
+    var(--brick-dark);
+  background-size: auto, auto, auto, var(--brick-size) var(--brick-size);
+}
+.topbar { background: linear-gradient(180deg, rgba(248, 184, 0, 0.12), rgba(248, 184, 0, 0.03)); border-bottom: 2px solid rgba(0, 0, 0, 0.6); }
+.tabs, .segmented, .console-pick, .search { background: rgba(0, 0, 0, 0.38); }
+
+/* logo: gold block letters with a brown outline, "Launcher" underneath */
+.brand { min-width: 230px; }
+.logo-text { line-height: 1; white-space: nowrap; }
+.logo-text span, .logo-text span:nth-child(n) { color: var(--cb-light); transform: none;
+  text-shadow: 2px 2px 0 var(--cb-outline), -1px -1px 0 var(--cb-outline), 1px -1px 0 var(--cb-outline), -1px 1px 0 var(--cb-outline); }
+.logo-text span:nth-child(n+5) { color: var(--cb-gold); }
+.logo-text em { display: block; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: 4.2px; text-transform: uppercase;
+  color: var(--muted); text-shadow: none; margin-top: 3px; }
+.brand small { display: block; margin-top: 2px; }
+.brand-mark { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.45)); }
+.qs-icon { filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.35)); }
+
+/* gold "? block" buttons with a brown lip */
+.btn.primary, .tab.active, .qs-big, .switch input:checked + span, .segmented button.active {
+  background: linear-gradient(180deg, #ffd84a 0 50%, #f8b800 50% 100%); color: var(--cb-ink); text-shadow: none; }
+.btn.primary { border-color: var(--cb-outline); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 var(--cb-amber), 0 4px 0 var(--cb-outline), 0 10px 22px rgba(248, 184, 0, 0.22); }
+.btn.primary:active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 1px 0 var(--cb-outline); }
+.btn.primary:hover { background: linear-gradient(180deg, #ffe680 0 50%, #ffc21a 50% 100%); }
+.tab.active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 3px 0 var(--cb-outline); }
+.tab.active .count { opacity: 0.85; }
+.qs-big { box-shadow: 0 6px 0 var(--cb-outline), 0 14px 30px rgba(248, 184, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.5); border: 3px solid var(--cb-outline); }
+.segmented button.active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 2px 0 var(--cb-outline); }
+.switch input:checked + span { border-color: var(--cb-outline); }
+.btn:focus-visible, .btn.focused, .segmented button.focused, .switch input.focused + span, select.focused,
+.qs-opt.focused, .qs-opt:focus-visible { box-shadow: 0 0 0 3px #fff6d8, 0 0 0 6px var(--cb-gold); }
+.search:focus-within { border-color: var(--cb-gold); box-shadow: 0 0 0 3px rgba(248, 184, 0, 0.35); }
+.card.focused, .card:focus-visible { box-shadow: 0 0 0 3px #fff6d8, 0 0 0 7px var(--cb-gold), 0 18px 50px rgba(248, 184, 0, 0.28); }
+.card.drop-over { box-shadow: 0 0 0 3px var(--cb-light), 0 0 40px rgba(255, 216, 74, 0.5); }
+.wz-dots span.on { background: var(--cb-gold); box-shadow: 0 0 10px rgba(248, 184, 0, 0.6); }
+.qs-opt.active { border-color: var(--cb-gold); background: linear-gradient(180deg, rgba(248, 184, 0, 0.22), rgba(248, 184, 0, 0.07)); }
+.choice.primary { background: linear-gradient(180deg, rgba(248, 184, 0, 0.3), rgba(248, 184, 0, 0.12)); border-color: rgba(248, 184, 0, 0.6); }
+.console-pick.active { border-color: rgba(248, 184, 0, 0.75); }
+.bar span, .qs-bar i { background: repeating-linear-gradient(90deg, #ffd84a 0 10px, #f8b800 10px 12px); }
+.qs-game input, .qs-check input { accent-color: var(--cb-amber); }
+
+/* panels: warm, dark brown instead of navy */
+.drawer { background: linear-gradient(180deg, #2c190b, #1a0e05); }
+.drawer-hero::after { background: linear-gradient(180deg, transparent 40%, #2c190b); }
+.modal-card { background: linear-gradient(180deg, #2e1a0b, #1d1006); border: 2px solid rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(248, 184, 0, 0.18), 0 30px 90px rgba(0, 0, 0, 0.6); }
+.s-row select option, .console-pick select option { background: #2e1a0b; }
+.scrim, .modal { background: rgba(10, 5, 1, 0.68); }
+.playing { background: rgba(10, 5, 1, 0.9); }
+.pulse { background: var(--coin); box-shadow: 0 0 0 3px var(--cb-outline); animation: pulse-coin 1.6s infinite; }
+@keyframes pulse-coin { 0% { box-shadow: 0 0 0 3px var(--cb-outline), 0 0 0 0 rgba(248, 184, 0, 0.6); } 70% { box-shadow: 0 0 0 3px var(--cb-outline), 0 0 0 30px rgba(248, 184, 0, 0); } 100% { box-shadow: 0 0 0 3px var(--cb-outline), 0 0 0 0 rgba(248, 184, 0, 0); } }
+.toast { background: rgba(38, 22, 9, 0.97); border: 2px solid rgba(248, 184, 0, 0.35); }
+.ready-bar { background: linear-gradient(90deg, rgba(248, 184, 0, 0.2), rgba(232, 156, 0, 0.08)); border: 2px solid rgba(248, 184, 0, 0.45); }
+.start-here { background: linear-gradient(120deg, rgba(248, 184, 0, 0.24), rgba(139, 69, 19, 0.3)); border: 2px solid rgba(248, 184, 0, 0.4); }
+.card { background: rgba(40, 23, 10, 0.92); }
+.card .art { background: #2a170a; }
+.hintbar { background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)), var(--brick-dark); background-size: auto, 32px 32px; border-top-color: #0f0702; color: #fff4dc; }
+kbd { background: rgba(255, 216, 120, 0.12); }
+.grid::-webkit-scrollbar-thumb, .su-list::-webkit-scrollbar-thumb { background: rgba(248, 184, 0, 0.28); }
+.modal-card.warp::before { border-bottom-color: #0f0702; }
+.su-kicker { color: var(--cb-light); }
+
+/* status badges: darker fills so the white labels read at 4.5:1 */
+.badge.native { background: linear-gradient(180deg, #6d28d9, #5b21b6); }
+.badge.emulator { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
+.badge.needs_file { background: linear-gradient(180deg, #57606d, #4b5563); }
+.badge.needs_keys { background: linear-gradient(180deg, #c2410c, #9a3412); }
+.badge.no_runner { background: linear-gradient(180deg, #c42020, #b91c1c); }
+.badge.ready { background: linear-gradient(180deg, #16a34a, #15803d); }
+.badge.needs_setup, .badge.busy { background: linear-gradient(180deg, #ffd84a, #f8b800); color: var(--cb-ink); }
+
+/* the small ? blocks in Emulators & Ports */
+.su-ic.q, .su-path-ic.get { background: linear-gradient(180deg, #ffd84a, #f8b800 60%, #e89c00); border-color: var(--cb-outline); color: var(--cb-cream); text-shadow: 2px 2px 0 var(--cb-outline); }
+.su-ic.done { background: linear-gradient(180deg, #a0581c, #8b4513); border-color: var(--cb-outline); }
+.su-meter i, .inst .bar i { background: repeating-linear-gradient(90deg, #ffd84a 0 10px, #f8b800 10px 12px); }
+
+/* ---------------------------- Overworld (light) ---------------------------- */
+[data-theme="light"] {
+  --bg: #fff3df; --bg2: #ffe9c7;
+  --panel: rgba(255, 250, 240, 0.94); --panel-strong: #fff;
+  --line: rgba(92, 42, 0, 0.28);
+  --text: #2b1505; --muted: #6e4a2c;
+  --focus: 0 0 0 3px #fff, 0 0 0 7px var(--cb-amber), 0 18px 40px rgba(92, 42, 0, 0.28);
+}
+[data-theme="light"] .topbar { background: linear-gradient(180deg, #3a6fd8, #2f62c8); border-bottom: 3px solid var(--cb-outline); }
+[data-theme="light"] .topbar .tab { color: #fff; }
+[data-theme="light"] .topbar .tab.active { color: var(--cb-ink); }
+[data-theme="light"] .topbar .tabs { background: rgba(0, 18, 64, 0.35); }
+[data-theme="light"] .topbar .brand-text small, [data-theme="light"] .logo-text em { color: #fff; }
+[data-theme="light"] .brand small { color: #fff; }
+[data-theme="light"] .card { background: #fffaf2; border-color: var(--cb-outline); box-shadow: 0 6px 0 rgba(92, 42, 0, 0.35), 0 14px 26px rgba(92, 42, 0, 0.16); }
+[data-theme="light"] .card .art { background: #f4e2c6; }
+[data-theme="light"] .card.focused, [data-theme="light"] .card:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--cb-amber), 0 18px 40px rgba(92, 42, 0, 0.3); }
+[data-theme="light"] .btn { border-color: var(--cb-outline); box-shadow: inset 0 2px 0 #fff, 0 4px 0 var(--cb-outline); }
+[data-theme="light"] .btn:active { box-shadow: inset 0 2px 0 #fff, 0 1px 0 var(--cb-outline); }
+[data-theme="light"] .btn.primary { color: var(--cb-ink); background: linear-gradient(180deg, #ffd84a 0 50%, #f8b800 50% 100%); border-color: var(--cb-outline);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 var(--cb-amber), 0 4px 0 var(--cb-outline); }
+[data-theme="light"] .segmented button.active { background: linear-gradient(180deg, #ffd84a 0 50%, #f8b800 50% 100%); color: var(--cb-ink); }
+[data-theme="light"] .segmented, [data-theme="light"] .console-pick, [data-theme="light"] .tabs:not(.topbar .tabs) { border-color: rgba(92, 42, 0, 0.4); }
+[data-theme="light"] .drawer, [data-theme="light"] .modal-card { background: linear-gradient(180deg, #fffaf2, #fbecd3); border: 2px solid var(--cb-outline); }
+[data-theme="light"] .drawer-hero::after { background: linear-gradient(180deg, transparent 40%, #fffaf2); }
+[data-theme="light"] .modal, [data-theme="light"] .scrim { background: rgba(60, 28, 2, 0.45); }
+[data-theme="light"] .toast { background: #fffaf2; color: #2b1505; border: 2px solid var(--cb-outline); }
+[data-theme="light"] .ready-bar, [data-theme="light"] .start-here { background: linear-gradient(90deg, #fff4cc, #fffaf2); color: #2b1505; border: 2px solid var(--cb-amber); }
+[data-theme="light"] .hintbar { border-top-color: var(--cb-outline); }
+[data-theme="light"] .su-kicker { color: #8b4513; text-shadow: none; }
+[data-theme="light"] .s-row select option, [data-theme="light"] .console-pick select option { background: #fffaf2; color: #2b1505; }
+[data-theme="light"] .lock { background: rgba(255, 243, 223, 0.45); }
+[data-theme="light"] .library-head h2, [data-theme="light"] .drawer-body h2, [data-theme="light"] .modal-card h2 { text-shadow: 2px 2px 0 var(--cb-light); }
+[data-theme="light"] .grid::-webkit-scrollbar-thumb { background: rgba(92, 42, 0, 0.3); }
+
+/* ======================================================================
+   ? blocks by era: each locked game's block is drawn in its own era's
+   style (app.js qEra). All original CSS/SVG. Idle animations change a few
+   colours or transforms only; old eras step at their own frame rate
+   (steps: NES and Game Boy 8 fps, SNES 12 fps), N64 onwards run smooth.
+   ====================================================================== */
+.lock .padlock.qblock { position: relative; width: 54px; height: 54px; padding: 0; font-size: 0; color: transparent;
+  --q-glyph: var(--q-pixel); --q-w: 21px; --q-h: 30px; --q-sx: 3px; --q-sy: 3px; --q-shadow: var(--cb-outline);
+  background-color: var(--cb-gold); border: 3px solid var(--cb-outline); border-radius: 4px; overflow: hidden; }
+.qblock .qg, .qblock::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--q-w); height: var(--q-h);
+  margin: calc(var(--q-h) / -2) 0 0 calc(var(--q-w) / -2);
+  -webkit-mask: var(--q-glyph) center / 100% 100% no-repeat; mask: var(--q-glyph) center / 100% 100% no-repeat; }
+.qblock .qg { background-color: var(--cb-cream); }
+.qblock::before { background-color: var(--q-shadow); translate: var(--q-sx) var(--q-sy); }
+.qblock::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: 0; width: 45%; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 10%, rgba(255, 255, 255, 0.6) 50%, transparent 90%); transform: translateX(-160%); }
+
+/* NES: flat 8-bit, square corner rivets, the ? flashes light-to-dark at 8 fps */
+.lock .padlock.qblock[data-era="nes"] { border-radius: 2px; image-rendering: pixelated;
+  background: linear-gradient(#5c2a00, #5c2a00) 4px 4px / 4px 4px no-repeat, linear-gradient(#5c2a00, #5c2a00) calc(100% - 4px) 4px / 4px 4px no-repeat,
+    linear-gradient(#5c2a00, #5c2a00) 4px calc(100% - 4px) / 4px 4px no-repeat, linear-gradient(#5c2a00, #5c2a00) calc(100% - 4px) calc(100% - 4px) / 4px 4px no-repeat, #f8b800;
+  box-shadow: inset -3px -3px 0 #c06800, 0 3px 0 rgba(0, 0, 0, 0.45); }
+.lock .padlock.qblock[data-era="nes"] .qg { animation: qflash-nes 1.5s steps(1, end) infinite; }
+
+/* Game Boy: the four greens, same 8 fps flash */
+.lock .padlock.qblock[data-era="gb"] { border-radius: 2px; border-color: #0f380f; --q-shadow: #9bbc0f; --q-sx: 2px; --q-sy: 2px;
+  background: linear-gradient(#306230, #306230) 4px 4px / 4px 4px no-repeat, linear-gradient(#306230, #306230) calc(100% - 4px) 4px / 4px 4px no-repeat,
+    linear-gradient(#306230, #306230) 4px calc(100% - 4px) / 4px 4px no-repeat, linear-gradient(#306230, #306230) calc(100% - 4px) calc(100% - 4px) / 4px 4px no-repeat, #8bac0f;
+  box-shadow: inset 3px 3px 0 #9bbc0f, inset -3px -3px 0 #306230, 0 3px 0 rgba(15, 56, 15, 0.6); }
+.lock .padlock.qblock[data-era="gb"] .qg { background-color: #0f380f; animation: qflash-gb 1.5s steps(1, end) infinite; }
+
+/* SNES: 16-bit shading, round rivets, the ? turns edge-on and shimmers at 12 fps */
+.lock .padlock.qblock[data-era="snes"] { border-radius: 5px;
+  background: radial-gradient(circle at 7px 7px, #fff2c0 0 1px, #8b4513 1.5px 3px, transparent 3.5px), radial-gradient(circle at calc(100% - 7px) 7px, #fff2c0 0 1px, #8b4513 1.5px 3px, transparent 3.5px),
+    radial-gradient(circle at 7px calc(100% - 7px), #fff2c0 0 1px, #8b4513 1.5px 3px, transparent 3.5px), radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #fff2c0 0 1px, #8b4513 1.5px 3px, transparent 3.5px),
+    linear-gradient(180deg, #ffe680 0%, #f8b800 45%, #e89c00 100%);
+  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.55), inset -3px -3px 0 rgba(140, 70, 0, 0.55), 0 3px 0 rgba(0, 0, 0, 0.45); }
+.lock .padlock.qblock[data-era="snes"] .qg { animation: qflash-snes 1.3333s steps(1, end) infinite, qturn-snes 1.3333s steps(1, end) infinite; }
+.lock .padlock.qblock[data-era="snes"]::before { animation: qturn-snes 1.3333s steps(1, end) infinite; }
+
+/* N64 / GameCube: a 3D bevelled cube with a lit face; it floats and catches the light (smooth) */
+.lock .padlock.qblock[data-era="n64gc"] { --q-glyph: var(--q-smooth); --q-w: 22px; --q-h: 31px; --q-sx: 2px; --q-sy: 3px; border-radius: 3px;
+  border-width: 5px; border-color: #ffe680 #b86a00 #8a4f00 #ffd23a;
+  background: radial-gradient(circle at 34% 28%, #fff1a8 0%, #ffd84a 22%, #f8b800 55%, #dc8c00 100%);
+  box-shadow: 0 0 0 2px var(--cb-outline), 0 6px 10px rgba(0, 0, 0, 0.4); animation: qfloat 2.6s ease-in-out infinite; }
+.lock .padlock.qblock[data-era="n64gc"] .qg { background-color: #fffdf0; }
+.lock .padlock.qblock[data-era="n64gc"]::after { opacity: 1; animation: qglint 3.2s ease-in-out infinite; }
+
+/* DS / Wii / Wii U / 3DS: glossy and rounded, a soft glint sweeps across */
+.lock .padlock.qblock[data-era="glossy"] { --q-glyph: var(--q-smooth); --q-w: 22px; --q-h: 31px; --q-sx: 1.5px; --q-sy: 2.5px; --q-shadow: #b86a00;
+  border-radius: 11px; border-color: #8b4513;
+  background: radial-gradient(circle at 8px 8px, #8b4513 0 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 8px) 8px, #8b4513 0 2px, transparent 2.5px),
+    radial-gradient(circle at 8px calc(100% - 8px), #8b4513 0 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #8b4513 0 2px, transparent 2.5px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.15) 46%, transparent 47%), linear-gradient(180deg, #ffd84a, #f8b800 60%, #e89c00);
+  box-shadow: inset 0 -4px 6px rgba(160, 80, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.4); }
+.lock .padlock.qblock[data-era="glossy"] .qg { background-color: #ffffff; }
+.lock .padlock.qblock[data-era="glossy"]::after { opacity: 1; background: linear-gradient(105deg, transparent 10%, rgba(255, 255, 255, 0.75) 50%, transparent 90%); animation: qglint 2.8s ease-in-out infinite; }
+
+/* Switch: modern and clean, chunky outline, a gentle bob and a quick shine */
+.lock .padlock.qblock[data-era="switch"] { --q-glyph: var(--q-smooth); --q-w: 23px; --q-h: 32px; --q-sx: 0px; --q-sy: 3px; border-radius: 9px; border-width: 3px;
+  background: radial-gradient(circle at 8px 8px, #a0581c 0 2.2px, transparent 2.7px), radial-gradient(circle at calc(100% - 8px) 8px, #a0581c 0 2.2px, transparent 2.7px),
+    radial-gradient(circle at 8px calc(100% - 8px), #a0581c 0 2.2px, transparent 2.7px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #a0581c 0 2.2px, transparent 2.7px),
+    linear-gradient(180deg, #ffc61a, #f8b800);
+  box-shadow: inset 0 -5px 0 #e89c00, inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--cb-outline), 0 10px 16px rgba(0, 0, 0, 0.3);
+  animation: qbob 3s ease-in-out infinite; }
+.lock .padlock.qblock[data-era="switch"] .qg { background-color: #ffffff; }
+.lock .padlock.qblock[data-era="switch"]::after { opacity: 1; width: 30%; background: linear-gradient(105deg, transparent 5%, rgba(255, 255, 255, 0.85) 50%, transparent 95%); animation: qglint 3.6s ease-in-out infinite 0.6s; }
+
+/* Paper Mario: papercraft, flat colour, a white cut-out edge and a drop shadow; it flutters */
+.lock .padlock.qblock[data-era="paper"] { --q-glyph: var(--q-smooth); --q-w: 21px; --q-h: 30px; --q-sx: 1.5px; --q-sy: 1.5px; border-radius: 4px; border: 3px solid #ffffff;
+  background: radial-gradient(circle at 8px 8px, #8b4513 0 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 8px) 8px, #8b4513 0 2px, transparent 2.5px),
+    radial-gradient(circle at 8px calc(100% - 8px), #8b4513 0 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #8b4513 0 2px, transparent 2.5px), #f8b800;
+  box-shadow: 0 0 0 1.5px rgba(92, 42, 0, 0.55), 4px 5px 0 rgba(0, 0, 0, 0.35); rotate: -4deg; animation: qflutter 2.8s ease-in-out infinite alternate; }
+.lock .padlock.qblock[data-era="paper"] .qg { background-color: #ffffff; }
+
+/* hit from below: a bump once when the pointer or the cursor arrives (never on a redraw); old eras step it */
+.card.bump .lock .padlock.qblock { animation: bump 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.card.bump .lock .padlock.qblock[data-era="nes"], .card.bump .lock .padlock.qblock[data-era="gb"] { animation: bump 0.375s steps(3, end); }
+.card.bump .lock .padlock.qblock[data-era="snes"] { animation: bump 0.3333s steps(4, end); }
+.card.bump .lock .padlock.qblock[data-era="paper"] { animation: qflip 0.5s ease-out; }
+@keyframes bump { 0% { transform: translateY(0); } 35% { transform: translateY(-10px); } 70% { transform: translateY(1px); } 100% { transform: translateY(0); } }
+@keyframes qfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes qbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes qflutter { from { transform: rotate(0deg) translateY(0); } to { transform: rotate(3deg) translateY(-2px); } }
+@keyframes qflip { from { transform: perspective(200px) rotateY(0deg) translateY(0); } 50% { transform: perspective(200px) rotateY(180deg) translateY(-8px); } to { transform: perspective(200px) rotateY(360deg) translateY(0); } }
+@keyframes qglint { 0%, 55% { transform: translateX(-160%); } 85%, 100% { transform: translateX(260%); } }
+@keyframes qflash-nes {
+  0.0% { background-color: #fff6d8; }
+  8.333% { background-color: #fff6d8; }
+  16.667% { background-color: #fff6d8; }
+  25.0% { background-color: #fff6d8; }
+  33.333% { background-color: #fff6d8; }
+  41.667% { background-color: #fff6d8; }
+  50.0% { background-color: #ffd84a; }
+  58.333% { background-color: #e89c00; }
+  66.667% { background-color: #b86a00; }
+  75.0% { background-color: #e89c00; }
+  83.333% { background-color: #ffd84a; }
+  91.667% { background-color: #fff6d8; }
+  100.0% { background-color: #fff6d8; }
+}
+@keyframes qflash-gb {
+  0.0% { background-color: #0f380f; }
+  8.333% { background-color: #0f380f; }
+  16.667% { background-color: #0f380f; }
+  25.0% { background-color: #0f380f; }
+  33.333% { background-color: #0f380f; }
+  41.667% { background-color: #0f380f; }
+  50.0% { background-color: #306230; }
+  58.333% { background-color: #8bac0f; }
+  66.667% { background-color: #306230; }
+  75.0% { background-color: #0f380f; }
+  83.333% { background-color: #306230; }
+  91.667% { background-color: #0f380f; }
+  100.0% { background-color: #0f380f; }
+}
+@keyframes qflash-snes {
+  0.0% { background-color: #fff6d8; }
+  6.25% { background-color: #fff6d8; }
+  12.5% { background-color: #fff6d8; }
+  18.75% { background-color: #fff6d8; }
+  25.0% { background-color: #fff6d8; }
+  31.25% { background-color: #fff6d8; }
+  37.5% { background-color: #fff6d8; }
+  43.75% { background-color: #fff6d8; }
+  50.0% { background-color: #ffd84a; }
+  56.25% { background-color: #e89c00; }
+  62.5% { background-color: #ffd84a; }
+  68.75% { background-color: #fff6d8; }
+  75.0% { background-color: #fff6d8; }
+  81.25% { background-color: #ffd84a; }
+  87.5% { background-color: #fff6d8; }
+  93.75% { background-color: #fff6d8; }
+  100.0% { background-color: #fff6d8; }
+}
+@keyframes qturn-snes {
+  0.0% { transform: scaleX(1); }
+  6.25% { transform: scaleX(1); }
+  12.5% { transform: scaleX(1); }
+  18.75% { transform: scaleX(1); }
+  25.0% { transform: scaleX(1); }
+  31.25% { transform: scaleX(1); }
+  37.5% { transform: scaleX(1); }
+  43.75% { transform: scaleX(1); }
+  50.0% { transform: scaleX(1); }
+  56.25% { transform: scaleX(1); }
+  62.5% { transform: scaleX(0.66); }
+  68.75% { transform: scaleX(0.3); }
+  75.0% { transform: scaleX(0.08); }
+  81.25% { transform: scaleX(0.3); }
+  87.5% { transform: scaleX(0.66); }
+  93.75% { transform: scaleX(1); }
+  100.0% { transform: scaleX(1); }
+}
+
+/* drop a file on a card: the block lights up */
+.card.drop-over .lock .padlock.qblock { filter: brightness(1.15) drop-shadow(0 0 10px rgba(255, 216, 74, 0.9)); }
+
+/* reduced motion: no idle animation, no bump, no spinning coins */
+@media (prefers-reduced-motion: reduce) {
+  .qblock, .qblock .qg, .qblock::before, .qblock::after, .card.bump .lock .padlock.qblock,
+  #viewStats::before, .su-coin, .pulse { animation: none !important; }
+  .qblock::after { opacity: 0 !important; }
+  .card, .drawer, .btn { transition: none; }
+}
+
+/* keep short button labels on one line */
+.ready-bar .btn, .ready-bar .wz-btns .btn { white-space: nowrap; flex: none; }
+[data-theme="light"] .topbar .tab.active .count { color: var(--cb-ink); }
+[data-theme="light"] .hintbar { background: linear-gradient(180deg, rgba(60, 24, 0, 0.5), rgba(60, 24, 0, 0.66)), var(--brick-light); background-size: auto, 32px 32px; }

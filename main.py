@@ -1,4 +1,4 @@
-"""MarioHub entry point.
+"""CoinBlock Launcher entry point.
 
 Run from source:   python main.py
 Build the exe:     double-click build_exe.bat (Windows)
@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import sys
 
-from mariohub import APP_NAME, __version__, paths
-from mariohub.manifest import ManifestError, load
+from coinblock import APP_NAME, __version__, paths
+from coinblock.manifest import ManifestError, load
 
 
 def run_check() -> int:
@@ -38,21 +38,21 @@ def main() -> int:
         return run_check()
 
     import webview  # imported here so --check works without a GUI stack
-    from mariohub.api import Api
+    from coinblock.api import Api
 
     try:
         api = Api()
     except OSError as exc:
-        # e.g. MarioHub.exe was put in Program Files or another read-only folder:
+        # e.g. CoinBlockLauncher.exe was put in Program Files or another read-only folder:
         # it can't create its data folders next to itself. Say so instead of
         # silently exiting (the exe has no console).
         import html
         msg = (f"<body style='font-family:Segoe UI,sans-serif;background:#0b0f1e;color:#f3f5ff;padding:32px'>"
-               f"<h2>MarioHub can't create its folders</h2>"
-               f"<p>MarioHub keeps its settings, emulators list and linked games in folders next to "
-               f"MarioHub.exe, but it can't write to:</p><pre>{html.escape(str(paths.base_dir()))}</pre>"
-               f"<p>Move MarioHub.exe into a folder of its own that you can write to, for example "
-               f"<code>D:\\Games\\MarioHub\\</code> or <code>Documents\\MarioHub\\</code> "
+               f"<h2>CoinBlock Launcher can't create its folders</h2>"
+               f"<p>CoinBlock Launcher keeps its settings, emulators list and linked games in folders next to "
+               f"CoinBlockLauncher.exe, but it can't write to:</p><pre>{html.escape(str(paths.base_dir()))}</pre>"
+               f"<p>Move CoinBlockLauncher.exe into a folder of its own that you can write to, for example "
+               f"<code>D:\\Games\\CoinBlockLauncher\\</code> or <code>Documents\\CoinBlockLauncher\\</code> "
                f"(not Program Files), and open it again.</p><p style='color:#9aa3c7'>{html.escape(str(exc))}</p></body>")
         webview.create_window(APP_NAME, html=msg, width=720, height=420)
         webview.start(gui="edgechromium" if sys.platform == "win32" else None)
@@ -79,7 +79,7 @@ def main() -> int:
             window.dom.document.events.drop += DOMEventHandler(api._handle_native_drop, True, True)
             window.dom.document.events.dragover += DOMEventHandler(lambda e: None, True, True)
         except Exception as exc:  # older pywebview: picker still works
-            print(f"[MarioHub] drag & drop unavailable: {exc}")
+            print(f"[CoinBlock Launcher] drag & drop unavailable: {exc}")
 
     window.events.loaded += bind_drop
     gui = "edgechromium" if sys.platform == "win32" else None

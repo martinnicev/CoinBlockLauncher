@@ -1,11 +1,12 @@
-"""Path resolution for MarioHub.
+"""Path resolution for CoinBlock Launcher.
 
 Two kinds of files:
 
 * **User data** (manifest/, native_ports/, emulators/, user_files/) lives NEXT
-  TO MarioHub.exe (sys.executable), or next to main.py when running from
-  source. It is never inside the compiled executable, so replacing
-  MarioHub.exe never touches saves, configs, settings or linked game files.
+  TO CoinBlockLauncher.exe (sys.executable), or next to main.py when running
+  from source. It is never inside the compiled executable, so replacing the
+  exe never touches saves, configs, settings or linked game files. A
+  CoinBlockLauncher.exe dropped into an old MarioHub folder keeps using it (back-compat).
 
 * **Bundled read-only resources** (ui/, the DEFAULT manifest and the small
   README.txt files for the data folders) are packed into the exe by
@@ -13,7 +14,11 @@ Two kinds of files:
 
 On first run (no manifest/games_manifest.json next to the exe) the bundled
 default manifest is copied out and the empty data folders are created, so a
-player only ever needs MarioHub.exe.
+player only ever needs CoinBlockLauncher.exe.
+
+Back-compat: names from before the rename (MarioHub) still work: MARIOHUB_HOME, the
+MarioHub_app onedir folder and user_files/_mariohub, which is moved to
+user_files/_coinblock on the first start (or read in place if it can't be).
 """
 from __future__ import annotations
 
@@ -25,7 +30,13 @@ from pathlib import Path
 USER_DATA_DIRS = ("manifest", "native_ports", "emulators", "user_files")
 
 # name of the folder a portable "onedir" build is copied into by build_exe.bat
-ONEDIR_APP_FOLDER = "mariohub_app"
+ONEDIR_APP_FOLDER = "coinblocklauncher_app"
+# back-compat: names from before the rename to CoinBlock Launcher (still read)
+LEGACY_ONEDIR_APP_FOLDERS = ("mariohub_app",)
+INTERNAL_FOLDER = "_coinblock"
+LEGACY_INTERNAL_FOLDER = "_mariohub"
+HOME_ENV = "COINBLOCK_HOME"
+LEGACY_HOME_ENV = "MARIOHUB_HOME"
 
 
 def is_frozen() -> bool:
@@ -37,7 +48,7 @@ def _source_root() -> Path:
 
 
 def exe_dir() -> Path:
-    """Folder that contains MarioHub.exe (frozen) or main.py (source)."""
+    """Folder that contains CoinBlockLauncher.exe (frozen) or main.py (source)."""
     if is_frozen():
         return Path(sys.executable).resolve().parent
     return _source_root()
@@ -46,18 +57,20 @@ def exe_dir() -> Path:
 def base_dir() -> Path:
     """Folder that holds the user data folders.
 
-    * MARIOHUB_HOME overrides everything (tests, libraries on another drive).
-    * Frozen onefile: the folder containing MarioHub.exe.
-    * Frozen onedir build (MarioHub_app\\MarioHub.exe started via MarioHub.bat):
-      the parent of MarioHub_app\\, which is where build_exe.bat keeps the data.
+    * COINBLOCK_HOME (or the older MARIOHUB_HOME) overrides everything (tests,
+      libraries on another drive).
+    * Frozen onefile: the folder containing CoinBlockLauncher.exe.
+    * Frozen onedir build (CoinBlockLauncher_app\\CoinBlockLauncher.exe started via
+      CoinBlockLauncher.bat; MarioHub_app from older builds too): the parent of
+      that folder, which is where build_exe.bat keeps the data.
     * Source: the project folder (next to main.py).
     """
-    override = os.environ.get("MARIOHUB_HOME")
+    override = os.environ.get(HOME_ENV) or os.environ.get(LEGACY_HOME_ENV)
     if override:
         return Path(os.path.expanduser(os.path.expandvars(override))).resolve()
     if is_frozen():
         d = exe_dir()
-        if d.name.lower() == ONEDIR_APP_FOLDER and not (d / "manifest").exists():
+        if d.name.lower() in (ONEDIR_APP_FOLDER, *LEGACY_ONEDIR_APP_FOLDERS) and not (d / "manifest").exists():
             return d.parent
         return d
     return _source_root()
@@ -113,8 +126,31 @@ def game_dir(game_id: str) -> Path:
 
 
 def internal_dir() -> Path:
-    """MarioHub's own state + logs (inside user_files so it survives exe updates)."""
-    return user_files_dir() / "_mariohub"
+    """The launcher's own state, logs and cover cache (inside user_files so it survives exe updates).
+
+    user_files/_coinblock. A library from before the rename keeps user_files/_mariohub
+    until ensure_layout() moves it; if that move failed, the old folder is used as is."""
+    uf = user_files_dir()
+    new, old = uf / INTERNAL_FOLDER, uf / LEGACY_INTERNAL_FOLDER
+    if not new.exists() and old.is_dir():
+        return old
+    return new
+
+
+def migrate_internal_dir() -> bool:
+    """Move user_files/_mariohub (MarioHub 1.11 and older) to user_files/_coinblock.
+
+    Returns True when it moved. Never deletes anything: if both exist, or the move
+    fails (folder in use, read-only), the old folder stays and internal_dir() reads it."""
+    uf = user_files_dir()
+    new, old = uf / INTERNAL_FOLDER, uf / LEGACY_INTERNAL_FOLDER
+    if new.exists() or not old.is_dir():
+        return False
+    try:
+        os.replace(old, new)
+        return True
+    except OSError:
+        return False
 
 
 def state_path() -> Path:
@@ -134,6 +170,7 @@ def ensure_layout() -> dict[str, bool]:
     root = base_dir()
     for name in USER_DATA_DIRS:
         (root / name).mkdir(parents=True, exist_ok=True)
+    migrate_internal_dir()
     internal_dir().mkdir(parents=True, exist_ok=True)
     logs_dir().mkdir(parents=True, exist_ok=True)
 

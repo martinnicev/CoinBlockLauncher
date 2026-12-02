@@ -46,9 +46,9 @@ EMULATORS: dict[str, dict[str, Any]] = {
             "with_cores": True,
         },
         "setup_steps": [
-            "Install puts RetroArch in MarioHub's emulators folder and adds the 4 cores MarioHub uses.",
+            "Install puts RetroArch in CoinBlock Launcher's emulators folder and adds the 4 cores CoinBlock Launcher uses.",
             "Manual: download the 64-bit 7z, extract it to a folder you can write to (not Program Files).",
-            "Cores: Online Updater > Core Downloader, or MarioHub's Install core buttons.",
+            "Cores: Online Updater > Core Downloader, or CoinBlock Launcher's Install core buttons.",
             "Lost Levels (Famicom Disk System) needs disksys.rom dumped from your own hardware in RetroArch's system folder.",
         ],
         "requirements": {"os": "Windows 7 to 11 (64-bit build)", "cpu": NS, "gpu": NS, "ram": NS,
@@ -245,13 +245,13 @@ def _gh(name, repo, asset, *, vetted=False, archive="zip", note="", requirements
 
     easy            runs from its own download with no extra tools (Install everything prefers these)
     first_run       what the player does the first time it starts (shown in the game page)
-    launch_args     arguments MarioHub passes ([] = none; most ports pick the game in their own launcher)
-    rom_name        MarioHub copies the linked dump next to the exe under this name before launch
+    launch_args     arguments CoinBlock Launcher passes ([] = none; most ports pick the game in their own launcher)
+    rom_name        CoinBlock Launcher copies the linked dump next to the exe under this name before launch
                     (without one, a port that picks the game itself still gets the dump next to it under
                     its own file name, and its path on the clipboard: see rom_pick)
-    needs_extracted needs the game's extracted folders (Switch ExeFS/RomFS), not the .nsp/.xci MarioHub links
-    build_tool      regex of a builder/script in the download; MarioHub runs it with build_args once
-    exe_after       regex of the program the builder makes; MarioHub switches to it when it appears
+    needs_extracted needs the game's extracted folders (Switch ExeFS/RomFS), not the .nsp/.xci CoinBlock Launcher links
+    build_tool      regex of a builder/script in the download; CoinBlock Launcher runs it with build_args once
+    exe_after       regex of the program the builder makes; CoinBlock Launcher switches to it when it appears
     archive         zip | tar.gz | 7z | rar | file (a single portable .exe) | installer (run the setup .exe)
     regions         the dump regions the port is made for (USA, Europe, Japan, World), from its README;
                     None = the project doesn't say. Shown in the app and checked against the linked file.
@@ -270,7 +270,7 @@ def _gh(name, repo, asset, *, vetted=False, archive="zip", note="", requirements
         "rom_name": rom_name, "needs_extracted": needs_extracted,
         "build_tool": build_tool, "build_args": build_args or [], "exe_after": exe_after,
         "regions": list(regions) if regions else None,
-        # the port finds the game itself only through its own picker / launcher: MarioHub puts the
+        # the port finds the game itself only through its own picker / launcher: CoinBlock Launcher puts the
         # dump next to the exe (where that picker opens) and copies its path for pasting
         "rom_pick": not rom_name and not needs_extracted and launch_args is None and not build_tool,
     }
@@ -279,13 +279,13 @@ def _gh(name, repo, asset, *, vetted=False, archive="zip", note="", requirements
 # First-run steps come from each project's README (read 2026-11-28).
 PORTS: dict[str, list[dict[str, Any]]] = {
     "smb1": [_gh("Super Mario Bros. NES Recomp", "mstan/SuperMarioBrosNESRecomp", r"windows-x64\.zip$", regions=['World'],
-                 first_run="First start asks for your Super Mario Bros. (World) .nes. Pick the file MarioHub shows; it's remembered."),
+                 first_run="First start asks for your Super Mario Bros. (World) .nes. Pick the file CoinBlock Launcher shows; it's remembered."),
              _gh("SMB-Vanilla (C decomp)", "nukep/SMB-Vanilla", r"win32-x64.*\.zip$", launch_args=["{rom}"],
-                 first_run="Nothing to do: MarioHub hands it your .nes.")],
+                 first_run="Nothing to do: CoinBlock Launcher hands it your .nes.")],
     "smas": [_gh("Super Mario All-Stars PC Port", "Darhkfox/SuperMarioAllStars", r"PC-v.*\.zip$", regions=['USA'],
                   exe_hint=r"^SuperMarioAllStars\.exe$", rom_name="Super Mario All-Stars (USA).sfc",
                   note="Made for the 1993 USA cartridge (CRC32 925637C7).",
-                  first_run="Nothing to do: MarioHub puts your .sfc next to it. Pick a game on its launcher.")],
+                  first_run="Nothing to do: CoinBlock Launcher puts your .sfc next to it. Pick a game on its launcher.")],
     "smb_lost_levels": [_gh("SMB2 Japan FDS Recomp", "mstan/SuperMarioBros2JapanFDSRecomp", r"windows-x64\.zip$", regions=['Japan'],
                             note="Needs your own FDS disk image and FDS BIOS dump.",
                             first_run="In its launcher pick your .fds disk image, then Settings > System > Select BIOS... and pick your disksys.rom.")],
@@ -306,21 +306,21 @@ PORTS: dict[str, list[dict[str, Any]]] = {
                  first_run="Settings > Game > Import ROM... and pick your .gb. It restarts by itself.")],
     "sm64": [_gh("sm64coopdx", "coop-deluxe/sm64coopdx", r"Windows\.zip$", regions=['USA'], vetted=True,
                  note="Needs a US .z64 dump of your own cartridge.", exe_hint=r"^sm64coopdx\.exe$",
-                 first_run="First start asks for your US .z64. Pick the file MarioHub shows.")],
+                 first_run="First start asks for your US .z64. Pick the file CoinBlock Launcher shows.")],
     "sms": [_gh("SMS Launcher (Sunshine PC port)", "chasem-dev/sms-launcher", r"win-portable\.exe$", regions=['USA'], archive="file",
                 note="Made for GMSE01 rev 0.",
                 first_run="In the launcher: Download setup files, then Choose disc image and pick your GMSE01 disc. It builds once.")],
     "nsmb_ds": [_gh("NSMB DS VanillaPlus", "xcoffeetommyx/NSMB-DS-VanillaPlus-Releases", r"Builder\.zip$", regions=['USA'],
                     note="Needs a clean USA ROM.", exe_hint=r"Builder", exe_after=r"^Play-VanillaPlus",
-                    first_run="The builder opens: browse for your .nds, press Build, then Play. After that MarioHub starts the built game directly.")],
+                    first_run="The builder opens: browse for your .nds, press Build, then Play. After that CoinBlock Launcher starts the built game directly.")],
     "sm64ds": [_gh("Super Mario 64 DS Recomp", "mstan/supermario64dsrecomp", r"windows-x64.*\.zip$", regions=['Europe'],
                    note="Made for the EU cartridge.", rom_name="Super Mario 64 DS.nds",
-                   first_run="Nothing to do: MarioHub puts your .nds next to it.")],
+                   first_run="Nothing to do: CoinBlock Launcher puts your .nds next to it.")],
     "sm3dl": [_gh("Super Mario 3D Land Recompiled", "Okxmir/super-mario-3d-land-recompiled",
                   r"Windows-x64.*\.rar$", regions=['Europe'], archive="rar", note="Made for the EU cartridge (decrypted).",
                   build_tool=r"^build\.cmd$", build_args=["-Portable", "-Cartridge", "{rom}", "-Language", "en"],
                   exe_after=r"^SuperMario3DLandRecompiled\.exe$",
-                  first_run="MarioHub runs its build with your .3ds once (it downloads its own tools, takes a while), then plays.")],
+                  first_run="CoinBlock Launcher runs its build with your .3ds once (it downloads its own tools, takes a while), then plays.")],
     "nsmb_wii": [_gh("NSMBWiicompiled", "ral1009/NSMBWiicompiled", r"\.zip$", regions=['USA', 'Europe'],
                      note="Made for PAL SMNP01 and USA SMNE01 rev 1.", exe_hint=r"^NSMBWCompiled\.exe$",
                      first_run="The setup window asks for your disc image once, then Play."),
@@ -329,7 +329,7 @@ PORTS: dict[str, list[dict[str, Any]]] = {
                      first_run="Needs the game extracted with Dolphin (Extract Entire Disc); first start asks for that folder.")],
     "smg": [_gh("Nebula", "keepvaibin/nebula", r"Setup\.exe$", archive="installer",
                 note="Comes as a setup program (it can also install as a portable copy).",
-                first_run="MarioHub opens Nebula's setup: choose your disc image and Install, then Browse... to Nebula.exe.")],
+                first_run="CoinBlock Launcher opens Nebula's setup: choose your disc image and Install, then Browse... to Nebula.exe.")],
     "nsmbu": [_gh("NSMBU Recomp", "nsmbu-recomp/nsmbu-recomp", r"windows-x86_64\.zip$",
                   note="Vulkan; needs your own dump.", exe_hint=r"^NSMBU\.exe$",
                   first_run="First start opens its installer: pick your .wua, or .wud/.wux plus keys. Takes a few minutes once.")],
@@ -347,7 +347,7 @@ PORTS: dict[str, list[dict[str, Any]]] = {
     "paper_mario": [_gh("PaperBoat (Harbour Masters)", "HarbourMasters/PaperBoat", r"Win64\.zip$", regions=['USA'], vetted=True,
                         note="Needs the US .z64 of your own cartridge (SHA-1 3837f44c...).",
                         exe_hint=r"^Paperboat\.exe$",
-                        first_run="First start asks for your US .z64. Pick the file MarioHub shows; it extracts the assets once.")],
+                        first_run="First start asks for your US .z64. Pick the file CoinBlock Launcher shows; it extracts the assets once.")],
     "ttyd": [_gh("Paper Cut", "LLCOOLT/paper-cut", r"windows-x64\.zip$", regions=['Japan', 'USA', 'Europe'],
                  note="Plays the JP (G8MJ01), US (G8ME01) and EU (G8MP01) discs (.iso, .gcm or .rvz).",
                  exe_hint=r"^Paper Cut\.exe$",

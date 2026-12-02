@@ -20,7 +20,7 @@ def wait(pred, timeout=10.0):
 
 class ChecklistTests(Base):
     def api(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         return Api(emit_js=lambda s: None)
 
     def emu(self, rel):
@@ -113,7 +113,7 @@ class ChecklistTests(Base):
 
 class ControllerTests(Base):
     def test_retroarch_cfg_keeps_other_settings(self):
-        from mariohub import autoconfig
+        from coinblock import autoconfig
         exe = self.tmp / "RA/retroarch.exe"; exe.parent.mkdir(); exe.write_bytes(b"MZ")
         cfg = exe.parent / "retroarch.cfg"
         cfg.write_text('video_fullscreen = "false"\nmenu_driver = "ozone"\n')
@@ -122,10 +122,20 @@ class ControllerTests(Base):
         self.assertIn('video_fullscreen = "true"', txt)
         self.assertIn('input_autodetect_enable = "true"', txt)
         self.assertIn('menu_driver = "ozone"', txt)
-        self.assertTrue((exe.parent / "retroarch.cfg.mariohub.bak").exists())
+        self.assertTrue((exe.parent / "retroarch.cfg.coinblock.bak").exists())
+
+    def test_backup_from_mariohub_is_kept_as_the_original(self):
+        from coinblock import autoconfig
+        exe = self.tmp / "RA2/retroarch.exe"; exe.parent.mkdir(); exe.write_bytes(b"MZ")
+        cfg = exe.parent / "retroarch.cfg"
+        cfg.write_text('video_fullscreen = "true"\n')
+        (exe.parent / "retroarch.cfg.mariohub.bak").write_text('video_fullscreen = "false"\n')
+        autoconfig.configure("retroarch", exe)
+        self.assertFalse((exe.parent / "retroarch.cfg.coinblock.bak").exists())
+        self.assertIn('"false"', (exe.parent / "retroarch.cfg.mariohub.bak").read_text())
 
     def test_dolphin_portable_only(self):
-        from mariohub import autoconfig
+        from coinblock import autoconfig
         exe = self.tmp / "D/Dolphin.exe"; exe.parent.mkdir(); exe.write_bytes(b"MZ")
         r = autoconfig.configure("dolphin", exe, owned=False)
         self.assertFalse(r["auto"]); self.assertFalse((exe.parent / "User").exists())
@@ -137,10 +147,10 @@ class ControllerTests(Base):
         self.assertEqual(gc.read_text(), "[GCPad1]\nDevice = mine\n")
         autoconfig.configure("dolphin", exe, owned=True, overwrite=True)
         self.assertIn("XInput/0/Gamepad", gc.read_text())
-        self.assertIn("Device = mine", (gc.parent / "GCPadNew.ini.mariohub.bak").read_text())
+        self.assertIn("Device = mine", (gc.parent / "GCPadNew.ini.coinblock.bak").read_text())
 
     def test_install_done_runs_autoconfig(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         ev = []
         api = Api(emit_js=lambda s: ev.append(json.loads(s)))
         exe = self.tmp / "emulators/Dolphin/Dolphin.exe"; exe.parent.mkdir(parents=True); exe.write_bytes(b"MZ")
@@ -151,7 +161,7 @@ class ControllerTests(Base):
         self.assertIn("controller layout", done["message"])
 
     def test_guided_for_others(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         self.assertFalse(api.setup_controller("cemu")["ok"])  # not installed yet
         exe = self.tmp / "emulators/Cemu/Cemu.exe"; exe.parent.mkdir(parents=True); exe.write_bytes(b"MZ")

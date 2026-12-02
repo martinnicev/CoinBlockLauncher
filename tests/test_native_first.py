@@ -11,11 +11,11 @@ from test_core import Base
 
 class NativeFirstTests(Base):
     def api(self, ev=None):
-        from mariohub.api import Api
+        from coinblock.api import Api
         return Api(emit_js=(lambda s: ev.append(json.loads(s))) if ev is not None else (lambda s: None))
 
     def test_builder_port_runs_build_then_switches_to_built_exe(self):
-        from mariohub import catalog, installer, launcher
+        from coinblock import catalog, installer, launcher
         api = self.api()
         folder = self.tmp / "native_ports" / "sm3dl"
         folder.mkdir(parents=True)
@@ -37,7 +37,7 @@ class NativeFirstTests(Base):
         self.assertNotIn("build_tool_path", api._state.native_override("sm3dl"))
 
     def test_rom_placed_next_to_port(self):
-        from mariohub import catalog, installer, launcher, runners
+        from coinblock import catalog, installer, launcher, runners
         api = self.api()
         folder = self.tmp / "native_ports" / "sm64ds"
         folder.mkdir(parents=True)
@@ -53,7 +53,7 @@ class NativeFirstTests(Base):
         self.assertEqual(dest.read_bytes(), dump.read_bytes())
 
     def test_single_file_port_install(self):
-        from mariohub import installer
+        from coinblock import installer
         api = self.api()
         port = installer.catalog.ports("sms")[0]
         def fake_dl(key, url, dest, label, sha=None):
@@ -65,7 +65,7 @@ class NativeFirstTests(Base):
         self.assertTrue(api._state.native_override("sms")["executable_path"])
 
     def test_installer_port_opens_setup(self):
-        from mariohub import installer
+        from coinblock import installer
         api = self.api()
         port = installer.catalog.ports("smg")[0]
         def fake_dl(key, url, dest, label, sha=None):
@@ -99,7 +99,7 @@ class NativeFirstTests(Base):
         self.assertFalse(api.scan_tools_folder(str(self.tmp / "nope"))["ok"])
 
     def test_public_ports_carry_first_run(self):
-        from mariohub import catalog
+        from coinblock import catalog
         for gid in catalog.PORTS:
             for p in catalog.public_ports(gid):
                 self.assertTrue(p["first_run"], (gid, p["name"]))

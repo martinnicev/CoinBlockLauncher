@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest import mock
 
-from mariohub import catalog, installer
+from coinblock import catalog, installer
 
 
 class FakeResp(io.BytesIO):

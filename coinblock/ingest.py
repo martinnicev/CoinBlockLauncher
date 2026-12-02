@@ -10,7 +10,7 @@ Pipeline (runs in a background thread):
      reference depending on size / settings)
   5. record it in state.json and unlock the card
 
-MarioHub never downloads or ships game data. Everything here operates on a
+CoinBlock Launcher never downloads or ships game data. Everything here operates on a
 file the user points at.
 """
 from __future__ import annotations

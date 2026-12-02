@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from mariohub import controllers  # noqa: E402
+from coinblock import controllers  # noqa: E402
 
 # A real wizard result from an off-brand USB N64 pad (stick Y fixed to axis 1).
 N64 = {
@@ -78,15 +78,15 @@ class MappingTests(unittest.TestCase):
 
 class StateTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mariohub_pads_")).resolve()
-        os.environ["MARIOHUB_HOME"] = str(self.tmp)
+        self.tmp = Path(tempfile.mkdtemp(prefix="coinblock_pads_")).resolve()
+        os.environ["COINBLOCK_HOME"] = str(self.tmp)
 
     def tearDown(self):
-        os.environ.pop("MARIOHUB_HOME", None)
+        os.environ.pop("COINBLOCK_HOME", None)
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_round_trip(self):
-        from mariohub.state import State
+        from coinblock.state import State
         s = State(self.tmp / "state.json")
         s.set_controller(GUID.upper(), {"name": "Controller", "bindings": N64})
         again = State(self.tmp / "state.json")

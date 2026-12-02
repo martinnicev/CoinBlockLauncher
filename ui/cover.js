@@ -1,4 +1,4 @@
-/* MarioHub placeholder cover art generator.
+/* CoinBlock Launcher placeholder cover art generator.
  *
  * Draws an original, abstract cover for every game from its id, era and
  * title: seeded gradients plus an era motif (pixel blocks, low-poly shards,
@@ -175,5 +175,5 @@
     ctx.closePath();
   }
 
-  window.MarioHubCover = { generate };
+  window.CoinBlockCover = { generate };
 })();

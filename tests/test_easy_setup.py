@@ -28,7 +28,7 @@ class FindMyGamesTests(Base):
         return p
 
     def test_scan_matches_and_skips(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         self.make("NES/Super Mario Bros. 3 (USA).nes")
         self.make("NES/Super Mario Bros. 3 (USA) [b].nes", 1000)         # smaller copy -> counted as 'others'
         self.make("SNES/Super Mario World (USA).sfc")
@@ -48,12 +48,12 @@ class FindMyGamesTests(Base):
         self.assertEqual(len(r["keys"]), 1)
 
     def test_scan_bad_folder(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         r = Api(emit_js=lambda s: None).scan_folder(str(self.src / "nope"))
         self.assertFalse(r["ok"])
 
     def test_link_many_links_everything_and_keys(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         ev = []
         api = Api(emit_js=lambda s: ev.append(json.loads(s)))
         a = self.fake_dump("Super Mario World (USA).sfc")
@@ -71,13 +71,13 @@ class FindMyGamesTests(Base):
         self.assertFalse(any(e["type"] == "need_keys" for e in ev))
 
     def test_link_many_empty(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         self.assertFalse(Api(emit_js=lambda s: None).link_many([])["ok"])
 
 
 class OnePressInstallTests(Base):
     def test_needed_only_for_linked_games(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         self.assertEqual(api.get_needed("linked")["needed"]["labels"], [])
         allneed = api.get_needed("all")["needed"]
@@ -95,7 +95,7 @@ class OnePressInstallTests(Base):
         self.assertEqual(api.get_needed("linked")["needed"]["runners"], ["retroarch"])
 
     def test_core_needed_when_retroarch_present(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         ra = self.tmp / "emulators" / "RA" / "retroarch.exe"
         ra.parent.mkdir(parents=True)
@@ -108,7 +108,7 @@ class OnePressInstallTests(Base):
         self.assertEqual(need["cores"], ["mupen64plus_next_libretro.dll"])
 
     def test_install_needed_starts_each(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         api._state.update_game("smw", file={"path": "x"})
         api._state.update_game("smg", file={"path": "x"})
@@ -122,7 +122,7 @@ class OnePressInstallTests(Base):
         self.assertEqual(mp.call_count, 2)
 
     def test_install_needed_defaults_to_proven_only(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         api._state.update_game("smw", file={"path": "x"})
         api._state.update_game("smo", file={"path": "x"})
@@ -135,7 +135,7 @@ class OnePressInstallTests(Base):
 
 class GithubFallbackTests(unittest.TestCase):
     def test_html_fallback_when_api_refuses(self):
-        from mariohub import installer
+        from coinblock import installer
 
         class Resp(io.BytesIO):
             def __init__(self, body, url):
@@ -161,7 +161,7 @@ class GithubFallbackTests(unittest.TestCase):
         self.assertEqual(url, "https://github.com/o/r/releases/download/v2.0/game-Windows-x64.zip")
 
     def test_pinned_when_everything_fails(self):
-        from mariohub import installer
+        from coinblock import installer
         with mock.patch.object(installer, "_open", side_effect=OSError("offline")):
             self.assertEqual(installer.resolve_url({"kind": "github", "repo": "o/r", "asset": "x",
                                                     "pinned_url": "https://github.com/p.zip"}), "https://github.com/p.zip")
@@ -171,7 +171,7 @@ class GithubFallbackTests(unittest.TestCase):
 
 class LinkManyBadKeysTests(Base):
     def test_bad_keys_reported_not_swallowed(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         ev = []
         api = Api(emit_js=lambda s: ev.append(json.loads(s)))
         b = self.fake_dump("Super Mario Odyssey.nsp")
@@ -184,7 +184,7 @@ class LinkManyBadKeysTests(Base):
 
 class DropAnywhereTests(Base):
     def test_drop_folder_and_files_off_card(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         ev = []
         api = Api(emit_js=lambda s: ev.append(json.loads(s)))
         d = self.src / "lib"
@@ -203,7 +203,7 @@ class DropAnywhereTests(Base):
         self.assertEqual(res[0]["keys"], [str(k)])
 
     def test_drop_on_card_still_links(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         ev = []
         api = Api(emit_js=lambda s: ev.append(json.loads(s)))
         f = self.fake_dump("whatever.sfc")

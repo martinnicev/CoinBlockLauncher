@@ -5,9 +5,9 @@ SDL only treats a DirectInput pad as a "controller" when it has a mapping for
 it, so an unknown pad shows up in Windows but does nothing in the game.
 
 SDL also reads extra mappings from the SDL_GAMECONTROLLERCONFIG environment
-variable. MarioHub uses that: the player maps the pad once in the app (a short
+variable. CoinBlock Launcher uses that: the player maps the pad once in the app (a short
 press-each-button wizard), the mapping is saved in state.json under the pad's
-SDL GUID, and every game MarioHub launches gets it in its environment.
+SDL GUID, and every game CoinBlock Launcher launches gets it in its environment.
 No driver, no virtual pad, no admin rights - so it also works on locked-down
 PCs (school, library) where ViGEmBus can't be installed.
 
@@ -96,7 +96,7 @@ def guid_variants(guid: str) -> list[str]:
     """The GUID as read, plus copies with the name-CRC and version fields zeroed.
 
     SDL 2.26+ puts a CRC of the device name in bytes 2-3 and the device version
-    in bytes 12-13. Games built on older or newer SDL than MarioHub's pygame
+    in bytes 12-13. Games built on older or newer SDL than CoinBlock Launcher's pygame
     compare those fields differently, so listing all three forms makes the
     mapping match whatever SDL the game was built with.
     """
@@ -266,7 +266,7 @@ class PadService:
                 self._error = f"Controller support isn't available: {exc}"
             return
         finally:
-            # SDL has read them; don't leak them into games MarioHub launches later.
+            # SDL has read them; don't leak them into games CoinBlock Launcher launches later.
             for k, v in saved.items():
                 if v is None:
                     os.environ.pop(k, None)
@@ -426,7 +426,7 @@ class PadService:
         if ok and w["bindings"]:
             try:
                 self._on_mapped(w["guid"], w["name"], dict(w["bindings"]))
-                message = f"Saved: {w['name']} now works in games MarioHub starts."
+                message = f"Saved: {w['name']} now works in games CoinBlock Launcher starts."
             except Exception as exc:
                 ok, message = False, f"Couldn't save the mapping: {exc}"
         elif ok:

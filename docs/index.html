@@ -3,9 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MarioHub: native-first launcher for Mario platformers</title>
+<title>CoinBlock Launcher: native-first launcher for Mario platformers</title>
 <meta name="description" content="A Windows launcher for the mainline Mario platformers and every Paper Mario. PC versions or emulators, your choice. Bring your own files." />
 <link rel="icon" href="img/icon.png" />
+<meta name="application-name" content="CoinBlock Launcher" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="CoinBlock Launcher" />
+<meta property="og:title" content="CoinBlock Launcher: native-first launcher for Mario platformers" />
+<meta property="og:description" content="A Windows launcher for the mainline Mario platformers and every Paper Mario. PC versions or emulators, your choice. Bring your own files." />
+<meta property="og:url" content="https://martinnicev.github.io/CoinBlockLauncher/" />
+<meta property="og:image" content="https://martinnicev.github.io/CoinBlockLauncher/img/library.png" />
+<meta name="twitter:card" content="summary_large_image" />
 <style>
   :root { --bg:#0b0d24; --card:#151a3d; --text:#eef0ff; --muted:#a9afd6; --red:#e53935; --gold:#ffc93d; }
   * { box-sizing: border-box; }
@@ -41,35 +49,57 @@
   @media (max-width: 820px) { .steps, .feats { grid-template-columns: 1fr; } .games { columns: 2; } .btn.ghost { margin: 12px 0 0; } }
 </style>
 <style>
-  /* match the app's Underground theme */
-  body { background: linear-gradient(180deg, rgba(7,10,28,0.84), rgba(5,8,22,0.94)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231d4fb3'/%3E%3Crect width='15' height='1' fill='%237fb0ff'/%3E%3Crect width='1' height='7' fill='%237fb0ff'/%3E%3Crect y='6' width='15' height='1' fill='%23123477'/%3E%3Crect x='15' width='1' height='7' fill='%23050c26'/%3E%3Crect y='7' width='16' height='1' fill='%23050c26'/%3E%3Crect y='8' width='7' height='1' fill='%237fb0ff'/%3E%3Crect x='8' y='8' width='8' height='1' fill='%237fb0ff'/%3E%3Crect x='8' y='8' width='1' height='7' fill='%237fb0ff'/%3E%3Crect y='14' width='7' height='1' fill='%23123477'/%3E%3Crect x='8' y='14' width='8' height='1' fill='%23123477'/%3E%3Crect x='7' y='8' width='1' height='7' fill='%23050c26'/%3E%3Crect y='15' width='16' height='1' fill='%23050c26'/%3E%3C/svg%3E"); background-size: auto, 48px 48px; image-rendering: pixelated; }
+  /* coin-block colours, matching the app's Underground theme (all CSS, no images from any game) */
+  :root { --bg:#170d04; --card:#2a170a; --text:#fff4dc; --muted:#d9bf95; --gold:#f8b800; --amber:#e89c00; --coin:#ffd84a; --outline:#5c2a00; --rivet:#8b4513; --ink:#3a1a00; }
+  body { background: radial-gradient(1100px 560px at 75% -10%, rgba(248,184,0,0.18), transparent 60%), linear-gradient(180deg, rgba(23,13,4,0.86), rgba(18,10,3,0.95)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%234a2608'/%3E%3Crect width='15' height='1' fill='%23a0581c'/%3E%3Crect width='1' height='7' fill='%23a0581c'/%3E%3Crect y='6' width='15' height='1' fill='%232e1604'/%3E%3Crect x='15' width='1' height='7' fill='%230f0702'/%3E%3Crect y='7' width='16' height='1' fill='%230f0702'/%3E%3Crect y='8' width='7' height='1' fill='%23a0581c'/%3E%3Crect x='8' y='8' width='8' height='1' fill='%23a0581c'/%3E%3Crect x='8' y='8' width='1' height='7' fill='%23a0581c'/%3E%3Crect y='14' width='7' height='1' fill='%232e1604'/%3E%3Crect x='8' y='14' width='8' height='1' fill='%232e1604'/%3E%3Crect x='7' y='8' width='1' height='7' fill='%230f0702'/%3E%3Crect y='15' width='16' height='1' fill='%230f0702'/%3E%3C/svg%3E"); background-size: auto, auto, 48px 48px; image-rendering: pixelated; }
   img { image-rendering: auto; }
-  .logo-text { font-weight: 900; }
-  .logo-text span { display: inline-block; text-shadow: 3px 3px 0 rgba(0,0,0,0.85); }
-  .logo-text span:nth-child(5n+1) { color: #ff4b3e; } .logo-text span:nth-child(5n+2) { color: #ffc83d; }
-  .logo-text span:nth-child(5n+3) { color: #3fd16a; } .logo-text span:nth-child(5n+4) { color: #4aa3ff; } .logo-text span:nth-child(5n) { color: #fff; }
-  .logo-text span:nth-child(odd) { transform: rotate(-2deg); } .logo-text span:nth-child(even) { transform: translateY(2px) rotate(2deg); }
-  h2 { font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,0.6); }
-  .btn { border: 2px solid #6b0c05 !important; background: linear-gradient(180deg, #ff5a4c 0 50%, #e0281d 50% 100%) !important; box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 4px 0 #6b0c05 !important; font-weight: 800; color: #fff !important; text-shadow: 1px 1px 0 rgba(0,0,0,0.4); }
-  .btn.ghost { border-color: rgba(0,0,0,0.6) !important; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05)) !important; box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 4px 0 rgba(0,0,0,0.55) !important; }
-  .feat, .step { border: 2px solid rgba(0,0,0,0.45) !important; box-shadow: 0 5px 0 rgba(0,0,0,0.4); }
-  .num { background: linear-gradient(180deg, #ffd23a, #f8b800 60%, #c06800) !important; color: #fff !important; border: 2px solid #4a2200; border-radius: 6px !important; text-shadow: 2px 2px 0 #7a3f00; font-weight: 900; }
-  .shot { border: 3px solid rgba(0,0,0,0.6); border-radius: 14px; }
-  footer, .note { position: relative; }
-  body::after { content: ""; display: block; height: 32px; background: linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.45)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231d4fb3'/%3E%3Crect width='15' height='1' fill='%237fb0ff'/%3E%3Crect width='1' height='7' fill='%237fb0ff'/%3E%3Crect y='6' width='15' height='1' fill='%23123477'/%3E%3Crect x='15' width='1' height='7' fill='%23050c26'/%3E%3Crect y='7' width='16' height='1' fill='%23050c26'/%3E%3Crect y='8' width='7' height='1' fill='%237fb0ff'/%3E%3Crect x='8' y='8' width='8' height='1' fill='%237fb0ff'/%3E%3Crect x='8' y='8' width='1' height='7' fill='%237fb0ff'/%3E%3Crect y='14' width='7' height='1' fill='%23123477'/%3E%3Crect x='8' y='14' width='8' height='1' fill='%23123477'/%3E%3Crect x='7' y='8' width='1' height='7' fill='%23050c26'/%3E%3Crect y='15' width='16' height='1' fill='%23050c26'/%3E%3C/svg%3E"); background-size: auto, 32px 32px; border-top: 2px solid #050c26; }
+  a { color: var(--coin); }
+  header img.logo { filter: drop-shadow(0 8px 0 rgba(0,0,0,0.45)); }
+  .logo-text { font-weight: 900; line-height: 1.05; }
+  .logo-text span { display: inline-block; color: var(--coin); text-shadow: 4px 4px 0 var(--outline), -2px -2px 0 var(--outline), 2px -2px 0 var(--outline), -2px 2px 0 var(--outline); }
+  .logo-text span:nth-child(n+5) { color: var(--gold); }
+  .logo-text em { display: block; font-style: normal; font-size: 0.32em; letter-spacing: 0.5em; text-transform: uppercase; color: var(--muted); margin-top: 6px; text-shadow: none; }
+  .formerly { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  h2 { font-weight: 900; color: var(--coin); text-shadow: 3px 3px 0 var(--outline); }
+  .btn { border: 3px solid var(--outline) !important; background: linear-gradient(180deg, #ffd84a 0 50%, #f8b800 50% 100%) !important;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), inset 0 -3px 0 var(--amber), 0 5px 0 var(--outline) !important; font-weight: 900; color: var(--ink) !important; text-shadow: none; border-radius: 12px !important; }
+  .btn.ghost { border-color: rgba(0,0,0,0.65) !important; background: linear-gradient(180deg, rgba(255,216,120,0.16), rgba(255,216,120,0.05)) !important; color: var(--text) !important; box-shadow: inset 0 2px 0 rgba(255,255,255,0.15), 0 4px 0 rgba(0,0,0,0.55) !important; }
+  .feat, .step { background: var(--card) !important; border: 2px solid rgba(0,0,0,0.55) !important; box-shadow: inset 0 0 0 1px rgba(248,184,0,0.15), 0 5px 0 rgba(0,0,0,0.45); }
+  .feat b, .step b { color: var(--text); }
+  .num { position: relative; width: 32px !important; height: 32px !important; background: var(--gold) !important; color: #fff6d8 !important; border: 3px solid var(--outline); border-radius: 4px !important; text-shadow: 2px 2px 0 var(--outline); font-weight: 900;
+    box-shadow: inset -3px -3px 0 #c06800, inset 3px 3px 0 #ffd84a; }
+  .shot { border: 3px solid rgba(0,0,0,0.65); border-radius: 14px; }
+  .note { background: rgba(248,184,0,0.1) !important; border: 2px solid rgba(248,184,0,0.45) !important; }
+  .qrow { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .qrow figure { margin: 0; text-align: center; color: var(--muted); font-size: 13px; }
+  .q { position: relative; width: 54px; height: 54px; margin: 0 auto 8px; border: 3px solid var(--outline); border-radius: 4px; background: var(--gold); overflow: hidden;
+    display: grid; place-items: center; font: 900 32px/1 "Arial Black", "Segoe UI", sans-serif; color: #fff6d8; text-shadow: 3px 3px 0 var(--outline); }
+  .q.nes { border-radius: 2px; box-shadow: inset -3px -3px 0 #c06800; animation: qnes 1.5s steps(1, end) infinite; font-family: Consolas, "Courier New", monospace; }
+  .q.snes { border-radius: 5px; background: linear-gradient(180deg, #ffe680, #f8b800 45%, #e89c00); box-shadow: inset 3px 3px 0 rgba(255,255,255,0.55), inset -3px -3px 0 rgba(140,70,0,0.55); }
+  .q.gb { border-radius: 2px; background: #8bac0f; border-color: #0f380f; color: #0f380f; text-shadow: 2px 2px 0 #9bbc0f; box-shadow: inset 3px 3px 0 #9bbc0f, inset -3px -3px 0 #306230; font-family: Consolas, "Courier New", monospace; }
+  .q.n64 { border-width: 5px; border-color: #ffe680 #b86a00 #8a4f00 #ffd23a; background: radial-gradient(circle at 34% 28%, #fff1a8, #ffd84a 22%, #f8b800 55%, #dc8c00); box-shadow: 0 0 0 2px var(--outline); animation: qfloat 2.6s ease-in-out infinite; }
+  .q.glossy { border-radius: 11px; border-color: var(--rivet); background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.15) 46%, transparent 47%), linear-gradient(180deg, #ffd84a, #f8b800 60%, #e89c00); color: #fff; text-shadow: 2px 2px 0 #b86a00; }
+  .q.switch { border-radius: 9px; background: linear-gradient(180deg, #ffc61a, #f8b800); box-shadow: inset 0 -5px 0 #e89c00, inset 0 3px 0 rgba(255,255,255,0.45); color: #fff; animation: qbob 3s ease-in-out infinite; }
+  .q.paper { border-color: #fff; box-shadow: 0 0 0 1.5px rgba(92,42,0,0.55), 4px 5px 0 rgba(0,0,0,0.35); color: #fff; text-shadow: 1.5px 1.5px 0 var(--outline); rotate: -4deg; animation: qflutter 2.8s ease-in-out infinite alternate; }
+  @keyframes qnes { 0%, 50% { color: #fff6d8; } 58.3% { color: #ffd84a; } 66.7%, 75% { color: #e89c00; } 83.3% { color: #ffd84a; } 91.7%, 100% { color: #fff6d8; } }
+  @keyframes qfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes qbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+  @keyframes qflutter { from { transform: rotate(0deg); } to { transform: rotate(3deg) translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { .q { animation: none !important; } }
+  body::after { content: ""; display: block; height: 32px; background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.5)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%234a2608'/%3E%3Crect width='15' height='1' fill='%23a0581c'/%3E%3Crect width='1' height='7' fill='%23a0581c'/%3E%3Crect y='6' width='15' height='1' fill='%232e1604'/%3E%3Crect x='15' width='1' height='7' fill='%230f0702'/%3E%3Crect y='7' width='16' height='1' fill='%230f0702'/%3E%3Crect y='8' width='7' height='1' fill='%23a0581c'/%3E%3Crect x='8' y='8' width='8' height='1' fill='%23a0581c'/%3E%3Crect x='8' y='8' width='1' height='7' fill='%23a0581c'/%3E%3Crect y='14' width='7' height='1' fill='%232e1604'/%3E%3Crect x='8' y='14' width='8' height='1' fill='%232e1604'/%3E%3Crect x='7' y='8' width='1' height='7' fill='%230f0702'/%3E%3Crect y='15' width='16' height='1' fill='%230f0702'/%3E%3C/svg%3E"); background-size: auto, 32px 32px; border-top: 2px solid #0f0702; }
 </style>
 </head>
 <body>
 <header class="wrap">
-  <img class="logo" src="img/icon.png" alt="MarioHub icon" />
-  <h1 class="logo-text" aria-label="MarioHub"><span>M</span><span>a</span><span>r</span><span>i</span><span>o</span><span>H</span><span>u</span><span>b</span></h1>
+  <img class="logo" src="img/icon.png" alt="CoinBlock Launcher icon" />
+  <h1 class="logo-text" aria-label="CoinBlock Launcher"><span>C</span><span>o</span><span>i</span><span>n</span><span>B</span><span>l</span><span>o</span><span>c</span><span>k</span><em>Launcher</em></h1>
   <p class="tag">One launcher for the mainline Mario platformers and every Paper Mario. PC versions or emulators, your choice. You bring the games.</p>
-  <a class="btn" href="https://github.com/martinnicev/MarioHub/releases/latest">⬇ Download for Windows</a>
-  <a class="btn ghost" href="https://github.com/martinnicev/MarioHub">View on GitHub</a>
+  <a class="btn" href="https://github.com/martinnicev/CoinBlockLauncher/releases/latest">⬇ Download for Windows</a>
+  <a class="btn ghost" href="https://github.com/martinnicev/CoinBlockLauncher">View on GitHub</a>
   <p class="small">Windows 10/11 · free and open source (MIT) · portable · no telemetry</p>
 </header>
 
-<div class="wrap"><img class="shot" src="img/start.png" alt="MarioHub first launch screen" /></div>
+<div class="wrap"><img class="shot" src="img/library.png" alt="CoinBlock Launcher library: box art, era tabs and a ? block on every game you haven't linked yet" /></div>
 
 <section class="wrap">
   <h2>Three clicks to play</h2>
@@ -93,6 +123,15 @@
 </section>
 
 <section class="wrap">
+  <h2>A ? block for every era</h2>
+  <p class="small" style="text-align:center;margin:-6px auto 18px">Games you haven't linked yet wait behind a ? block drawn in their own era's style, animated at that era's pace.</p>
+  <div class="qrow" aria-hidden="true">
+    <figure><div class="q nes">?</div>8-bit</figure><figure><div class="q snes">?</div>16-bit</figure><figure><div class="q gb">?</div>Game Boy</figure>
+    <figure><div class="q n64">?</div>N64 &amp; GameCube</figure><figure><div class="q glossy">?</div>DS, Wii, 3DS, Wii U</figure><figure><div class="q switch">?</div>Switch</figure><figure><div class="q paper">?</div>Paper Mario</figure>
+  </div>
+</section>
+
+<section class="wrap">
   <h2>33 games</h2>
   <ul class="games">
     <li>Super Mario Bros.</li><li>The Lost Levels</li><li>Super Mario Bros. 2</li><li>Super Mario Bros. 3</li><li>Super Mario World</li><li>Yoshi's Island</li><li>Super Mario All-Stars</li><li>All-Stars + Super Mario World</li><li>Super Mario Land</li><li>Super Mario Land 2</li><li>Super Mario 64</li><li>Super Mario Sunshine</li><li>New Super Mario Bros.</li><li>Super Mario 64 DS</li><li>Super Mario 3D Land</li><li>New Super Mario Bros. Wii</li><li>Super Mario Galaxy</li><li>Super Mario Galaxy 2</li><li>New Super Mario Bros. U</li><li>New Super Luigi U</li><li>Super Mario 3D World</li><li>Super Mario Odyssey</li><li>Super Mario Bros. Wonder</li><li>3D World + Bowser's Fury</li><li>New Super Mario Bros. U Deluxe</li><li>Super Mario 3D All-Stars</li><li>Paper Mario</li><li>Paper Mario: The Thousand-Year Door</li><li>Super Paper Mario</li><li>Paper Mario: Sticker Star</li><li>Paper Mario: Color Splash</li><li>Paper Mario: The Origami King</li><li>The Thousand-Year Door (Switch)</li>
@@ -107,16 +146,16 @@
     <div class="feat"><b>Portable, nothing hidden</b><p>No installer, no registry, no telemetry, no accounts. Delete the folder and it's gone.</p></div>
     <div class="feat"><b>Locked-down downloads</b><p>It only downloads from official emulator and port hosts on a fixed list, and only when you press Install. Box art comes from the libretro thumbnail library and can be turned off.</p></div>
   </div>
-  <p class="small" style="text-align:center"><a href="https://github.com/martinnicev/MarioHub/blob/main/SECURITY.md">How to verify a download</a></p>
+  <p class="small" style="text-align:center"><a href="https://github.com/martinnicev/CoinBlockLauncher/blob/main/SECURITY.md">How to verify a download</a></p>
 </section>
 
 <section class="wrap">
-  <div class="note"><b>Bring your own files.</b> MarioHub includes no ROMs, disc images, BIOS, firmware or keys, and never downloads any. Use dumps of games you own, made from your own hardware.</div>
+  <div class="note"><b>Bring your own files.</b> CoinBlock Launcher includes no ROMs, disc images, BIOS, firmware or keys, and never downloads any. Use dumps of games you own, made from your own hardware.</div>
 </section>
 
 <footer class="wrap">
-  MarioHub is a fan-made launcher and is not affiliated with or endorsed by Nintendo. Game titles are trademarks of their owners.<br />
-  <a href="https://github.com/martinnicev/MarioHub">github.com/martinnicev/MarioHub</a>
+  CoinBlock Launcher is a fan-made launcher and is not affiliated with or endorsed by Nintendo. Game titles are trademarks of their owners.<br />
+  <a href="https://github.com/martinnicev/CoinBlockLauncher">github.com/martinnicev/CoinBlockLauncher</a>
 </footer>
 </body>
 </html>

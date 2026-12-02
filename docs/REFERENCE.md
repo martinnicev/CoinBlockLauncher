@@ -1,4 +1,4 @@
-# MarioHub reference
+# CoinBlock Launcher reference
 
 Everything beyond the quick start: the Emulators & Ports screen, how a game picks native or emulator, the native port list, linking dumps, controls and the manifest format. Back to the [README](../README.md).
 
@@ -15,13 +15,13 @@ Everything beyond the quick start: the Emulators & Ports screen, how a game pick
 
 Each row shows **Found** / **Not set** / **Missing** (a file you picked was moved), with **Browse…** and **Clear**. *Advanced: launch arguments* lets you change the command line with **Save** / **Reset** (the manifest default is shown underneath).
 
-**Auto-detect** looks a few folders deep in `emulators\` and `native_ports\` next to MarioHub, plus a few usual install folders (for example `%ProgramFiles%\Dolphin-x64`, `C:\RetroArch-Win64`, Steam's RetroArch). It only fills in what isn't found yet and never replaces something you picked. For native ports it takes `native_ports\<game_id>\` when exactly one `.exe` is in there.
+**Auto-detect** looks a few folders deep in `emulators\` and `native_ports\` next to CoinBlock Launcher, plus a few usual install folders (for example `%ProgramFiles%\Dolphin-x64`, `C:\RetroArch-Win64`, Steam's RetroArch). It only fills in what isn't found yet and never replaces something you picked. For native ports it takes `native_ports\<game_id>\` when exactly one `.exe` is in there.
 
 ### One-click install, or "already have the tools?"
 
-Every emulator row has **Install**: MarioHub downloads the project's official Windows build (newest GitHub release where the project uses GitHub, otherwise the pinned official URL) into `emulators\<name>\`, unpacks it, creates the portable-mode file/folder the project documents, and sets the path. RetroArch's Install also adds the four cores; each core also has **Install core**. Already have them? Use **Auto-detect** or **Already have it? Browse…**.
+Every emulator row has **Install**: CoinBlock Launcher downloads the project's official Windows build (newest GitHub release where the project uses GitHub, otherwise the pinned official URL) into `emulators\<name>\`, unpacks it, creates the portable-mode file/folder the project documents, and sets the path. RetroArch's Install also adds the four cores; each core also has **Install core**. Already have them? Use **Auto-detect** or **Already have it? Browse…**.
 
-`.7z`/`.rar` downloads (RetroArch, Dolphin, one 3DS port) are unpacked with 7-Zip if installed, otherwise Windows' own `tar.exe`. If neither can, MarioHub says so and the **Download page** button is the fallback.
+`.7z`/`.rar` downloads (RetroArch, Dolphin, one 3DS port) are unpacked with 7-Zip if installed, otherwise Windows' own `tar.exe`. If neither can, CoinBlock Launcher says so and the **Download page** button is the fallback.
 
 Each row's *setup steps & system requirements* panel lists the official setup steps, the published requirements ("Not stated" where the project publishes none) and buttons for the download page, website and requirements source. Checked 2026-11-28.
 
@@ -36,9 +36,9 @@ Each row's *setup steps & system requirements* panel lists the official setup st
 
 ### "What it needs": BIOS, keys and firmware checklist
 
-Each emulator row (and each game's page) shows what that emulator still needs from **your own console**, marked Needed / Recommended / Optional / Added. MarioHub works out "Needed" from the dumps you linked, so you only see what matters for you:
+Each emulator row (and each game's page) shows what that emulator still needs from **your own console**, marked Needed / Recommended / Optional / Added. CoinBlock Launcher works out "Needed" from the dumps you linked, so you only see what matters for you:
 
-| Emulator | Item | When it's needed | What MarioHub does |
+| Emulator | Item | When it's needed | What CoinBlock Launcher does |
 |---|---|---|---|
 | RetroArch | `disksys.rom` (FDS BIOS) | Only for `.fds` Lost Levels dumps | **Add file…** checks the size (8,192 bytes) and copies it to RetroArch's `system\` folder |
 | Cemu | `keys.txt` | Only for encrypted `.wud`/`.wux` dumps | **Add file…** checks it holds 32-character keys and copies it to Cemu's data folder (`portable\` when present) |
@@ -51,31 +51,31 @@ Missing "Needed" items also show in the bar above the library with an **Add** bu
 
 ### Controller & fullscreen
 
-- **RetroArch**: after Install (or **Set up controller**), MarioHub sets `video_fullscreen` and `input_autodetect_enable` in `retroarch.cfg`, keeping all other settings. RetroArch then maps most pads from its own profiles.
+- **RetroArch**: after Install (or **Set up controller**), CoinBlock Launcher sets `video_fullscreen` and `input_autodetect_enable` in `retroarch.cfg`, keeping all other settings. RetroArch then maps most pads from its own profiles.
 - **Dolphin** (portable installs only; other installs show the steps instead): writes a GameCube pad and a Wii Remote + Nunchuk layout for an Xbox-style controller (player 1). Wii: A = A, RT = B, B = shake/spin, X/Y = 1/2, left stick = Nunchuk, LB/LT = C/Z, right stick = pointer. An existing layout is kept unless you press **Set up controller**.
 - **Cemu, melonDS, Azahar, Ryujinx**: their controller files are tied to one device, so the row shows a short in-emulator setup with an **Open emulator** button.
 
-Files MarioHub changes are backed up first as `<name>.mariohub.bak`.
+Files CoinBlock Launcher changes are backed up first as `<name>.coinblock.bak`.
 
 ### Off-brand controllers (USB N64 pads and the like)
 
 Cheap DirectInput pads show up in Windows but most ports ignore them, because SDL (which most ports and recomps use for input) has no mapping for them. **Settings → Controllers → Map** fixes that without installing anything:
 
-1. Press each button when MarioHub asks (Enter skips a button your pad doesn't have), then push the stick right and up.
+1. Press each button when CoinBlock Launcher asks (Enter skips a button your pad doesn't have), then push the stick right and up.
 2. The mapping is saved in `state.json` under the pad's SDL GUID.
-3. Every game MarioHub starts gets it in `SDL_GAMECONTROLLERCONFIG`, so the pad shows up as a normal controller.
+3. Every game CoinBlock Launcher starts gets it in `SDL_GAMECONTROLLERCONFIG`, so the pad shows up as a normal controller.
 
 No driver, no virtual pad and no admin rights, so it also works on locked-down PCs (school, library). N64 layout: A → A, B → X, Z → left trigger, L/R → shoulders, C buttons → right stick, stick → left stick. Limit: games that only read XInput (Xbox) pads won't see the mapping.
 
-MarioHub never downloads games, BIOS, firmware or keys. Only these hosts are allowed: github.com, api.github.com, objects.githubusercontent.com, release-assets.githubusercontent.com, buildbot.libretro.com, dl.dolphin-emu.org, git.ryujinx.app.
+CoinBlock Launcher never downloads games, BIOS, firmware or keys. Only these hosts are allowed: github.com, api.github.com, objects.githubusercontent.com, release-assets.githubusercontent.com, buildbot.libretro.com, dl.dolphin-emu.org, git.ryujinx.app.
 
-**Where choices are stored:** `user_files\_mariohub\state.json`. The manifest is never changed. When launching, MarioHub uses, in order: the path you picked (any folder, any drive) → the manifest's default path next to the exe → *not configured*. Picks inside the MarioHub folder are saved relative to it, so the whole folder can move to another drive.
+**Where choices are stored:** `user_files\_coinblock\state.json`. The manifest is never changed. When launching, CoinBlock Launcher uses, in order: the path you picked (any folder, any drive) → the manifest's default path next to the exe → *not configured*. Picks inside the CoinBlock Launcher folder are saved relative to it, so the whole folder can move to another drive.
 
 ---
 
 ## 2. How a game runs: Native-First + Emulator Fallback
 
-For each title MarioHub works out a **mode**:
+For each title CoinBlock Launcher works out a **mode**:
 
 | Situation | Mode |
 |---|---|
@@ -93,7 +93,7 @@ Each card shows a mode badge (**NATIVE** / **EMULATOR**) and a state badge:
 | **NO RUNNER** | The emulator / port for the current mode isn't set yet (or the picked file is gone). Set it in Emulators & Ports or the game's Native port section. |
 | **READY** | Press Play. |
 
-While a game runs, MarioHub hides itself. When the game exits it comes back and takes focus again. Each run's output is saved to `user_files\_mariohub\logs\<game_id>.log`.
+While a game runs, CoinBlock Launcher hides itself. When the game exits it comes back and takes focus again. Each run's output is saved to `user_files\_coinblock\logs\<game_id>.log`.
 
 ---
 
@@ -115,8 +115,8 @@ Normally you set these from **Emulators & Ports** (section 2). The table lists t
 
 Notes:
 - **BIOS, firmware and keys are never included.** *The Lost Levels* as an `.fds` file needs the FDS BIOS (`disksys.rom`) from your own hardware in RetroArch's `system\` folder. Cemu needs your own `keys.txt` for encrypted Wii U dumps. 3DS dumps must be decrypted. melonDS works with its built-in FreeBIOS.
-- **Switch:** MarioHub copies your linked `prod.keys` to where the emulator reads it before launch. If the Ryujinx you picked has a `portable\` folder next to it, that's `portable\system\`; otherwise `%APPDATA%\Ryujinx\system\`. For another Switch emulator, pick its exe and set its launch arguments under *Advanced*.
-- The defaults are reasonable starting points. Emulator command lines change between versions, so check your emulator's docs if a launch fails. The exact command MarioHub ran is the first line of the game's log.
+- **Switch:** CoinBlock Launcher copies your linked `prod.keys` to where the emulator reads it before launch. If the Ryujinx you picked has a `portable\` folder next to it, that's `portable\system\`; otherwise `%APPDATA%\Ryujinx\system\`. For another Switch emulator, pick its exe and set its launch arguments under *Advanced*.
+- The defaults are reasonable starting points. Emulator command lines change between versions, so check your emulator's docs if a launch fails. The exact command CoinBlock Launcher ran is the first line of the game's log.
 
 ---
 
@@ -127,7 +127,7 @@ Each manifest entry has a `native_port` block with a **`status`**:
 - **`community`**: a well-known open-source PC port that you build or obtain yourself:
   - **Super Mario 64**: the *sm64coopdx / sm64ex* family of ports built from the decompilation. These extract assets from **your** US `.z64`.
   - **Super Mario World**: an open-source reverse-engineered C port (for example snesrev's `smw`) that reads **your** `smw.sfc`.
-- **`placeholder`**: a configurable slot. Names like *nesrecomp*, *NSMB Wii recomp*, *super-odyssey-pc-recomp*, *SwitchRecomp* or *SuperWonders* appear in `project_hint` **only as hints. MarioHub does not claim these projects exist, are finished, or are legal where you live.** If you have a port or recomp, point the slot at it. If not, the title runs through its emulator.
+- **`placeholder`**: a configurable slot. Names like *nesrecomp*, *NSMB Wii recomp*, *super-odyssey-pc-recomp*, *SwitchRecomp* or *SuperWonders* appear in `project_hint` **only as hints. CoinBlock Launcher does not claim these projects exist, are finished, or are legal where you live.** If you have a port or recomp, point the slot at it. If not, the title runs through its emulator.
 
 To add a port (all from inside the app):
 
@@ -136,7 +136,7 @@ To add a port (all from inside the app):
 3. Adjust **Launch arguments** if the port needs them (default `{rom}`), then **Save**. **Reset** goes back to the manifest defaults.
 4. **Optional setup / recompile step:** if the port is built or prepared from your dump (asset extraction, static recompilation), pick its **Build / setup tool** (`.exe`, `.bat` or `.cmd`) and set **Build arguments**, e.g. `--input {rom} --keys {keys} --out {exe_dir}`.
 
-   After you link a dump, MarioHub runs this step in the background and streams its output live into the drawer's log. The card shows **SETUP** until the executable exists, then **READY**. You can also run it with **Run native setup**.
+   After you link a dump, CoinBlock Launcher runs this step in the background and streams its output live into the drawer's log. The card shows **SETUP** until the executable exists, then **READY**. You can also run it with **Run native setup**.
 5. Mods go in `native_ports\<game_id>\mods`. **Open Mods folder** opens it.
 
 Advanced users can still set defaults in the manifest (`native_port.executable_path`, `launch_args_template`, `build_tool_path`, `build_args_template`); anything picked in the app takes priority.
@@ -147,21 +147,21 @@ Native is the main way to play. Each game's **Native port / recomp** section lis
 
 **How one-click port installs stay safe**
 
-- **Pinned releases.** Every port is pinned to one release file and its SHA-256 (`PORT_PINS` in `mariohub/catalog.py`). MarioHub downloads exactly that file and deletes it, without unpacking or running anything, if the checksum doesn't match. A newer release is only used once its pin is updated (`python tools/update_pins.py` lists what changed).
+- **Pinned releases.** Every port is pinned to one release file and its SHA-256 (`PORT_PINS` in `coinblock/catalog.py`). CoinBlock Launcher downloads exactly that file and deletes it, without unpacking or running anything, if the checksum doesn't match. A newer release is only used once its pin is updated (`python tools/update_pins.py` lists what changed).
 - **Unreviewed ports are opt-in.** **Install everything** and **Set them up** use established ports and emulators unless you tick *Also use new fan-made PC versions* or say yes when asked.
 - **See who made it first.** Installing a **"new, unreviewed"** port by hand takes a second press. The first press shows the project's age, its stars and a warning when it's under 30 days old or has fewer than 10 stars.
 
 No playable PC port was found for SMB2 (USA), Super Mario Galaxy 2, Super Mario 3D World (Wii U), Super Mario All-Stars + Super Mario World, New Super Luigi U, New Super Mario Bros. U Deluxe, Super Mario 3D All-Stars, Super Paper Mario, Paper Mario: Sticker Star, Color Splash, The Origami King or the Switch Thousand-Year Door; those use the emulator.
 
-**Dump regions.** Many ports read only one release of the game (most need the USA one). The *Reads this dump* column comes from each project's README and is shown on the port in the app. MarioHub reads the region from the dump's file name (No-Intro / Redump tags like `(USA)`, or a GameCube/Wii disc ID like `GMSE01`). When it doesn't match, the game page and *Find my games* say so, **Set them up** doesn't install that port, and the game plays with the emulator, unless you pick *PC version* yourself. A file name with no region tag can't be checked; the game page says that too.
+**Dump regions.** Many ports read only one release of the game (most need the USA one). The *Reads this dump* column comes from each project's README and is shown on the port in the app. CoinBlock Launcher reads the region from the dump's file name (No-Intro / Redump tags like `(USA)`, or a GameCube/Wii disc ID like `GMSE01`). When it doesn't match, the game page and *Find my games* say so, **Set them up** doesn't install that port, and the game plays with the emulator, unless you pick *PC version* yourself. A file name with no region tag can't be checked; the game page says that too.
 
-**Getting the game into the port.** Before a port starts, MarioHub puts your linked dump next to its exe: under the fixed name the port looks for when it has one, otherwise under the dump's own name, since a port's file picker opens in its own folder. It's a hardlink when the drive allows it, otherwise a copy (disc images over 512 MB on another drive are left where they are). If the port asks for the file, MarioHub has also copied its full path to the clipboard: press Ctrl+V in the file box. The Switch ports need your game's ExeFS and RomFS folders, not the `.nsp`, so MarioHub also installs Ryujinx as their backup.
+**Getting the game into the port.** Before a port starts, CoinBlock Launcher puts your linked dump next to its exe: under the fixed name the port looks for when it has one, otherwise under the dump's own name, since a port's file picker opens in its own folder. It's a hardlink when the drive allows it, otherwise a copy (disc images over 512 MB on another drive are left where they are). If the port asks for the file, CoinBlock Launcher has also copied its full path to the clipboard: press Ctrl+V in the file box. The Switch ports need your game's ExeFS and RomFS folders, not the `.nsp`, so CoinBlock Launcher also installs Ryujinx as their backup.
 
 | Game | Project | Install | Status | Reads this dump | First start |
 |---|---|---|---|---|---|
-| `smb1` | [Super Mario Bros. NES Recomp](https://github.com/mstan/SuperMarioBrosNESRecomp/releases) | one-click | new, unreviewed | any region | First start asks for your Super Mario Bros. (World) .nes. Pick the file MarioHub shows; it's remembered. |
-| `smb1` | [SMB-Vanilla (C decomp)](https://github.com/nukep/SMB-Vanilla/releases) | one-click | new, unreviewed | not stated | Nothing to do: MarioHub hands it your .nes. |
-| `smas` | [Super Mario All-Stars PC Port](https://github.com/Darhkfox/SuperMarioAllStars/releases) | one-click | new, unreviewed | USA | Nothing to do: MarioHub puts your .sfc next to it. Pick a game on its launcher. |
+| `smb1` | [Super Mario Bros. NES Recomp](https://github.com/mstan/SuperMarioBrosNESRecomp/releases) | one-click | new, unreviewed | any region | First start asks for your Super Mario Bros. (World) .nes. Pick the file CoinBlock Launcher shows; it's remembered. |
+| `smb1` | [SMB-Vanilla (C decomp)](https://github.com/nukep/SMB-Vanilla/releases) | one-click | new, unreviewed | not stated | Nothing to do: CoinBlock Launcher hands it your .nes. |
+| `smas` | [Super Mario All-Stars PC Port](https://github.com/Darhkfox/SuperMarioAllStars/releases) | one-click | new, unreviewed | USA | Nothing to do: CoinBlock Launcher puts your .sfc next to it. Pick a game on its launcher. |
 | `smb_lost_levels` | [SMB2 Japan FDS Recomp](https://github.com/mstan/SuperMarioBros2JapanFDSRecomp/releases) | one-click | new, unreviewed | Japan | In its launcher pick your .fds disk image, then Settings > System > Select BIOS... and pick your disksys.rom. |
 | `smb3` | [Mushroom Recompiled](https://github.com/gorigamia/mushroomrecompiled/releases) | one-click | new, unreviewed | USA | Press Select ROM and pick your .nes. It's remembered. |
 | `smw` | [Super Mario World Recomp](https://github.com/mstan/SuperMarioWorldRecomp/releases) | one-click | new, unreviewed | USA | First start opens a file picker: pick your Super Mario World (USA) .sfc/.smc. It's remembered. |
@@ -169,39 +169,39 @@ No playable PC port was found for SMB2 (USA), Super Mario Galaxy 2, Super Mario 
 | `yoshis_island` | [SMW2 Recomp](https://github.com/mpolizel/SMW2Recomp/releases) | one-click | new, unreviewed | USA | Pick your Yoshi's Island (USA) .sfc when asked. It builds once (a few minutes), then plays. |
 | `sml` | [Super Mario Land Recomp](https://github.com/omegakatana92/Super-Mario-Land-Recomp/releases) | one-click | new, unreviewed | not stated | If it asks for a ROM, pick your Super Mario Land .gb. |
 | `sml2` | [Six Golden Coins (sml2-rs)](https://github.com/patricksmill/sml2-rs/releases) | one-click | new, unreviewed | not stated | Settings > Game > Import ROM... and pick your .gb. It restarts by itself. |
-| `sm64` | [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx/releases) | one-click | established | USA | First start asks for your US .z64. Pick the file MarioHub shows. |
+| `sm64` | [sm64coopdx](https://github.com/coop-deluxe/sm64coopdx/releases) | one-click | established | USA | First start asks for your US .z64. Pick the file CoinBlock Launcher shows. |
 | `sms` | [SMS Launcher (Sunshine PC port)](https://github.com/chasem-dev/sms-launcher/releases) | one-click | new, unreviewed | USA | In the launcher: Download setup files, then Choose disc image and pick your GMSE01 disc. It builds once. |
-| `nsmb_ds` | [NSMB DS VanillaPlus](https://github.com/xcoffeetommyx/NSMB-DS-VanillaPlus-Releases/releases) | one-click | new, unreviewed | USA | The builder opens: browse for your .nds, press Build, then Play. After that MarioHub starts the built game directly. |
-| `sm64ds` | [Super Mario 64 DS Recomp](https://github.com/mstan/supermario64dsrecomp/releases) | one-click | new, unreviewed | Europe | Nothing to do: MarioHub puts your .nds next to it. |
-| `sm3dl` | [Super Mario 3D Land Recompiled](https://github.com/Okxmir/super-mario-3d-land-recompiled/releases) | one-click | new, unreviewed | Europe | MarioHub runs its build with your .3ds once (it downloads its own tools, takes a while), then plays. |
+| `nsmb_ds` | [NSMB DS VanillaPlus](https://github.com/xcoffeetommyx/NSMB-DS-VanillaPlus-Releases/releases) | one-click | new, unreviewed | USA | The builder opens: browse for your .nds, press Build, then Play. After that CoinBlock Launcher starts the built game directly. |
+| `sm64ds` | [Super Mario 64 DS Recomp](https://github.com/mstan/supermario64dsrecomp/releases) | one-click | new, unreviewed | Europe | Nothing to do: CoinBlock Launcher puts your .nds next to it. |
+| `sm3dl` | [Super Mario 3D Land Recompiled](https://github.com/Okxmir/super-mario-3d-land-recompiled/releases) | one-click | new, unreviewed | Europe | CoinBlock Launcher runs its build with your .3ds once (it downloads its own tools, takes a while), then plays. |
 | `nsmb_wii` | [NSMBWiicompiled](https://github.com/ral1009/NSMBWiicompiled/releases) | one-click | new, unreviewed | USA or Europe | The setup window asks for your disc image once, then Play. |
 | `nsmb_wii` | [NSMB Wii Recompilation](https://github.com/WitherBlitz/NSMB-Wii-Recompilation/releases) | one-click | new, unreviewed | not stated | Needs the game extracted with Dolphin (Extract Entire Disc); first start asks for that folder. |
-| `smg` | [Nebula](https://github.com/keepvaibin/nebula/releases) | opens its setup | new, unreviewed | not stated | MarioHub opens Nebula's setup: choose your disc image and Install, then Browse... to Nebula.exe. |
+| `smg` | [Nebula](https://github.com/keepvaibin/nebula/releases) | opens its setup | new, unreviewed | not stated | CoinBlock Launcher opens Nebula's setup: choose your disc image and Install, then Browse... to Nebula.exe. |
 | `nsmbu` | [NSMBU Recomp](https://github.com/nsmbu-recomp/nsmbu-recomp/releases) | one-click | new, unreviewed | not stated | First start opens its installer: pick your .wua, or .wud/.wux plus keys. Takes a few minutes once. |
 | `smo` | [Super Odyssey PC Recomp](https://github.com/Simon3Sarkis/super-odyssey-pc-recomp/releases) | one-click | new, unreviewed | not stated | Choose the folder with the exefs and romfs of your own game (1.0.0, or 1.4.1 with the update applied). |
 | `smo` | [OdysseyRecomp](https://github.com/rwwo8/OdysseyRecomp/releases) | one-click | new, unreviewed | not stated | Choose the folder with the exefs and romfs of your own game (1.0.0, no updates). |
 | `smb_wonder` | [SuperWonders](https://github.com/vfjoo888/SuperWonders/releases) | one-click | new, unreviewed | not stated | Run Start WonderBuilder.cmd, pick your ExeFS and RomFS folders and an output folder, Build, then Browse... to wonder.exe. |
 | `sm3dw_bf` | [Super3D](https://github.com/vfjoo888/Super3D/releases) | one-click | new, unreviewed | not stated | Its launcher prepares the game from your ExeFS and RomFS folders. |
-| `paper_mario` | [PaperBoat (Harbour Masters)](https://github.com/HarbourMasters/PaperBoat/releases) | one-click | established | USA | First start asks for your US .z64. Pick the file MarioHub shows; it extracts the assets once. |
+| `paper_mario` | [PaperBoat (Harbour Masters)](https://github.com/HarbourMasters/PaperBoat/releases) | one-click | established | USA | First start asks for your US .z64. Pick the file CoinBlock Launcher shows; it extracts the assets once. |
 | `ttyd` | [Paper Cut](https://github.com/LLCOOLT/paper-cut/releases) | one-click | new, unreviewed | Japan or USA or Europe | Add your disc image to its library (Add game), pick it and play. |
 
 ### Template tokens
 
 `{rom}` `{rom_dir}` `{rom_name}` `{game_id}` `{game_dir}` `{save_dir}` `{keys}` `{keys_dir}` `{exe}` `{exe_dir}` `{core}` `{mod_folder}` `{base}`
 
-In the app, arguments are one line of text: separate them with spaces and put double quotes around an argument that contains spaces (backslashes are kept as-is, so Windows paths work). In the manifest, write templates as **JSON arrays** (each element is one argument). Paths can be relative to the MarioHub folder and can use `%APPDATA%`-style variables.
+In the app, arguments are one line of text: separate them with spaces and put double quotes around an argument that contains spaces (backslashes are kept as-is, so Windows paths work). In the manifest, write templates as **JSON arrays** (each element is one argument). Paths can be relative to the CoinBlock Launcher folder and can use `%APPDATA%`-style variables.
 
 ---
 
 ## 5. Linking your own dumps (BYOF)
 
 - **Drag & drop** a file onto a card, or use **Link Game File** / **Re-link File**.
-- MarioHub checks the extension (`accepted_extensions`). For a `.zip`, it extracts the single matching ROM inside.
+- CoinBlock Launcher checks the extension (`accepted_extensions`). For a `.zip`, it extracts the single matching ROM inside.
 - It computes **SHA-256 on a background thread** with a live progress bar, so the UI never freezes, even on 15 GB Switch dumps. You can cancel.
-- **Hash verification:** every `expected_sha256` ships **empty**. With no reference hash, MarioHub records your dump's hash but can't verify it ("No reference hash"). For strict checking, put one hash or a list of hashes in `expected_sha256` (from your own known-good dump or a DAT you trust). A mismatch is rejected unless **Bypass hash check** is on, per game in the drawer or globally in Settings. Use bypass for patched, translated or alternate-revision dumps.
+- **Hash verification:** every `expected_sha256` ships **empty**. With no reference hash, CoinBlock Launcher records your dump's hash but can't verify it ("No reference hash"). For strict checking, put one hash or a list of hashes in `expected_sha256` (from your own known-good dump or a DAT you trust). A mismatch is rejected unless **Bypass hash check** is on, per game in the drawer or globally in Settings. Use bypass for patched, translated or alternate-revision dumps.
 - **Storage** (Settings → *How to store linked files*): **Auto** copies files under 1 GB into `user_files\<game_id>\`. Bigger disc images are hardlinked when they're on the same drive, otherwise referenced in place. Wii U loose title folders (link the `code\*.rpx`) are always referenced in place, so keep that folder where it is.
 - **Switch titles** then ask for **`prod.keys` dumped from your own console**. It's copied to `user_files\<game_id>\keys\`. You can also drop a `.keys` file on the card.
-- **Custom covers:** put `cover.png` / `.jpg` / `.webp` in `user_files\<game_id>\`. Otherwise MarioHub draws an original abstract placeholder cover.
+- **Custom covers:** put `cover.png` / `.jpg` / `.webp` in `user_files\<game_id>\`. Otherwise CoinBlock Launcher draws an original abstract placeholder cover.
 
 ---
 
@@ -223,9 +223,31 @@ In the app, arguments are one line of text: separate them with spaces and put do
 
 ## 6b. Box art, filters and series
 
-- **Covers** download once in the background from the [libretro-thumbnails](https://github.com/libretro-thumbnails) project (the thumbnails RetroArch shows), using the No-Intro / Redump names in each game's `cover_art`. They're scaled down and kept in `user_files\_mariohub\covers\`. Switch games have no libretro set, so they use the cover file from the game's English Wikipedia article (`upload.wikimedia.org/wikipedia/en/`; NSMBU Deluxe and the 2024 Thousand-Year Door use the original's art, since Wikipedia has none of their own). Only those two places are contacted, only PNG or JPEG data is accepted, and a game with no cover is retried after a week. Your own `user_files\<game>\cover.png` always wins. **Settings → Download covers** turns it off; **Get again** retries every game.
+- **Covers** download once in the background from the [libretro-thumbnails](https://github.com/libretro-thumbnails) project (the thumbnails RetroArch shows), using the No-Intro / Redump names in each game's `cover_art`. They're scaled down and kept in `user_files\_coinblock\covers\`. Switch games have no libretro set, so they use the cover file from the game's English Wikipedia article (`upload.wikimedia.org/wikipedia/en/`; NSMBU Deluxe and the 2024 Thousand-Year Door use the original's art, since Wikipedia has none of their own). Only those two places are contacted, only PNG or JPEG data is accepted, and a game with no cover is retried after a week. Your own `user_files\<game>\cover.png` always wins. **Settings → Download covers** turns it off; **Get again** retries every game.
 - **Filters** sit under the era tabs: *All / Installed / Ready to play / Not installed*, *All series / Super Mario / Paper Mario* and a console list with counts. They're remembered between starts. Keys: `I` cycles installed, `C` cycles console, `Esc` clears; on a pad LT and RT.
 - **Emulators only.** The quick start asks *PC versions where possible* or *Emulators only*. The second skips every port and installs just the emulators the games need. It's the same as turning off **Settings → Prefer PC versions**, and any game can still be switched on its page.
+
+## 6c. Look: Underground, Overworld and the ? blocks
+
+Two themes, **Underground** (dark: brown bricks lit by gold) and **Overworld** (light: sky and brick), both in coin-block gold (#F8B800 to #E89C00) with a dark brown outline. Body text is at least 4.5:1 against its background in both; `tools/ui_e2e.py` checks it.
+
+Every game you haven't linked shows a **? block in its own era's style**, drawn with CSS/SVG (no sprites or images from any game):
+
+| Style | Games | Idle animation |
+|---|---|---|
+| Flat 8-bit, square corner rivets | NES / FDS (SMB, Lost Levels, SMB2, SMB3, All-Stars) | the ? flashes light to dark, stepped at 8 fps |
+| 16-bit shaded, round rivets | SNES (Super Mario World, Yoshi's Island, All-Stars + SMW) | the ? turns edge-on and shimmers, 12 fps |
+| Four-green palette | Game Boy (Super Mario Land 1 and 2) | flashes at 8 fps |
+| 3D bevel with a lit face | N64 / GameCube (Super Mario 64, Sunshine) | smooth float and a glint |
+| Glossy and rounded | DS, 3DS, Wii, Wii U | smooth glint |
+| Modern, chunky outline | Switch | smooth bob and a shine |
+| Papercraft: flat, white cut edge, drop shadow | every Paper Mario | smooth flutter |
+
+Pointing at a card (or moving to it with the keyboard or a pad) bumps its block once, stepped for the old eras; Paper Mario blocks flip. With Windows' *Show animations* off (`prefers-reduced-motion`), the blocks and coins hold still.
+
+## 6d. Version numbers
+
+Versions are dates: `2026.12.02`, and a second release on the same day is `2026.12.02.1`.
 
 ## 7. Manifest reference (`manifest\games_manifest.json`)
 
@@ -269,7 +291,7 @@ In the app, arguments are one line of text: separate them with spaces and put do
 }
 ```
 
-**Updating MarioHub keeps your manifest.** When a new version adds games (1.8 added the seven Paper Mario games), they're inserted into your existing `games_manifest.json` on first start, next to where they belong, and new optional keys like `series` and `cover_art` are filled in only where your entries don't have them. Nothing you edited changes, a game you deleted isn't brought back (`_meta.known_ids` remembers what was offered), and the file before the update is kept as `games_manifest.before-update.json`. A manifest with errors is left alone.
+**Updating CoinBlock Launcher keeps your manifest.** When a new version adds games (1.8 added the seven Paper Mario games), they're inserted into your existing `games_manifest.json` on first start, next to where they belong, and new optional keys like `series` and `cover_art` are filled in only where your entries don't have them. Nothing you edited changes, a game you deleted isn't brought back (`_meta.known_ids` remembers what was offered), and the file before the update is kept as `games_manifest.before-update.json`. A manifest with errors is left alone.
 
 Run `python main.py --check` to validate the manifest and see which data folder is in use. To reset to the defaults, run `python tools\generate_manifest.py --force`.
 

@@ -1,6 +1,6 @@
-/* MarioHub UI controller.
- * Talks to Python through window.pywebview.api (see mariohub/api.py) and
- * receives push events through window.MarioHub.onEvent(...).
+/* CoinBlock Launcher UI controller.
+ * Talks to Python through window.pywebview.api (see coinblock/api.py) and
+ * receives push events through window.CoinBlock.onEvent(...).
  */
 (function () {
   "use strict";
@@ -10,11 +10,12 @@
 
   const FILTER_DEFAULTS = { installed: "all", series: "all", console: "all" };
   function loadFilters() {
-    try { return Object.assign({}, FILTER_DEFAULTS, JSON.parse(localStorage.getItem("mariohub.filters") || "{}")); }
+    // back-compat: "mariohub.*" keys are from before the rename to CoinBlock Launcher
+    try { return Object.assign({}, FILTER_DEFAULTS, JSON.parse(localStorage.getItem("coinblock.filters") || localStorage.getItem("mariohub.filters") || "{}")); }
     catch (e) { return Object.assign({}, FILTER_DEFAULTS); }
   }
   function saveFilters() {
-    try { localStorage.setItem("mariohub.filters", JSON.stringify(S.filters)); } catch (e) { /* private mode */ }
+    try { localStorage.setItem("coinblock.filters", JSON.stringify(S.filters)); } catch (e) { /* private mode */ }
     call("set_settings", { library_filters: S.filters });
   }
 
@@ -65,7 +66,7 @@
     if (/[?&]mock=1/.test(location.search)) {
       const s = document.createElement("script");
       s.src = "../tools/mock_api.js";
-      s.onload = () => { api = window.MarioHubMockApi; start(); };
+      s.onload = () => { api = window.CoinBlockMockApi; start(); };
       document.head.appendChild(s);
     }
   }
@@ -167,7 +168,7 @@
       `<div class="ck ok"><span class="ck-ic" aria-hidden="true">✓</span><div class="ck-t"><small>${esc(c.nothing || "Nothing extra needed.")}</small></div></div>`;
     const ctl = r.controller || {};
     const ctrl = ctl.auto
-      ? `<div class="ck ctl"><span class="ck-ic" aria-hidden="true">🎮</span><div class="ck-t"><b>Controller &amp; fullscreen</b> <span class="ck-tag">Automatic</span><small>${r.found ? "Set when MarioHub installs it. Press to apply again (your old settings are backed up)." : "Set up automatically after Install."}${ctl.layout ? " " + esc(ctl.layout) : ""}</small></div>
+      ? `<div class="ck ctl"><span class="ck-ic" aria-hidden="true">🎮</span><div class="ck-t"><b>Controller &amp; fullscreen</b> <span class="ck-tag">Automatic</span><small>${r.found ? "Set when CoinBlock Launcher installs it. Press to apply again (your old settings are backed up)." : "Set up automatically after Install."}${ctl.layout ? " " + esc(ctl.layout) : ""}</small></div>
          <button class="btn small" data-act="setup-controller" data-rt="${esc(r.runner_type)}" data-mnav ${r.found ? "" : "disabled"}>Set up controller</button></div>`
       : `<details class="rn-adv ck-guide"><summary data-mnav tabindex="0">🎮 Controller: 1-minute setup in the emulator</summary><ol class="steps">${(ctl.steps || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
          ${r.found ? `<button class="btn small" data-act="open-runner" data-rt="${esc(r.runner_type)}" data-mnav>Open emulator</button>` : ""}</details>`;
@@ -185,7 +186,7 @@
     }
     if (act === "open-runner") {
       const r = await call("open_runner", rt);
-      toast(r.ok ? "Opened. Do the step shown in MarioHub, then close the emulator." : r.error, r.ok ? "info" : "error", 7000);
+      toast(r.ok ? "Opened. Do the step shown in CoinBlock Launcher, then close the emulator." : r.error, r.ok ? "info" : "error", 7000);
       return true;
     }
     if (act === "setup-controller") {
@@ -197,18 +198,18 @@
     return false;
   }
   function trustText(t) {
-    let msg = "This is a newer community build MarioHub hasn't reviewed.";
+    let msg = "This is a newer community build CoinBlock Launcher hasn't reviewed.";
     if (t && !t.unknown) {
       const age = t.age_days == null ? "" : t.age_days >= 365 ? `${Math.floor(t.age_days / 365)} yr old` : `${t.age_days} days old`;
       msg += ` ${t.repo}: ${[age, `${t.stars} ★`].filter(Boolean).join(", ")}.`;
     }
     if (t && t.warning) msg += ` ${t.warning}`;
-    if (t && t.pinned_tag) msg += ` MarioHub installs only release ${t.pinned_tag} and checks its SHA-256.`;
+    if (t && t.pinned_tag) msg += ` CoinBlock Launcher installs only release ${t.pinned_tag} and checks its SHA-256.`;
     return msg + " Press again to install.";
   }
   function askCommunity(n) {
     return new Promise((resolve) => {
-      $("#cpText").textContent = `${n} of the native ports are newer community builds that MarioHub hasn't reviewed. MarioHub installs only the exact release it pinned and checks its SHA-256, but it can't vouch for what the code does. Install them too, or stick with proven ports and emulators?`;
+      $("#cpText").textContent = `${n} of the native ports are newer community builds that CoinBlock Launcher hasn't reviewed. CoinBlock Launcher installs only the exact release it pinned and checks its SHA-256, but it can't vouch for what the code does. Install them too, or stick with proven ports and emulators?`;
       $("#communityPrompt").classList.remove("hidden");
       const done = (v) => { $("#communityPrompt").classList.add("hidden"); resolve(v); };
       $("#cpYes").onclick = () => done(true);
@@ -225,7 +226,7 @@
     for (const k of r.keys) { S.installs[k] = { percent: 0, message: "Starting…" }; paintInstall(k); }
     for (const e of r.errors || []) toast(e, "error", 8000);
     $("#readyBar").classList.add("hidden");
-    if (r.keys.length) toast(`Installing ${r.needed.labels.join(", ")}. You can keep using MarioHub meanwhile.`, "info", 6000);
+    if (r.keys.length) toast(`Installing ${r.needed.labels.join(", ")}. You can keep using CoinBlock Launcher meanwhile.`, "info", 6000);
     else toast(scope === "all" ? "Everything is already set up." : "Nothing missing.", "success");
   }
 
@@ -242,7 +243,7 @@
     const sc = S.scan, list = $("#fdList");
     if (!sc) {
       $("#fdSub").textContent = "Pick the folder with your own game dumps (subfolders are searched too). Nothing is linked until you confirm.";
-      list.innerHTML = `<div class="fd-empty">MarioHub reads file names like "Super Mario World (USA).sfc" or "GMSE01.iso" and matches them to the right game.</div>`;
+      list.innerHTML = `<div class="fd-empty">CoinBlock Launcher reads file names like "Super Mario World (USA).sfc" or "GMSE01.iso" and matches them to the right game.</div>`;
       $("#fdLink").disabled = true;
       return;
     }
@@ -361,7 +362,7 @@
   }
 
   function coverFor(g, w, h) {
-    return S.covers[g.id] || window.MarioHubCover.generate(g, { width: w || 480, height: h || 640 });
+    return S.covers[g.id] || window.CoinBlockCover.generate(g, { width: w || 480, height: h || 640 });
   }
 
   function badgesHtml(g) {
@@ -381,7 +382,7 @@
       return `<div class="region-note bad"><span>⚠️</span><span><b>Wrong region for the PC version.</b> ${esc(regionProblem(g))} Link a ${esc(regionList(g.native_regions))} dump to use ${esc(g.native_port_name || "it")}.</span></div>`;
     if (g.linked && g.region_ok === true)
       return `<div class="region-note"><span>✅</span><span><b>${esc(g.native_port_name)}</b> needs ${esc(need)}. Your file matches.</span></div>`;
-    return `<div class="region-note"><span>🌎</span><span><b>${esc(g.native_port_name)}</b> needs ${esc(need)} of the game.${g.linked ? " MarioHub can't tell your file's region from its name, so check it if the PC version won't start." : ""}</span></div>`;
+    return `<div class="region-note"><span>🌎</span><span><b>${esc(g.native_port_name)}</b> needs ${esc(need)} of the game.${g.linked ? " CoinBlock Launcher can't tell your file's region from its name, so check it if the PC version won't start." : ""}</span></div>`;
   }
 
   function renderGrid() {
@@ -417,7 +418,7 @@
           <img alt="" src="${coverFor(g)}" draggable="false" />
           <div class="badges">${badgesHtml(g)}</div>
           ${g.linked && g.region_ok === false ? `<div class="region-flag" title="${esc(regionProblem(g))}">!</div>` : ""}
-          ${g.linked ? "" : `<div class="lock"><div class="padlock qblock" aria-hidden="true">?</div><button class="btn primary link-btn-card">Link Game File</button></div>`}
+          ${g.linked ? "" : `<div class="lock"><div class="padlock qblock" data-era="${qEra(g)}" aria-hidden="true"><i class="qg"></i></div><button class="btn primary link-btn-card">Link Game File</button></div>`}
           ${prog ? `<div class="progress"><div class="bar"><span style="width:${prog.percent || 0}%"></span></div><small>${esc(prog.message || "")}</small></div>` : ""}
         </div>
         <div class="meta"><h3>${esc(g.title)}</h3><p>${esc(g.platform)} · ${g.release_year}</p></div>`;
@@ -502,6 +503,18 @@
     super_paper_mario: "Flip into the third dimension.", sticker_star: "Peel it, stick it, stomp it.", color_splash: "Paint the island back.",
     origami_king: "Unfold the kingdom.", ttyd_nx: "The door opens again.",
   };
+  // each locked game's ? block is drawn in its own era's style (ui/styles.css, "? blocks by era")
+  const QERA_BY_PLATFORM = {
+    "NES": "nes", "Famicom Disk System": "nes", "SNES": "snes", "Game Boy": "gb",
+    "Nintendo 64": "n64gc", "GameCube": "n64gc",
+    "Nintendo DS": "glossy", "Nintendo 3DS": "glossy", "Wii": "glossy", "Wii U": "glossy",
+    "Nintendo Switch": "switch",
+  };
+  const QERA_BY_ID = { smas: "nes" };   // All-Stars: the NES games, so the NES block
+  function qEra(g) {
+    if (g.series === "paper_mario") return "paper";
+    return QERA_BY_ID[g.id] || QERA_BY_PLATFORM[g.platform] || "switch";
+  }
   function motifFor(id) {
     for (const [name, m] of Object.entries(MOTIFS)) if (m.ids.includes(id)) return [name, m.accent];
     return ["", ""];
@@ -551,12 +564,13 @@
 
   // ------------------------------------------------ theme
   function applyTheme(t) {
-    try { localStorage.setItem("mariohub.theme", t); } catch (e) { /* private mode */ }
+    try { localStorage.setItem("coinblock.theme", t); } catch (e) { /* private mode */ }
     const real = t === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
     document.documentElement.dataset.theme = real;
     $$("#sTheme button").forEach((b) => b.classList.toggle("active", b.dataset.v === t));
   }
-  function currentThemeSetting() { try { return localStorage.getItem("mariohub.theme") || "dark"; } catch (e) { return "dark"; } }
+  // back-compat: falls back to the pre-rename "mariohub.theme" key
+  function currentThemeSetting() { try { return localStorage.getItem("coinblock.theme") || localStorage.getItem("mariohub.theme") || "dark"; } catch (e) { return "dark"; } }
   function toggleTheme() {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     applyTheme(next);
@@ -773,7 +787,7 @@
       case "game_started":
         S.running = id;
         $("#pTitle").textContent = game(id).title;
-        $("#pSub").textContent = `Running in ${ev.mode} mode. MarioHub returns when the game closes.`;
+        $("#pSub").textContent = `Running in ${ev.mode} mode. CoinBlock Launcher returns when the game closes.`;
         $("#playing").classList.remove("hidden");
         break;
       case "game_exited":
@@ -974,7 +988,7 @@
   // --------------------------------------------------------------- emulators & ports
   const SOURCE_TEXT = {
     user: ["found", "Found", "picked by you"],
-    manifest: ["found", "Found", "in MarioHub's emulators folder"],
+    manifest: ["found", "Found", "in CoinBlock Launcher's emulators folder"],
     runner_folder: ["found", "Found", "in RetroArch's cores folder"],
     user_missing: ["missing", "Missing", "the file you picked was moved or deleted"],
     manifest_missing: ["unset", "Not set", ""],
@@ -1213,7 +1227,7 @@
     if (!r.ok) { if (r.error !== "cancelled") toast(r.error, "error", 8000); return; }
     const n = (r.found || []).length;
     await afterSetupChange(r, n ? `Found ${n} in that folder: ${r.found.map((f) => f.label).join(", ")}` : "");
-    if (!n) toast("Nothing MarioHub knows was in that folder. Use Browse… next to each one to pick it yourself.", "info", 8000);
+    if (!n) toast("Nothing CoinBlock Launcher knows was in that folder. Use Browse… next to each one to pick it yourself.", "info", 8000);
   }
 
   async function openSetup(highlight) {
@@ -1258,8 +1272,8 @@
     const all = r.matches;
     $("#qsFoundTitle").textContent = all.length ? `Found ${all.length} game${all.length === 1 ? "" : "s"}` : "No Mario games in that folder";
     $("#qsFoundSub").textContent = all.length
-      ? "Untick any you don't want. MarioHub links them and installs what each one needs."
-      : "MarioHub looks for names like \"Super Mario World (USA).sfc\". Try the folder that holds your game files.";
+      ? "Untick any you don't want. CoinBlock Launcher links them and installs what each one needs."
+      : "CoinBlock Launcher looks for names like \"Super Mario World (USA).sfc\". Try the folder that holds your game files.";
     $("#qsGames").innerHTML = all.map((m, i) => `
       <label class="qs-game"><input type="checkbox" data-mnav data-i="${i}" checked />
         <span><b>${esc(m.title)}</b><small>${esc(m.name)}</small></span>${matchRegionPill(m)}</label>`).join("");
@@ -1269,7 +1283,7 @@
     const unv = pre && pre.ok ? pre.needed.unvetted : 0;
     $("#qsCommRow").classList.toggle("hidden", !unv);
     $("#qsComm").checked = false;  // unreviewed ports are opt-in
-    $("#qsCommText").textContent = `${unv} of these game${unv === 1 ? " has" : "s have"} a new fan-made PC version MarioHub hasn't reviewed. Tick to use ${unv === 1 ? "it" : "them"} instead of an emulator. MarioHub installs only the pinned release and checks its checksum.`;
+    $("#qsCommText").textContent = `${unv} of these game${unv === 1 ? " has" : "s have"} a new fan-made PC version CoinBlock Launcher hasn't reviewed. Tick to use ${unv === 1 ? "it" : "them"} instead of an emulator. CoinBlock Launcher installs only the pinned release and checks its checksum.`;
     S.qsUnvetted = unv;
     S.qsFoundCount = found.length;
     qsSetHow(S.qsHow, true);
@@ -1345,7 +1359,7 @@
       const files = r.ok ? r.needed.files : [];
       const box = $("#qsNeed");
       box.classList.toggle("hidden", !files.length);
-      box.innerHTML = files.length ? `<b>One more thing from your own console</b><small>These come from your own console, never from MarioHub.</small>` +
+      box.innerHTML = files.length ? `<b>One more thing from your own console</b><small>These come from your own console, never from CoinBlock Launcher.</small>` +
         files.map((f) => `<div class="qs-row"><span>🔑</span><b>${esc(f.label)}</b><button class="btn small primary" data-act="add-sysfile" data-rt="${esc(f.runner_type)}" data-item="${esc(f.id)}" data-mnav>Add file…</button></div>`).join("") : "";
     });
   }
@@ -1373,7 +1387,7 @@
           ${p.regions && p.regions.length ? `<span class="pill region" title="The dump region this PC version reads">${p.regions.includes("World") ? "any region" : esc(regionList(p.regions)) + " dump"}</span>` : ""}
           <div class="rn-actions">${portButtons(n.game_id, p, n.executable_found, "data-nav")}</div></div>
         ${p.note ? `<div class="rn-hint">${esc(p.note)}</div>` : ""}
-        ${p.first_run ? `<div class="rn-hint"><b>First start:</b> ${esc(p.first_run)}${p.rom_pick ? " MarioHub puts your file in its folder and copies the path, so you can paste it." : ""}</div>` : ""}
+        ${p.first_run ? `<div class="rn-hint"><b>First start:</b> ${esc(p.first_run)}${p.rom_pick ? " CoinBlock Launcher puts your file in its folder and copies the path, so you can paste it." : ""}</div>` : ""}
         ${p.needs_extracted ? `<div class="rn-hint">Needs your game's ExeFS and RomFS folders, not the .nsp/.xci. Until you have them, the emulator plays it.</div>` : ""}
         ${p.requirements ? reqHtml(p.requirements) : `<div class="rn-hint adv">System requirements: not stated by the project.</div>`}
       </div>`).join("")}
@@ -1536,7 +1550,7 @@
     if (!(r.devices || []).length && !r.error) {
       const w = r.windows_sees;
       rows.push(`<p class="muted">${w > 0
-        ? `Windows sees ${w} controller${w > 1 ? "s" : ""}, but MarioHub can't read ${w > 1 ? "them" : "it"} yet. Unplug it and plug it back in with this window open; if it still doesn't show, close MarioHub and start it again.`
+        ? `Windows sees ${w} controller${w > 1 ? "s" : ""}, but CoinBlock Launcher can't read ${w > 1 ? "them" : "it"} yet. Unplug it and plug it back in with this window open; if it still doesn't show, close CoinBlock Launcher and start it again.`
         : w === 0
           ? "Windows doesn't see a controller either. Try another USB port on the PC itself (not a hub or the front panel), then check it moves in Windows' Set up USB game controllers (Win+R, joy.cpl)."
           : "No controller found. Plug it in; it shows up here by itself."}</p>`);
@@ -1783,6 +1797,6 @@
     return n.toFixed(i ? 1 : 0) + " " + u[i];
   }
 
-  window.MarioHub = { onEvent, refresh, _state: S, _act: act };
+  window.CoinBlock = { onEvent, refresh, _state: S, _act: act };
   boot();
 })();

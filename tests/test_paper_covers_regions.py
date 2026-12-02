@@ -41,7 +41,7 @@ def wait_for(cond, timeout=5.0):
 
 class PaperMarioManifestTests(Base):
     def test_paper_games_and_eras(self):
-        from mariohub.manifest import load
+        from coinblock.manifest import load
         g = {x["id"]: x for x in load().games}
         self.assertEqual(g["paper_mario"]["platform"], "Nintendo 64")
         self.assertEqual(g["ttyd"]["era_group"], "n64_gc")
@@ -53,7 +53,7 @@ class PaperMarioManifestTests(Base):
         self.assertEqual(g["smw"]["series"], "mario")
 
     def test_paper_ports_are_pinned(self):
-        from mariohub import catalog
+        from coinblock import catalog
         for gid, repo in (("paper_mario", "HarbourMasters/PaperBoat"), ("ttyd", "LLCOOLT/paper-cut")):
             p = catalog.ports(gid)[0]
             self.assertEqual(p["repo"], repo)
@@ -65,8 +65,8 @@ class PaperMarioManifestTests(Base):
         self.assertEqual(catalog.best_port("ttyd", allow_unvetted=True), 0)
 
     def test_find_my_games_matches_paper_titles(self):
-        from mariohub.manifest import load
-        from mariohub.scan import match_file
+        from coinblock.manifest import load
+        from coinblock.scan import match_file
         games = load().games
         cases = {
             "Paper Mario (USA).z64": "paper_mario",
@@ -100,7 +100,7 @@ class ManifestUpgradeTests(Base):
         return d
 
     def test_adds_new_games_in_place_and_keeps_edits(self):
-        from mariohub.manifest import merge_new_games, validate
+        from coinblock.manifest import merge_new_games, validate
         old = self.old_manifest()
         old["games"][0]["title"] = "My SMB"                       # a player edit
         old["games"] = [g for g in old["games"] if g["id"] != "sml"]  # a game they removed
@@ -121,14 +121,14 @@ class ManifestUpgradeTests(Base):
         self.assertEqual(again, merged)
 
     def test_removed_paper_game_is_not_readded(self):
-        from mariohub.manifest import merge_new_games
+        from coinblock.manifest import merge_new_games
         merged, _ = merge_new_games(self.old_manifest(), self.bundled())
         merged["games"] = [g for g in merged["games"] if g["id"] != "ttyd_nx"]
         _, added = merge_new_games(merged, self.bundled())
         self.assertEqual(added, [])
 
     def test_upgrade_on_start_writes_backup(self):
-        from mariohub import paths
+        from coinblock import paths
         mp = self.tmp / "manifest" / "games_manifest.json"
         mp.write_text(json.dumps(self.old_manifest()))
         info = paths.ensure_layout()
@@ -139,14 +139,14 @@ class ManifestUpgradeTests(Base):
         self.assertEqual(paths.ensure_layout()["manifest_added"], [])
 
     def test_broken_manifest_is_left_alone(self):
-        from mariohub import paths
+        from coinblock import paths
         mp = self.tmp / "manifest" / "games_manifest.json"
         mp.write_text('{"games": [')
         self.assertEqual(paths.ensure_layout()["manifest_added"], [])
         self.assertEqual(mp.read_text(), '{"games": [')
 
     def test_library_reports_new_games(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         mp = self.tmp / "manifest" / "games_manifest.json"
         mp.write_text(json.dumps(self.old_manifest()))
         lib = Api(emit_js=lambda s: None).get_library()
@@ -158,11 +158,11 @@ class ManifestUpgradeTests(Base):
 
 class CoverTests(Base):
     def game(self, gid):
-        from mariohub.manifest import load
+        from coinblock.manifest import load
         return next(g for g in load().games if g["id"] == gid)
 
     def test_urls_point_at_libretro_thumbnails_only(self):
-        from mariohub import covers
+        from coinblock import covers
         urls = covers.candidate_urls(self.game("yoshis_island")["cover_art"])
         self.assertTrue(urls[0].startswith("https://raw.githubusercontent.com/libretro-thumbnails/"
                                            "Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/"))
@@ -182,8 +182,8 @@ class CoverTests(Base):
         self.assertIn("Mario%20_%20Luigi", covers.candidate_urls({"system": "S", "names": ["Mario & Luigi"]})[0])
 
     def test_fetch_caches_and_get_cover_prefers_players_art(self):
-        from mariohub import covers, paths
-        from mariohub.api import Api
+        from coinblock import covers, paths
+        from coinblock.api import Api
         png = tiny_png(900, 1200)
         p = covers.fetch_one(self.game("smw"), fetch=lambda url: png)
         self.assertTrue(p and p.is_file())
@@ -191,7 +191,7 @@ class CoverTests(Base):
         api = Api(emit_js=lambda s: None)
         uri = api.get_cover("smw")
         self.assertTrue(uri.startswith("data:image/"))
-        # big art is scaled down when pygame is around (it's a MarioHub dependency)
+        # big art is scaled down when pygame is around (it's a CoinBlock Launcher dependency)
         try:
             import pygame
             self.assertEqual(p.suffix, ".jpg")
@@ -209,7 +209,7 @@ class CoverTests(Base):
         self.assertIsNone(api.get_cover("smw"))
 
     def test_missing_thumbnail_is_remembered(self):
-        from mariohub import covers
+        from coinblock import covers
 
         def nf(url):
             raise urllib.error.HTTPError(url, 404, "nf", {}, io.BytesIO(b""))
@@ -218,7 +218,7 @@ class CoverTests(Base):
         self.assertFalse(covers.recently_missed("smb1", now=time.time() + covers.MISS_TTL + 5))
 
     def test_non_png_is_rejected_and_next_name_tried(self):
-        from mariohub import covers
+        from coinblock import covers
         calls = []
 
         def fetch(url):
@@ -231,7 +231,7 @@ class CoverTests(Base):
         self.assertIsNotNone(p)
 
     def test_network_error_raises_and_is_not_cached_as_missing(self):
-        from mariohub import covers
+        from coinblock import covers
 
         def boom(url):
             raise urllib.error.HTTPError(url, 503, "busy", {}, io.BytesIO(b""))
@@ -240,8 +240,8 @@ class CoverTests(Base):
         self.assertFalse(covers.recently_missed("smw"))
 
     def test_fetcher_runs_in_background_and_emits(self):
-        from mariohub import covers
-        from mariohub.manifest import load
+        from coinblock import covers
+        from coinblock.manifest import load
         ev = []
         f = covers.CoverFetcher(ev.append)
         games = [g for g in load().games if g["id"] in ("smw", "sm64", "smo")]
@@ -253,7 +253,7 @@ class CoverTests(Base):
         self.assertEqual(f.start(games, force=True, fetch=lambda url: tiny_png()), 3)
 
     def test_old_manifest_with_null_cover_gets_the_new_source(self):
-        from mariohub import manifest
+        from coinblock import manifest
         bundled = manifest.load().data
         import copy
         user = copy.deepcopy(bundled)
@@ -265,7 +265,7 @@ class CoverTests(Base):
         self.assertEqual(smo["cover_art"]["system"], "wikipedia")
 
     def test_api_fetch_covers_respects_setting(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         api.set_settings({"download_covers": False})
         self.assertEqual(api.fetch_covers()["started"], 0)
@@ -273,7 +273,7 @@ class CoverTests(Base):
 
 class RegionTests(Base):
     def test_detect_regions(self):
-        from mariohub.scan import detect_regions, region_fits
+        from coinblock.scan import detect_regions, region_fits
         self.assertEqual(detect_regions("Super Mario 64 (USA).z64"), ["USA"])
         self.assertEqual(detect_regions("Super Mario 64 DS (Europe) (En,Fr,De,Es,It).nds"), ["Europe"])
         self.assertEqual(detect_regions("Super Mario Land 2 - 6 Golden Coins (USA, Europe).gb"), ["USA", "Europe"])
@@ -288,7 +288,7 @@ class RegionTests(Base):
         self.assertTrue(region_fits(["World"], ["USA"]))
 
     def test_library_flags_wrong_region(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         api._state.update_game("sm64", file={"path": str(self.fake_dump("x.z64")),
                                              "original": "C:/roms/Super Mario 64 (Japan).z64"})
@@ -302,7 +302,7 @@ class RegionTests(Base):
         self.assertIsNone(g["smb1"]["region_ok"])  # nothing linked
 
     def test_set_them_up_uses_emulator_for_wrong_region(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         api._state.update_game("sm64", file={"path": "x", "original": "Super Mario 64 (Japan).z64"})
         n = api._needed("linked")
@@ -313,7 +313,7 @@ class RegionTests(Base):
         self.assertEqual([p["game_id"] for p in api._needed("linked")["ports"]], ["sm64"])
 
     def test_emulators_only_setup(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         api.set_settings({"prefer_native": False})
         n = api._needed("all", community=True)
@@ -321,8 +321,8 @@ class RegionTests(Base):
         self.assertEqual(set(n["runners"]), {"retroarch", "dolphin", "cemu", "melonds", "azahar", "ryujinx"})
 
     def test_scan_reports_regions(self):
-        from mariohub.manifest import load
-        from mariohub.scan import scan
+        from coinblock.manifest import load
+        from coinblock.scan import scan
         d = self.src / "roms"
         d.mkdir()
         (d / "Paper Mario (Europe) (En,Fr,De,Es).z64").write_bytes(os.urandom(1000))
@@ -337,9 +337,9 @@ if __name__ == "__main__":
 
 class RomPlacementTests(Base):
     def test_dump_is_placed_next_to_picker_ports(self):
-        from mariohub import launcher
-        from mariohub.api import Api
-        from mariohub.manifest import load
+        from coinblock import launcher
+        from coinblock.api import Api
+        from coinblock.manifest import load
         api = Api(emit_js=lambda s: None)
         dump = self.fake_dump("stored.z64")
         api._state.update_game("paper_mario", file={"path": str(dump), "original": "D:/roms/Paper Mario (USA).z64"})
@@ -367,9 +367,9 @@ class RomPlacementTests(Base):
 
 class RegionModeTests(Base):
     def test_wrong_region_plays_with_emulator_even_when_port_is_installed(self):
-        from mariohub import launcher
-        from mariohub.api import Api
-        from mariohub.manifest import load
+        from coinblock import launcher
+        from coinblock.api import Api
+        from coinblock.manifest import load
         api = Api(emit_js=lambda s: None)
         game = next(g for g in load().games if g["id"] == "sm64")
         exe = self.tmp / "native_ports" / "sm64" / "sm64coopdx.exe"
@@ -386,11 +386,11 @@ class RegionModeTests(Base):
         self.assertEqual(launcher.resolve_mode(game, api._state), "native")
 
 
-@unittest.skipUnless(os.environ.get("MARIOHUB_LIVE") == "1", "set MARIOHUB_LIVE=1 to hit libretro-thumbnails")
+@unittest.skipUnless(os.environ.get("COINBLOCK_LIVE") == "1", "set COINBLOCK_LIVE=1 to hit libretro-thumbnails")
 class LiveCoverTests(Base):
     def test_every_cover_name_exists_upstream(self):
-        from mariohub import covers
-        from mariohub.manifest import load
+        from coinblock import covers
+        from coinblock.manifest import load
         missing = [g["id"] for g in load().games
                    if covers.candidate_urls(g.get("cover_art")) and covers.fetch_one(g) is None]
         self.assertEqual(missing, [])
@@ -399,5 +399,5 @@ class LiveCoverTests(Base):
 @unittest.skipUnless(sys.platform == "win32", "Windows clipboard")
 class ClipboardTests(unittest.TestCase):
     def test_copy_to_clipboard(self):
-        from mariohub import launcher
+        from coinblock import launcher
         self.assertTrue(launcher.copy_to_clipboard(r"C:\Games\Paper Mario (USA).z64"))

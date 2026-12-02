@@ -1,6 +1,6 @@
 """Per-user state (linked files, chosen mode, settings, picked tools).
 
-Stored in user_files/_mariohub/state.json - outside the exe, so it survives
+Stored in user_files/_coinblock/state.json - outside the exe, so it survives
 updates. Writes are atomic (temp file + replace). The manifest is never
 written: everything the player sets up from the UI lives here.
 

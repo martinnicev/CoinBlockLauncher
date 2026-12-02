@@ -1,4 +1,4 @@
-"""Part B: a stand-in 'game' - plain SDL2 (no pygame init), started with the env MarioHub builds."""
+"""Part B: a stand-in 'game' - plain SDL2 (no pygame init), started with the env CoinBlock Launcher builds."""
 import ctypes, sys, time
 import common
 sdl = common.sdl; P = ctypes.c_void_p

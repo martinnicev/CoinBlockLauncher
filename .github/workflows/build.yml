@@ -1,4 +1,4 @@
-name: Build MarioHub.exe
+name: Build CoinBlockLauncher.exe
 
 on:
   push:
@@ -45,14 +45,15 @@ jobs:
 
       - name: Run tests
         env:
-          MARIOHUB_LIVE: "1"   # also checks every cover name against libretro-thumbnails
+          COINBLOCK_LIVE: "1"   # also checks every cover name against libretro-thumbnails
         run: python -m unittest discover -s tests -v
 
       - name: Build exe
         shell: cmd
         run: >
-          python -m PyInstaller main.py --name MarioHub --onefile --noconsole --noconfirm --clean
-          --icon assets\mariohub.ico
+          python -m PyInstaller main.py --name CoinBlockLauncher --onefile --noconsole --noconfirm --clean
+          --icon assets\coinblock.ico
+          --version-file packaging\version_info.txt
           --add-data "ui;ui"
           --add-data "manifest\games_manifest.json;default_manifest"
           --add-data "emulators\README.txt;default_data\emulators"
@@ -63,22 +64,22 @@ jobs:
       - name: Self-check
         shell: pwsh
         run: |
-          $p = Start-Process dist\MarioHub.exe -ArgumentList "--check" -PassThru -Wait -RedirectStandardOutput check.txt
+          $p = Start-Process dist\CoinBlockLauncher.exe -ArgumentList "--check" -PassThru -Wait -RedirectStandardOutput check.txt
           Get-Content check.txt
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
 
       - name: Package player zip
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force pkg\MarioHub | Out-Null
-          Copy-Item dist\MarioHub.exe pkg\MarioHub\
-          Copy-Item packaging\README.txt pkg\MarioHub\
-          Compress-Archive -Path pkg\MarioHub -DestinationPath MarioHub_Player.zip -Force
+          New-Item -ItemType Directory -Force pkg\CoinBlockLauncher | Out-Null
+          Copy-Item dist\CoinBlockLauncher.exe pkg\CoinBlockLauncher\
+          Copy-Item packaging\README.txt pkg\CoinBlockLauncher\
+          Compress-Archive -Path pkg\CoinBlockLauncher -DestinationPath CoinBlockLauncher.zip -Force
 
       - name: Checksums
         shell: pwsh
         run: |
-          $lines = foreach ($f in @("MarioHub_Player.zip", "pkg\MarioHub\MarioHub.exe")) {
+          $lines = foreach ($f in @("CoinBlockLauncher.zip", "pkg\CoinBlockLauncher\CoinBlockLauncher.exe")) {
             $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
             "$h  $(Split-Path $f -Leaf)"
           }
@@ -90,14 +91,14 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            MarioHub_Player.zip
-            pkg/MarioHub/MarioHub.exe
+            CoinBlockLauncher.zip
+            pkg/CoinBlockLauncher/CoinBlockLauncher.exe
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MarioHub_Player
+          name: CoinBlockLauncher
           path: |
-            MarioHub_Player.zip
+            CoinBlockLauncher.zip
             SHA256SUMS.txt
 
       - name: Attach to release
@@ -106,5 +107,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "MarioHub ${GITHUB_REF_NAME#v}" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" MarioHub_Player.zip SHA256SUMS.txt --clobber
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "CoinBlock Launcher ${GITHUB_REF_NAME#v}" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" CoinBlockLauncher.zip SHA256SUMS.txt --clobber

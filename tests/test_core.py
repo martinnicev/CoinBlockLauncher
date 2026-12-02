@@ -1,6 +1,6 @@
 """Core tests - run with:  python -m pytest tests  (or python tests/test_core.py)
 
-Uses a temporary MARIOHUB_HOME and tiny fake "dumps" made of random bytes.
+Uses a temporary COINBLOCK_HOME and tiny fake "dumps" made of random bytes.
 No real game data is involved.
 """
 from __future__ import annotations
@@ -23,17 +23,17 @@ sys.path.insert(0, str(ROOT))
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mariohub_test_")).resolve()
-        os.environ["MARIOHUB_HOME"] = str(self.tmp)
+        self.tmp = Path(tempfile.mkdtemp(prefix="coinblock_test_")).resolve()
+        os.environ["COINBLOCK_HOME"] = str(self.tmp)
         (self.tmp / "manifest").mkdir()
         shutil.copy(ROOT / "manifest" / "games_manifest.json", self.tmp / "manifest" / "games_manifest.json")
-        from mariohub import paths
+        from coinblock import paths
         paths.ensure_layout()
         self.src = self.tmp / "src"
         self.src.mkdir()
 
     def tearDown(self):
-        os.environ.pop("MARIOHUB_HOME", None)
+        os.environ.pop("COINBLOCK_HOME", None)
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def fake_dump(self, name, size=300_000):
@@ -50,7 +50,7 @@ class Base(unittest.TestCase):
 
 class ManifestTests(Base):
     def test_manifest_valid_and_complete(self):
-        from mariohub.manifest import load, ERA_GROUPS
+        from coinblock.manifest import load, ERA_GROUPS
         m = load()
         self.assertEqual(len(m.games), 33)
         ids = {g["id"] for g in m.games}
@@ -73,7 +73,7 @@ class ManifestTests(Base):
         self.assertTrue(all(g.get("series") in ("mario", "paper_mario") for g in m.games))
 
     def test_validation_catches_errors(self):
-        from mariohub.manifest import validate
+        from coinblock.manifest import validate
         bad = {"games": [{"id": "x", "era_group": "nope", "accepted_extensions": ["sfc"], "expected_sha256": "abc"}]}
         problems = validate(bad)
         self.assertTrue(any("era_group" in p for p in problems))
@@ -83,7 +83,7 @@ class ManifestTests(Base):
 
 class HashTests(Base):
     def test_sha256_progress_and_value(self):
-        from mariohub.hashing import sha256_file
+        from coinblock.hashing import sha256_file
         p = self.fake_dump("a.sfc", 9 * 1024 * 1024 + 7)
         seen = []
         digest = sha256_file(p, progress=lambda d, t: seen.append((d, t)), min_interval=0)
@@ -92,7 +92,7 @@ class HashTests(Base):
         self.assertGreaterEqual(len(seen), 3)
 
     def test_cancel(self):
-        from mariohub.hashing import sha256_file, HashCancelled
+        from coinblock.hashing import sha256_file, HashCancelled
         p = self.fake_dump("a.sfc", 1024)
         ev = threading.Event(); ev.set()
         with self.assertRaises(HashCancelled):
@@ -102,19 +102,19 @@ class HashTests(Base):
 class IngestTests(Base):
     def setUp(self):
         super().setUp()
-        from mariohub.state import State
-        from mariohub.manifest import load
+        from coinblock.state import State
+        from coinblock.manifest import load
         self.state = State()
         self.m = load()
 
     def test_rejects_wrong_extension(self):
-        from mariohub.ingest import ingest_game_file, IngestError
+        from coinblock.ingest import ingest_game_file, IngestError
         p = self.fake_dump("game.iso")
         with self.assertRaises(IngestError):
             ingest_game_file(self.m.get("smw"), p, self.state)
 
     def test_ingest_copy_no_reference(self):
-        from mariohub.ingest import ingest_game_file
+        from coinblock.ingest import ingest_game_file
         p = self.fake_dump("My SMW.sfc")
         events = []
         r = ingest_game_file(self.m.get("smw"), p, self.state, events.append)
@@ -128,8 +128,8 @@ class IngestTests(Base):
         self.assertEqual(self.state.game("smw")["file"]["sha256"], r.sha256)
 
     def test_hash_match_mismatch_and_bypass(self):
-        from mariohub.ingest import ingest_game_file, IngestError
-        from mariohub.manifest import load
+        from coinblock.ingest import ingest_game_file, IngestError
+        from coinblock.manifest import load
         good = self.fake_dump("good.nes")
         good_hash = hashlib.sha256(good.read_bytes()).hexdigest()
         self.write_manifest(lambda d: [g.update(expected_sha256=[good_hash]) for g in d["games"] if g["id"] == "smb1"])
@@ -145,7 +145,7 @@ class IngestTests(Base):
         self.assertEqual([f.name for f in files], ["hack.nes"])
 
     def test_zip_extraction(self):
-        from mariohub.ingest import ingest_game_file
+        from coinblock.ingest import ingest_game_file
         rom = os.urandom(50_000)
         z = self.src / "sml.zip"
         with zipfile.ZipFile(z, "w") as zf:
@@ -158,22 +158,22 @@ class IngestTests(Base):
         self.assertEqual(r.sha256, hashlib.sha256(rom).hexdigest())
 
     def test_large_file_hardlink_or_reference(self):
-        from mariohub.ingest import ingest_game_file
+        from coinblock.ingest import ingest_game_file
         self.state.update_settings({"copy_size_limit_mb": 0})
         p = self.fake_dump("galaxy.rvz", 2048)
         r = ingest_game_file(self.m.get("smg"), p, self.state)
         self.assertIn(r.link_mode, ("hardlink", "reference"))
 
     def test_rpx_always_reference(self):
-        from mariohub.ingest import ingest_game_file
+        from coinblock.ingest import ingest_game_file
         p = self.fake_dump("Redrock.rpx", 2048)
         r = ingest_game_file(self.m.get("sm3dw"), p, self.state)
         self.assertEqual(r.link_mode, "reference")
         self.assertEqual(Path(r.path), p.resolve())
 
     def test_keys(self):
-        from mariohub.ingest import ingest_game_file, ingest_keys, IngestError
-        from mariohub.launcher import compute_status
+        from coinblock.ingest import ingest_game_file, ingest_keys, IngestError
+        from coinblock.launcher import compute_status
         r = ingest_game_file(self.m.get("smo"), self.fake_dump("odyssey.nsp"), self.state)
         self.assertTrue(r.needs_keys)
         self.assertEqual(compute_status(self.m.get("smo"), self.state)["status"], "needs_keys")
@@ -186,7 +186,7 @@ class IngestTests(Base):
         self.assertNotEqual(compute_status(self.m.get("smo"), self.state)["status"], "needs_keys")
 
     def test_manager_async(self):
-        from mariohub.ingest import IngestManager
+        from coinblock.ingest import IngestManager
         events = []
         mgr = IngestManager(self.state, events.append)
         p = self.fake_dump("sm64.z64", 6 * 1024 * 1024)
@@ -202,8 +202,8 @@ class IngestTests(Base):
 class LauncherTests(Base):
     def setUp(self):
         super().setUp()
-        from mariohub.state import State
-        from mariohub.manifest import load
+        from coinblock.state import State
+        from coinblock.manifest import load
         self.state = State()
         self.m = load()
 
@@ -215,14 +215,14 @@ class LauncherTests(Base):
         return p
 
     def test_render_args(self):
-        from mariohub.launcher import render_args
+        from coinblock.launcher import render_args
         out = render_args(["-L", "{core}", "{rom}", "-f", "{unknown}"], {"core": "C:/a b/core.dll", "rom": "C:/x y/r.sfc"})
         self.assertEqual(out, ["-L", "C:/a b/core.dll", "C:/x y/r.sfc", "-f", "{unknown}"])
         self.assertEqual(render_args('-g "{rom}" -f', {"rom": "a b.wud"}), ["-g", "a b.wud", "-f"])
 
     def test_status_and_native_first(self):
-        from mariohub.ingest import ingest_game_file
-        from mariohub.launcher import compute_status, build_launch_command
+        from coinblock.ingest import ingest_game_file
+        from coinblock.launcher import compute_status, build_launch_command
         smw = self.m.get("smw")
         self.assertEqual(compute_status(smw, self.state)["status"], "needs_file")
         ingest_game_file(smw, self.fake_dump("smw.sfc"), self.state)
@@ -246,8 +246,8 @@ class LauncherTests(Base):
     def test_process_lifecycle_and_setup_log(self):
         if os.name == "nt":
             self.skipTest("posix shell script fixture")
-        from mariohub.ingest import ingest_game_file
-        from mariohub.launcher import ProcessManager, build_launch_command, build_setup_command
+        from coinblock.ingest import ingest_game_file
+        from coinblock.launcher import ProcessManager, build_launch_command, build_setup_command
         events = []
         started, exited = threading.Event(), threading.Event()
         pm = ProcessManager(events.append, started.set, exited.set)
@@ -263,7 +263,7 @@ class LauncherTests(Base):
         self.write_manifest(lambda d: [g["native_port"].update(build_tool_path="native_ports/smw/build.sh",
                                                                build_args_template=["--rom", "{rom}"])
                                        for g in d["games"] if g["id"] == "smw"])
-        from mariohub.manifest import load
+        from coinblock.manifest import load
         smw = load().get("smw")
         tool = self.make_exe("native_ports/smw/build.sh")
         tool.write_text("#!/bin/sh\necho step1\necho step2 \"$2\"\n")
@@ -277,8 +277,8 @@ class LauncherTests(Base):
         self.assertTrue(any(e["type"] == "build_done" and e["code"] == 0 for e in events))
 
     def test_keys_install(self):
-        from mariohub.ingest import ingest_game_file, ingest_keys
-        from mariohub.launcher import install_keys
+        from coinblock.ingest import ingest_game_file, ingest_keys
+        from coinblock.launcher import install_keys
         smo = self.m.get("smo")
         ingest_game_file(smo, self.fake_dump("smo.xci"), self.state)
         k = self.src / "prod.keys"
@@ -290,7 +290,7 @@ class LauncherTests(Base):
 
 class ApiTests(Base):
     def test_library_payload_is_json(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         events = []
         api = Api(emit_js=events.append)
         lib = api.get_library()
@@ -303,7 +303,7 @@ class ApiTests(Base):
         self.assertTrue(api.play("smw")["ok"] is False)
 
     def test_drop_flow(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         events = []
         api = Api(emit_js=lambda s: events.append(json.loads(s)))
         p = self.fake_dump("drop.sfc")
@@ -329,12 +329,12 @@ class RunnerSettingsTests(Base):
 
     def setUp(self):
         super().setUp()
-        from mariohub.state import State
-        from mariohub.manifest import load
+        from coinblock.state import State
+        from coinblock.manifest import load
         self.state = State()
         self.m = load()
-        # a folder outside the MarioHub folder, like C:\\Emulators (absolute picks)
-        self.ext = Path(tempfile.mkdtemp(prefix="mariohub_ext_")).resolve()
+        # a folder outside the CoinBlock Launcher folder, like C:\\Emulators (absolute picks)
+        self.ext = Path(tempfile.mkdtemp(prefix="coinblock_ext_")).resolve()
         self.addCleanup(shutil.rmtree, self.ext, True)
 
     def make_file(self, path, text="x"):
@@ -344,7 +344,7 @@ class RunnerSettingsTests(Base):
         return p
 
     def test_validate_pick(self):
-        from mariohub.runners import validate_pick, PickError
+        from coinblock.runners import validate_pick, PickError
         exe = self.make_file(self.ext / "Dolphin" / "Dolphin.exe")
         self.assertEqual(validate_pick(str(exe), "exe"), exe)
         self.assertEqual(validate_pick(f'"{exe}"', "exe"), exe)          # quotes from "Copy as path"
@@ -366,14 +366,14 @@ class RunnerSettingsTests(Base):
             validate_pick(str(bat), "exe")
 
     def test_storable_relative_inside_base_absolute_outside(self):
-        from mariohub.runners import storable
+        from coinblock.runners import storable
         inside = self.make_file(self.tmp / "emulators" / "Cemu" / "Cemu.exe")
         outside = self.make_file(self.ext / "Cemu.exe")
         self.assertEqual(storable(inside), "emulators/Cemu/Cemu.exe")
         self.assertEqual(storable(outside), str(outside.resolve()))
 
     def test_parse_and_format_args(self):
-        from mariohub.runners import parse_args, format_args, PickError
+        from coinblock.runners import parse_args, format_args, PickError
         self.assertEqual(parse_args('-b -e "{rom}" --dir C:\\Games\\x'), ["-b", "-e", "{rom}", "--dir", "C:\\Games\\x"])
         self.assertEqual(parse_args('--path "C:\\My Games\\a b" ""'), ["--path", "C:\\My Games\\a b", ""])
         self.assertEqual(parse_args('["-f", "{rom}"]'), ["-f", "{rom}"])
@@ -384,9 +384,9 @@ class RunnerSettingsTests(Base):
         self.assertEqual(parse_args(format_args(tpl)), tpl)
 
     def test_resolution_order_user_then_manifest_then_none(self):
-        from mariohub.ingest import ingest_game_file
-        from mariohub.launcher import compute_status, build_launch_command
-        from mariohub.runners import effective_emulator
+        from coinblock.ingest import ingest_game_file
+        from coinblock.launcher import compute_status, build_launch_command
+        from coinblock.runners import effective_emulator
         smg = self.m.get("smg")
         ingest_game_file(smg, self.fake_dump("smg.rvz"), self.state)
         # nothing anywhere -> not configured
@@ -413,8 +413,8 @@ class RunnerSettingsTests(Base):
         self.assertEqual(compute_status(smg, self.state)["status"], "no_runner")
 
     def test_retroarch_cores_follow_picked_runner_and_explicit_core(self):
-        from mariohub.ingest import ingest_game_file
-        from mariohub.launcher import compute_status, build_launch_command
+        from coinblock.ingest import ingest_game_file
+        from coinblock.launcher import compute_status, build_launch_command
         smw = self.m.get("smw")
         ingest_game_file(smw, self.fake_dump("smw.sfc"), self.state)
         ra = self.make_file(self.ext / "RetroArch-Win64" / "retroarch.exe")
@@ -431,8 +431,8 @@ class RunnerSettingsTests(Base):
         self.assertEqual(build_launch_command(smw, self.state)["argv"][2], str(other))
 
     def test_native_override_exe_args_and_build_tool(self):
-        from mariohub.ingest import ingest_game_file
-        from mariohub.launcher import compute_status, build_launch_command, build_setup_command
+        from coinblock.ingest import ingest_game_file
+        from coinblock.launcher import compute_status, build_launch_command, build_setup_command
         nsmbu = self.m.get("nsmbu")
         ingest_game_file(nsmbu, self.fake_dump("Game.wud"), self.state)
         self.assertEqual(compute_status(nsmbu, self.state)["mode"], "emulator")
@@ -461,9 +461,9 @@ class RunnerSettingsTests(Base):
         self.assertNotIn("native", self.state.game("nsmbu"))
 
     def test_keys_dir_follows_picked_switch_emulator(self):
-        from mariohub.ingest import ingest_game_file, ingest_keys
-        from mariohub.launcher import install_keys
-        from mariohub.runners import effective_emulator
+        from coinblock.ingest import ingest_game_file, ingest_keys
+        from coinblock.launcher import install_keys
+        from coinblock.runners import effective_emulator
         smo = self.m.get("smo")
         ingest_game_file(smo, self.fake_dump("smo.nsp"), self.state)
         k = self.src / "prod.keys"
@@ -478,7 +478,7 @@ class RunnerSettingsTests(Base):
         self.assertTrue((exe.parent / "portable" / "system" / "prod.keys").exists())
 
     def test_settings_persist_and_manifest_untouched(self):
-        from mariohub.state import State
+        from coinblock.state import State
         mpath = self.tmp / "manifest" / "games_manifest.json"
         before = hashlib.sha256(mpath.read_bytes()).hexdigest()
         exe = self.make_file(self.ext / "melonDS.exe")
@@ -490,10 +490,10 @@ class RunnerSettingsTests(Base):
         self.assertEqual(again.core("mesen_libretro.dll")["path"], "emulators/x/mesen_libretro.dll")
         self.assertEqual(again.native_override("sm64")["executable_path"], "native_ports/sm64/sm64ex.exe")
         self.assertEqual(hashlib.sha256(mpath.read_bytes()).hexdigest(), before)
-        self.assertTrue(str(again.path).startswith(str(self.tmp / "user_files" / "_mariohub")))
+        self.assertTrue(str(again.path).startswith(str(self.tmp / "user_files" / "_coinblock")))
 
     def test_auto_detect(self):
-        from mariohub.runners import auto_detect, effective_emulator, effective_native
+        from coinblock.runners import auto_detect, effective_emulator, effective_native
         self.make_file(self.tmp / "emulators" / "dolphin-2506-x64" / "Dolphin-x64" / "Dolphin.exe")
         ra = self.make_file(self.tmp / "emulators" / "RA" / "retroarch.exe")
         self.make_file(ra.parent / "cores" / "gambatte_libretro.dll")
@@ -525,7 +525,7 @@ class RunnerSettingsTests(Base):
 
 class SetupApiTests(Base):
     def test_setup_flow_updates_badges(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         events = []
         api = Api(emit_js=lambda s: events.append(json.loads(s)))
         setup = api.get_setup()
@@ -539,7 +539,7 @@ class SetupApiTests(Base):
         self.assertFalse(setup["setup"]["any_configured"])
         self.assertFalse(setup["setup"]["setup_complete"])
         # link a dump, then set the emulator from the UI -> NO RUNNER becomes READY
-        from mariohub.ingest import ingest_game_file
+        from coinblock.ingest import ingest_game_file
         ingest_game_file(api._game("smg"), self.fake_dump("smg.rvz"), api._state)
         status = lambda gid: next(g for g in api.get_library()["games"] if g["id"] == gid)["status"]
         self.assertEqual(status("smg"), "no_runner")
@@ -571,7 +571,7 @@ class SetupApiTests(Base):
         self.assertTrue(api.get_setup()["setup"]["setup_complete"])
 
     def test_native_config_api(self):
-        from mariohub.api import Api
+        from coinblock.api import Api
         api = Api(emit_js=lambda s: None)
         cfg = api.get_native_config("smo")["native"]
         self.assertEqual(cfg["launch_args"], "{rom}")
@@ -597,8 +597,8 @@ class PathsTests(unittest.TestCase):
     """First-run seeding and the frozen (PyInstaller onefile / onedir) layout."""
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mariohub_paths_")).resolve()
-        self._env = os.environ.pop("MARIOHUB_HOME", None)
+        self.tmp = Path(tempfile.mkdtemp(prefix="coinblock_paths_")).resolve()
+        self._env = os.environ.pop("COINBLOCK_HOME", None)
         self._saved = {k: getattr(sys, k) for k in ("frozen", "_MEIPASS") if hasattr(sys, k)}
         self._exe = sys.executable
 
@@ -610,7 +610,7 @@ class PathsTests(unittest.TestCase):
                 delattr(sys, k)
         sys.executable = self._exe
         if self._env is not None:
-            os.environ["MARIOHUB_HOME"] = self._env
+            os.environ["COINBLOCK_HOME"] = self._env
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def fake_bundle(self):
@@ -628,8 +628,8 @@ class PathsTests(unittest.TestCase):
         sys.executable = str(exe_path)
 
     def test_first_run_from_source_home(self):
-        from mariohub import paths
-        os.environ["MARIOHUB_HOME"] = str(self.tmp / "lib")
+        from coinblock import paths
+        os.environ["COINBLOCK_HOME"] = str(self.tmp / "lib")
         try:
             info = paths.ensure_layout()
             self.assertTrue(info["manifest_created"])
@@ -641,15 +641,15 @@ class PathsTests(unittest.TestCase):
             self.assertFalse(paths.ensure_layout()["manifest_created"])
             self.assertEqual(mp.read_text(), '{"games": []}')
         finally:
-            os.environ.pop("MARIOHUB_HOME", None)
+            os.environ.pop("COINBLOCK_HOME", None)
 
     def test_frozen_onefile_layout(self):
-        from mariohub import paths
-        from mariohub.manifest import load
+        from coinblock import paths
+        from coinblock.manifest import load
         meipass = self.fake_bundle()
-        exe_dir = self.tmp / "Downloads" / "MarioHub"
+        exe_dir = self.tmp / "Downloads" / "CoinBlock Launcher"
         exe_dir.mkdir(parents=True)
-        self.freeze(exe_dir / "MarioHub.exe", meipass)
+        self.freeze(exe_dir / "CoinBlockLauncher.exe", meipass)
         self.assertEqual(paths.base_dir(), exe_dir.resolve())
         self.assertEqual(paths.resource_dir(), meipass)
         self.assertEqual(paths.ui_dir(), meipass / "ui")
@@ -660,24 +660,110 @@ class PathsTests(unittest.TestCase):
             self.assertTrue((exe_dir / d).is_dir(), d)
         self.assertEqual(len(load().games), 33)
         self.assertEqual((exe_dir / "emulators" / "README.txt").read_text(), "emulators readme")
-        self.assertEqual(paths.state_path(), exe_dir.resolve() / "user_files" / "_mariohub" / "state.json")
+        self.assertEqual(paths.state_path(), exe_dir.resolve() / "user_files" / "_coinblock" / "state.json")
         self.assertFalse(any(p.name == "manifest" for p in meipass.iterdir()))   # nothing written into the bundle
 
     def test_frozen_onedir_uses_parent_folder(self):
-        from mariohub import paths
+        from coinblock import paths
         meipass = self.fake_bundle()
-        root = self.tmp / "MarioHub"
+        root = self.tmp / "CoinBlock Launcher"
         (root / "manifest").mkdir(parents=True)
-        app = root / "MarioHub_app"
+        app = root / "CoinBlockLauncher_app"
+        app.mkdir()
+        self.freeze(app / "CoinBlockLauncher.exe", meipass)
+        self.assertEqual(paths.base_dir(), root.resolve())
+        # a stray "manifest" folder above a onefile exe is NOT adopted
+        other = self.tmp / "Games" / "CoinBlock Launcher"
+        other.mkdir(parents=True)
+        (self.tmp / "Games" / "manifest").mkdir()
+        self.freeze(other / "CoinBlockLauncher.exe", meipass)
+        self.assertEqual(paths.base_dir(), other.resolve())
+
+
+    def test_frozen_onedir_old_mariohub_folder_still_works(self):
+        from coinblock import paths
+        meipass = self.fake_bundle()
+        root = self.tmp / "Old"
+        (root / "manifest").mkdir(parents=True)
+        app = root / "MarioHub_app"          # folder build from MarioHub 1.11 and older
         app.mkdir()
         self.freeze(app / "MarioHub.exe", meipass)
         self.assertEqual(paths.base_dir(), root.resolve())
-        # a stray "manifest" folder above a onefile exe is NOT adopted
-        other = self.tmp / "Games" / "MarioHub"
-        other.mkdir(parents=True)
-        (self.tmp / "Games" / "manifest").mkdir()
-        self.freeze(other / "MarioHub.exe", meipass)
-        self.assertEqual(paths.base_dir(), other.resolve())
+
+
+class RenameCompatTests(unittest.TestCase):
+    """A MarioHub library keeps working after the rename to CoinBlock Launcher."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="coinblock_compat_")).resolve()
+        self._env = {k: os.environ.pop(k, None) for k in ("COINBLOCK_HOME", "MARIOHUB_HOME")}
+
+    def tearDown(self):
+        for k, v in self._env.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_old_home_variable_is_honoured(self):
+        from coinblock import paths
+        os.environ["MARIOHUB_HOME"] = str(self.tmp / "old")
+        self.assertEqual(paths.base_dir(), (self.tmp / "old").resolve())
+        os.environ["COINBLOCK_HOME"] = str(self.tmp / "new")
+        self.assertEqual(paths.base_dir(), (self.tmp / "new").resolve())
+
+    def test_old_internal_folder_is_moved_with_settings_and_covers(self):
+        from coinblock import paths
+        from coinblock.state import State
+        os.environ["COINBLOCK_HOME"] = str(self.tmp)
+        old = self.tmp / "user_files" / "_mariohub"
+        (old / "covers").mkdir(parents=True)
+        (old / "covers" / "smb1.png").write_bytes(b"png")
+        (old / "state.json").write_text(json.dumps({"settings": {"theme": "light"}}))
+        self.assertEqual(paths.state_path(), old / "state.json")     # read in place before the move
+        paths.ensure_layout()
+        new = self.tmp / "user_files" / "_coinblock"
+        self.assertFalse(old.exists())
+        self.assertEqual(paths.internal_dir(), new)
+        self.assertEqual((new / "covers" / "smb1.png").read_bytes(), b"png")
+        self.assertEqual(State().settings.get("theme"), "light")
+
+    def test_both_folders_keep_the_new_one_and_delete_nothing(self):
+        from coinblock import paths
+        os.environ["COINBLOCK_HOME"] = str(self.tmp)
+        old = self.tmp / "user_files" / "_mariohub"
+        new = self.tmp / "user_files" / "_coinblock"
+        old.mkdir(parents=True); new.mkdir(parents=True)
+        self.assertFalse(paths.migrate_internal_dir())
+        self.assertTrue(old.exists())
+        self.assertEqual(paths.internal_dir(), new)
+
+    def test_failed_move_falls_back_to_the_old_folder(self):
+        from unittest import mock
+        from coinblock import paths
+        os.environ["COINBLOCK_HOME"] = str(self.tmp)
+        old = self.tmp / "user_files" / "_mariohub"
+        old.mkdir(parents=True)
+        with mock.patch("coinblock.paths.os.replace", side_effect=PermissionError("in use")):
+            self.assertFalse(paths.migrate_internal_dir())
+        self.assertEqual(paths.internal_dir(), old)
+
+
+
+class VersionTests(unittest.TestCase):
+    """Date-based versions (CalVer YYYY.MM.DD[.N]) and the exe's Windows version resource."""
+
+    def test_calver_and_exe_metadata_agree(self):
+        import re
+        from coinblock import APP_NAME, __version__
+        self.assertEqual(APP_NAME, "CoinBlock Launcher")
+        self.assertRegex(__version__, r"^\d{4}\.\d{2}\.\d{2}(\.\d+)?$")
+        parts = tuple(int(x) for x in __version__.split("."))
+        self.assertGreater(parts, (1, 11, 1))                      # newer than the last semver release
+        info = (ROOT / "packaging" / "version_info.txt").read_text(encoding="utf-8")
+        self.assertIn(f"filevers=({', '.join(str(x) for x in (parts + (0,))[:4])})", info)
+        self.assertIn(f"StringStruct('ProductVersion', '{__version__}')", info)
+        self.assertIn("StringStruct('ProductName', 'CoinBlock Launcher')", info)
 
 
 if __name__ == "__main__":

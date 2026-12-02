@@ -2,7 +2,7 @@
 import os, re, shutil, tempfile, unittest, urllib.parse, zipfile
 from pathlib import Path
 
-from mariohub import catalog, installer
+from coinblock import catalog, installer
 
 
 class CatalogTests(unittest.TestCase):
@@ -72,7 +72,7 @@ class DownloadQueueTests(unittest.TestCase):
         import time
         from pathlib import Path
         from unittest import mock
-        from mariohub import installer
+        from coinblock import installer
 
         live, peak, lock = [0], [0], threading.Lock()
 

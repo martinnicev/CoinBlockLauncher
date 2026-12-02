@@ -4,7 +4,7 @@
     python tools/update_pins.py --all      # show every port
 
 Nothing is changed automatically: read the new release (and its code changes) first,
-then copy the printed line into PORT_PINS in mariohub/catalog.py.
+then copy the printed line into PORT_PINS in coinblock/catalog.py.
 Set GITHUB_TOKEN to avoid GitHub's 60-requests-an-hour limit.
 """
 from __future__ import annotations
@@ -18,11 +18,11 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mariohub import catalog  # noqa: E402
+from coinblock import catalog  # noqa: E402
 
 
 def _get(url: str):
-    req = urllib.request.Request(url, headers={"User-Agent": "MarioHub-update-pins", "Accept": "application/vnd.github+json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "CoinBlockLauncher-update-pins", "Accept": "application/vnd.github+json"})
     tok = os.environ.get("GITHUB_TOKEN")
     if tok:
         req.add_header("Authorization", f"Bearer {tok}")

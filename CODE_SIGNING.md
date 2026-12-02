@@ -6,7 +6,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 ## What gets signed
 
-Only `MarioHub.exe`, built by [GitHub Actions](.github/workflows/build.yml) from the source in this repository. Emulators and ports that MarioHub downloads are other projects' official builds and are never signed with this certificate.
+Only `CoinBlockLauncher.exe`, built by [GitHub Actions](.github/workflows/build.yml) from the source in this repository. Emulators and ports that CoinBlock Launcher downloads are other projects' official builds and are never signed with this certificate.
 
 ## Team roles
 
@@ -19,8 +19,8 @@ Every signing request is approved by hand. Pull requests from anyone else are re
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-MarioHub has no telemetry, accounts or ads. It only connects to the internet when you ask it to install or update an emulator or port, and then only to a fixed list of official hosts (see [SECURITY.md](SECURITY.md)). Those hosts' own privacy policies apply to those downloads.
+CoinBlock Launcher has no telemetry, accounts or ads. It only connects to the internet when you ask it to install or update an emulator or port, and then only to a fixed list of official hosts (see [SECURITY.md](SECURITY.md)). Those hosts' own privacy policies apply to those downloads.
 
 ## System changes and uninstalling
 
-MarioHub is portable: no installer, no registry entries, nothing outside its own folder (plus emulator settings files it backs up first as `<name>.mariohub.bak` and tells you about). To uninstall, delete the MarioHub folder.
+CoinBlock Launcher is portable: no installer, no registry entries, nothing outside its own folder (plus emulator settings files it backs up first as `<name>.coinblock.bak` and tells you about). To uninstall, delete the CoinBlock Launcher folder.

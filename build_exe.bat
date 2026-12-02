@@ -1,22 +1,22 @@
 @echo off
 REM ==========================================================================
-REM  MarioHub - one-click build for Windows 10/11
+REM  CoinBlock Launcher - one-click build for Windows 10/11
 REM
-REM  Double-click to build a single-file MarioHub.exe (default), or run
+REM  Double-click to build a single-file CoinBlockLauncher.exe (default), or run
 REM      build_exe.bat folder
 REM  for a portable folder build (faster start-up, easier antivirus scans).
 REM
 REM  Bundled INSIDE the exe (read-only): ui\, the DEFAULT manifest
 REM  (as default_manifest\games_manifest.json) and the data-folder README.txt
-REM  files (as default_data\...). On first start MarioHub.exe copies the
+REM  files (as default_data\...). On first start CoinBlockLauncher.exe copies the
 REM  default manifest out and creates manifest\, native_ports\, emulators\
-REM  and user_files\ NEXT TO ITSELF, so players only need MarioHub.exe.
+REM  and user_files\ NEXT TO ITSELF, so players only need CoinBlockLauncher.exe.
 REM  Those data folders are never packed into the exe and never overwritten,
 REM  so replacing/updating the exe keeps saves, settings and linked files.
 REM ==========================================================================
 setlocal EnableExtensions
 cd /d "%~dp0"
-title MarioHub build
+title CoinBlock Launcher build
 
 set "MODE=onefile"
 if /i "%~1"=="folder" set "MODE=onedir"
@@ -64,15 +64,16 @@ if not exist "manifest\games_manifest.json" (
 )
 
 REM ---- PyInstaller ------------------------------------------------------------
-echo [*] Building MarioHub.exe (%MODE%) ...
+echo [*] Building CoinBlockLauncher.exe (%MODE%) ...
 if exist build rmdir /s /q build
 if exist dist rmdir /s /q dist
 
 set "ICON_ARG="
-if exist "assets\mariohub.ico" set "ICON_ARG=--icon assets\mariohub.ico"
+if exist "assets\coinblock.ico" set "ICON_ARG=--icon assets\coinblock.ico"
+if exist "packaging\version_info.txt" set "ICON_ARG=%ICON_ARG% --version-file packaging\version_info.txt"
 
 "%VPY%" -m PyInstaller main.py ^
-    --name MarioHub ^
+    --name CoinBlockLauncher ^
     --%MODE% ^
     --noconsole ^
     --noconfirm ^
@@ -87,21 +88,21 @@ if exist "assets\mariohub.ico" set "ICON_ARG=--icon assets\mariohub.ico"
 
 REM ---- place the result next to the data folders ----------------------------
 if /i "%MODE%"=="onefile" (
-    copy /y "dist\MarioHub.exe" "MarioHub.exe" >nul || goto :fail
+    copy /y "dist\CoinBlockLauncher.exe" "CoinBlockLauncher.exe" >nul || goto :fail
     echo.
-    echo [OK] Built %CD%\MarioHub.exe
-    echo      To share it, hand out dist\MarioHub.exe on its own: it creates its
+    echo [OK] Built %CD%\CoinBlockLauncher.exe
+    echo      To share it, hand out dist\CoinBlockLauncher.exe on its own: it creates its
     echo      data folders next to itself on first start.
 ) else (
-    if exist "MarioHub_app" rmdir /s /q "MarioHub_app"
-    xcopy /e /i /q /y "dist\MarioHub" "MarioHub_app" >nul || goto :fail
-    > "MarioHub.bat" echo @start "" "%%~dp0MarioHub_app\MarioHub.exe"
+    if exist "CoinBlockLauncher_app" rmdir /s /q "CoinBlockLauncher_app"
+    xcopy /e /i /q /y "dist\CoinBlockLauncher" "CoinBlockLauncher_app" >nul || goto :fail
+    > "CoinBlockLauncher.bat" echo @start "" "%%~dp0CoinBlockLauncher_app\CoinBlockLauncher.exe"
     echo.
-    echo [OK] Built %CD%\MarioHub_app\MarioHub.exe  ^(start it with MarioHub.bat^)
-    echo      Your data folders stay here, next to MarioHub_app\.
+    echo [OK] Built %CD%\CoinBlockLauncher_app\CoinBlockLauncher.exe  ^(start it with CoinBlockLauncher.bat^)
+    echo      Your data folders stay here, next to CoinBlockLauncher_app\.
 )
 echo.
-echo Next: start MarioHub.exe and follow the welcome wizard (Emulators ^& Ports),
+echo Next: start CoinBlockLauncher.exe and follow the welcome wizard (Emulators ^& Ports),
 echo then drag your own game dumps onto the cards.
 pause
 exit /b 0

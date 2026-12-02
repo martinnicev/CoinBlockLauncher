@@ -1,13 +1,13 @@
 """Emulators, libretro cores and native ports picked by the player in the UI.
 
 The manifest describes *what* each game needs (runner type, default relative
-paths, argument templates). The player tells MarioHub *where* their programs
+paths, argument templates). The player tells CoinBlock Launcher *where* their programs
 are from the Setup screen; those choices live in state.json (see state.py) and
 are merged here, never written back into the manifest.
 
 Resolution order for every executable / core:
-    1. the path the player picked (absolute, or relative to the MarioHub folder)
-    2. the manifest's path (relative to the MarioHub folder)
+    1. the path the player picked (absolute, or relative to the CoinBlock Launcher folder)
+    2. the manifest's path (relative to the CoinBlock Launcher folder)
     3. not configured
 A picked path that has gone missing falls back to the manifest path when that
 exists; otherwise the missing picked path is reported so the UI can say so.
@@ -125,7 +125,7 @@ def validate_pick(value: Any, kind: str) -> Path:
 
 
 def storable(p: Path) -> str:
-    """Store picks inside the MarioHub folder relative to it (so a portable
+    """Store picks inside the CoinBlock Launcher folder relative to it (so a portable
     folder can move drives); anything else is stored as an absolute path."""
     try:
         rel = p.resolve().relative_to(paths.base_dir().resolve())
@@ -464,7 +464,7 @@ def auto_detect(games: list[dict[str, Any]], state: Any, search_common: bool = T
                 extra_roots: Optional[list[Path]] = None) -> list[dict[str, Any]]:
     """Fill in runners, cores and native ports that aren't found yet.
 
-    Looks in emulators/ and native_ports/ next to MarioHub (a few folders deep)
+    Looks in emulators/ and native_ports/ next to CoinBlock Launcher (a few folders deep)
     and, if search_common, a short list of usual install folders. Only ever
     sets things that are currently not found; never overrides a working pick.
     """

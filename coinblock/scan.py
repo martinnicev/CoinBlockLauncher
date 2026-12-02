@@ -62,7 +62,8 @@ EXCLUDE: dict[str, list[str]] = {
     "sms": ["paper"],
 }
 SKIP_DIRS = {"windows", "program files", "program files (x86)", "$recycle.bin", "system volume information",
-             "appdata", "node_modules", ".git", "_mariohub", "_downloads"}
+             "appdata", "node_modules", ".git", "_coinblock", "_downloads",
+             "_mariohub"}  # back-compat: the launcher's own folder before the rename
 MAX_FILES = 50000
 
 

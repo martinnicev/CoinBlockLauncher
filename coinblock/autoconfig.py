@@ -8,7 +8,8 @@ Automatic for:
 Guided (steps shown in the app) for Cemu, melonDS, Azahar and Ryujinx, whose
 controller files are tied to a specific device ID.
 
-Existing files are backed up as <name>.mariohub.bak before they are changed.
+Existing files are backed up as <name>.coinblock.bak before they are changed
+(back-compat: an older <name>.mariohub.bak backup counts as the original).
 Without overwrite=True, an existing Dolphin profile is left alone.
 """
 from __future__ import annotations
@@ -104,8 +105,9 @@ DOLPHIN_LAYOUT = ("Xbox-style pad. GameCube: buttons as labelled, RB = Z. Wii: A
 
 def _backup(p: Path) -> None:
     if p.exists():
-        bak = p.with_name(p.name + ".mariohub.bak")
-        if not bak.exists():
+        bak = p.with_name(p.name + ".coinblock.bak")
+        # back-compat: a backup made before the rename (.mariohub.bak) already holds the original
+        if not bak.exists() and not p.with_name(p.name + ".mariohub.bak").exists():
             shutil.copy2(p, bak)
 
 
@@ -136,14 +138,14 @@ def dolphin_user_dir(exe: Path, owned: bool) -> Path | None:
     """Portable User folder, or None when Dolphin keeps its settings elsewhere."""
     if (exe.parent / "portable.txt").exists():
         return exe.parent / "User"
-    if owned:  # installed by MarioHub: portable mode is safe to switch on
+    if owned:  # installed by CoinBlock Launcher: portable mode is safe to switch on
         (exe.parent / "portable.txt").write_text("", encoding="utf-8")
         return exe.parent / "User"
     return None
 
 
 def configure(rt: str, exe: Path, owned: bool = False, overwrite: bool = False) -> dict[str, Any]:
-    """Set up fullscreen + controller. owned = MarioHub installed this emulator itself."""
+    """Set up fullscreen + controller. owned = CoinBlock Launcher installed this emulator itself."""
     if rt == "retroarch":
         changed = set_cfg_values(exe.parent / "retroarch.cfg", RETROARCH_KEYS)
         return {"auto": True, "done": True, "changed": changed,
@@ -153,7 +155,7 @@ def configure(rt: str, exe: Path, owned: bool = False, overwrite: bool = False) 
         user = dolphin_user_dir(exe, owned)
         if user is None:
             return {"auto": False, "done": False,
-                    "message": "This Dolphin keeps its settings outside its folder, so MarioHub won't touch them.",
+                    "message": "This Dolphin keeps its settings outside its folder, so CoinBlock Launcher won't touch them.",
                     "steps": ["Open Dolphin > Controllers. Port 1: Standard Controller > Configure, Device: your pad.",
                               "Wii Remote 1: Emulated Wii Remote > Configure, Extension: Nunchuk."]}
         cfgdir = user / "Config"

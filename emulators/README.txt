@@ -1,4 +1,4 @@
-MarioHub's Install buttons put emulators here for you. Already have some?
+CoinBlock Launcher's Install buttons put emulators here for you. Already have some?
 Press the wrench button (Emulators & Ports), then Browse... and pick each
 program's .exe, or press Auto-detect after copying them here, e.g.
   emulators\RetroArch\retroarch.exe   + emulators\RetroArch\cores\*.dll

@@ -1,5 +1,5 @@
 @echo off
-REM Run MarioHub from source (no build needed). Uses .venv if build_exe.bat created it.
+REM Run CoinBlock Launcher from source (no build needed). Uses .venv if build_exe.bat created it.
 cd /d "%~dp0"
 if exist ".venv\Scripts\pythonw.exe" (
     start "" ".venv\Scripts\pythonw.exe" main.py %*

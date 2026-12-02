@@ -1,4 +1,4 @@
-# MarioHub runtime + build dependencies (Windows 11, Python 3.10-3.13 64-bit)
+# CoinBlock Launcher runtime + build dependencies (Windows 11, Python 3.10-3.13 64-bit)
 pywebview>=5.3,<7     # native window with Edge WebView2 (drag & drop full paths need >=5)
 pygame>=2.5,<3       # Controllers window: reads off-brand pads with the same SDL the games use
-pyinstaller>=6.6      # used by build_exe.bat to produce MarioHub.exe
+pyinstaller>=6.6      # used by build_exe.bat to produce CoinBlockLauncher.exe

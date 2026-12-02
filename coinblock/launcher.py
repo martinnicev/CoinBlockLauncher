@@ -228,7 +228,7 @@ PLACE_COPY_LIMIT = 512 * 1024 * 1024
 
 def port_for(game: dict[str, Any], state: Any) -> Optional[dict[str, Any]]:
     """The catalog port this game's native slot uses: the player's pick, else the one
-    MarioHub would install, else the first listed."""
+    CoinBlock Launcher would install, else the first listed."""
     lst = catalog.ports(game["id"])
     if not lst:
         return None

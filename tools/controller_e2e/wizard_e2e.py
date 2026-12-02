@@ -1,7 +1,7 @@
-"""Part A: MarioHub's PadService maps a virtual 'N64' pad through real SDL."""
+"""Part A: CoinBlock Launcher's PadService maps a virtual 'N64' pad through real SDL."""
 import json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from mariohub import controllers
+from coinblock import controllers
 import common
 saved = {}
 svc = controllers.PadService(lambda g, n, b: saved.update({g: {"name": n, "bindings": b}}))

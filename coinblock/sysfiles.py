@@ -1,6 +1,6 @@
 """System files checklist: BIOS, keys and firmware each emulator needs.
 
-MarioHub never downloads or ships any of these. The checklist only tells the
+CoinBlock Launcher never downloads or ships any of these. The checklist only tells the
 player what is missing for the games they linked, checks the files they pick
 (size / format), and copies them to the place the emulator reads them from.
 
@@ -49,7 +49,7 @@ ITEMS: dict[str, list[dict[str, Any]]] = {
         "file_name": "prod.keys",
         "where": "keys_dir",
         "why": "Every Switch game needs it.",
-        "how": "Dump prod.keys from your own Switch, then press Add file. MarioHub copies it to every Switch game.",
+        "how": "Dump prod.keys from your own Switch, then press Add file. CoinBlock Launcher copies it to every Switch game.",
     }, {
         "id": "firmware",
         "label": "Switch firmware",
@@ -263,11 +263,11 @@ def add_file(rt: str, item_id: str, src_path: str, games: list[dict[str, Any]], 
         return {"copied_to": str(target) if target else "", "games": linked}
     exe_dir, eff = _exe_dir(rt, games, state)
     if exe_dir is None:
-        raise FileCheckError("Install or pick the emulator first, so MarioHub knows where to put the file.")
+        raise FileCheckError("Install or pick the emulator first, so CoinBlock Launcher knows where to put the file.")
     check_file(rt, item, src)
     _, target = locations(rt, item, exe_dir, eff)
     if target is None:
-        raise FileCheckError("MarioHub doesn't know where this emulator keeps that file.")
+        raise FileCheckError("CoinBlock Launcher doesn't know where this emulator keeps that file.")
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, target)
     return {"copied_to": str(target), "games": 0}

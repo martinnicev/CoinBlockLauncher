@@ -6,7 +6,7 @@
 Runs the real ui/ files in Chromium (the engine behind WebView2) and drives them the
 way a player would: filters, covers, the game page's region note, Find my games and
 the quick-start choice between PC versions and emulators. Fails on any JS error.
-Dev only; nothing here ships in MarioHub.exe.
+Dev only; nothing here ships in CoinBlockLauncher.exe.
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def main() -> int:
         page.click('.qs-opt[data-how="emulator"]')
         check(page.locator('.qs-opt.active').get_attribute("data-how") == "emulator", "emulators-only option selects")
         check(page.locator("#qsRegion").is_hidden(), "region note hides for emulators-only")
-        check(page.evaluate("window.MarioHubMockApi.get_settings().then(r => r.settings.prefer_native)") is False,
+        check(page.evaluate("window.CoinBlockMockApi.get_settings().then(r => r.settings.prefer_native)") is False,
               "emulators-only turns PC versions off")
         page.click("#qsGo")
         page.wait_for_function("document.querySelector('#qsWorkTitle').textContent.includes(\"You're ready\")", timeout=15000)
@@ -130,7 +130,7 @@ def main() -> int:
         page.click("#emptyClear")
         check(cards() == 33, "clearing filters brings everything back")
         page.click('#fInstalled button[data-v="missing"]')
-        check(cards() == 33 - page.evaluate("window.MarioHubMockApi.get_library().then(l => l.games.filter(g => g.linked).length)"),
+        check(cards() == 33 - page.evaluate("window.CoinBlockMockApi.get_library().then(l => l.games.filter(g => g.linked).length)"),
               "Not installed shows the unlinked games")
         page.click('#fInstalled button[data-v="all"]')
         page.reload()
@@ -163,7 +163,7 @@ def main() -> int:
         check(page.evaluate("document.documentElement.dataset.theme") == "dark", "underground (dark) theme by default")
         page.click("#themeBtn")
         check(page.evaluate("document.documentElement.dataset.theme") == "light", "theme button switches to overworld")
-        check(page.evaluate("window.MarioHubMockApi.get_settings().then(r => r.settings.theme)") == "light", "theme is saved in settings")
+        check(page.evaluate("window.CoinBlockMockApi.get_settings().then(r => r.settings.theme)") == "light", "theme is saved in settings")
         page.click('.card[data-id="ttyd"] .meta h3')
         page.wait_for_timeout(300)
         check(page.locator("#drawer").get_attribute("data-motif") == "paper", "Paper Mario page uses the paper look")
@@ -213,6 +213,95 @@ def main() -> int:
         # the yellow outline follows the mouse
         page.locator("#grid .card").nth(2).hover()
         check("focused" in (page.locator("#grid .card").nth(2).get_attribute("class") or ""), "hovering a card moves the yellow outline to it")
+
+        # ? blocks: each locked game gets its era's block; old eras step at their own frame rate
+        page.evaluate("document.querySelector('#grid').scrollTop = 0")
+        want = {"smb1": "nes", "smas": "nes", "smw": "snes", "sml2": "gb", "sms": "n64gc", "paper_mario": "paper",
+                "nsmb_wii": "glossy", "sm3dl": "glossy", "smo": "switch", "origami_king": "paper"}
+        eras = page.evaluate("""Object.fromEntries(Array.from(document.querySelectorAll('#grid .card'))
+            .map(c => [c.dataset.id, (c.querySelector('.qblock') || {dataset: {}}).dataset.era || null]))""")
+        locked = {k: v for k, v in want.items() if eras.get(k)}
+        check(len(locked) >= 6 and all(eras[k] == v for k, v in locked.items()),
+              f"? blocks use their game's era ({len(locked)} checked: {', '.join(f'{k}={eras[k]}' for k in locked)})")
+        check({"nes", "snes", "gb", "n64gc", "glossy", "switch", "paper"} <= set(v for v in eras.values() if v),
+              "all seven ? block styles appear in the library")
+        fps = page.evaluate("""(() => {
+            const kf = {};
+            for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r.type === 7) kf[r.name] = r.cssRules.length - 1;
+            const one = (era, part) => { const el = document.querySelector(`.qblock[data-era="${era}"]`);
+              let cs = getComputedStyle(part ? el.querySelector(part) : el);
+              if (!part && cs.animationName === 'none') cs = getComputedStyle(el, '::after');  // glint only
+              const name = cs.animationName.split(',')[0].trim(), dur = parseFloat(cs.animationDuration);
+              return { name, tf: cs.animationTimingFunction, fps: kf[name] ? Math.round(kf[name] / dur) : null }; };
+            return { nes: one('nes', '.qg'), gb: one('gb', '.qg'), snes: one('snes', '.qg'),
+                     n64gc: one('n64gc'), glossy: one('glossy'), sw: one('switch'), paper: one('paper') };
+        })()""")
+        check(fps["nes"]["fps"] == 8 and "steps" in fps["nes"]["tf"], f"NES ? flashes at 8 fps in steps ({fps['nes']})")
+        check(fps["gb"]["fps"] == 8 and "steps" in fps["gb"]["tf"], f"Game Boy ? flashes at 8 fps in steps ({fps['gb']})")
+        check(fps["snes"]["fps"] == 12 and "steps" in fps["snes"]["tf"], f"SNES ? turns at 12 fps in steps ({fps['snes']})")
+        check(all(fps[k]["name"] != "none" and "steps" not in fps[k]["tf"] for k in ("n64gc", "glossy", "sw", "paper")),
+              f"N64 and later ? blocks animate smoothly ({ {k: fps[k]['name'] + ' ' + fps[k]['tf'] for k in ('n64gc', 'glossy', 'sw', 'paper')} })")
+        c1 = page.evaluate("getComputedStyle(document.querySelector('.qblock[data-era=nes] .qg')).backgroundColor")
+        page.wait_for_timeout(1000)
+        c2 = page.evaluate("getComputedStyle(document.querySelector('.qblock[data-era=nes] .qg')).backgroundColor")
+        check(c1 != c2, f"NES ? actually changes shade over time ({c1} -> {c2})")
+
+        # readable text in both themes (WCAG 4.5:1 for body text)
+        contrast_js = """(() => {
+            const rgb = (s) => { const m = s.match(/[\\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+            const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+            const lum = (c) => [c.r, c.g, c.b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+                                .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+            const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+            const root = getComputedStyle(document.documentElement);
+            const page = rgb(document.documentElement.dataset.theme === 'light' ? 'rgb(255,243,223)' : 'rgb(23,13,4)');  // the page tint over the bricks
+            const card = over(rgb(getComputedStyle(document.querySelector('#grid .card')).backgroundColor), page);
+            const col = (sel) => rgb(getComputedStyle(document.querySelector(sel)).color);
+            const gold = rgb('rgb(248,184,0)');
+            const out = {
+              title_on_card: ratio(col('#grid .card .meta h3'), card),
+              meta_on_card: ratio(col('#grid .card .meta p'), card),
+              text_on_page: ratio(rgb(root.getPropertyValue('--text').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a,16)},${parseInt(b,16)},${parseInt(c,16)})`)), page),
+              muted_on_page: ratio(rgb(root.getPropertyValue('--muted').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a,16)},${parseInt(b,16)},${parseInt(c,16)})`)), page),
+              primary_button: ratio(col('#grid .card .btn.primary'), gold),
+            };
+            for (const k in out) out[k] = Math.round(out[k] * 100) / 100;
+            return out; })()"""
+        for theme in ("dark", "light"):
+            if page.evaluate("document.documentElement.dataset.theme") != theme:
+                page.locator("body").press("t")
+                page.wait_for_timeout(400)
+            ratios = page.evaluate(contrast_js)
+            check(min(ratios.values()) >= 4.5, f"{theme}: text contrast at least 4.5:1 {ratios}")
+            check(page.evaluate("document.querySelector('.logo-text').scrollWidth <= document.querySelector('.brand').clientWidth + 4"),
+                  f"{theme}: the CoinBlock Launcher logo fits")
+            if shots:
+                page.evaluate("document.querySelector('#grid').scrollTop = 0")
+                page.mouse.move(5, 5)
+                page.wait_for_timeout(300)
+                page.screenshot(path=str(shots / f"8-library-{theme}.png"))
+        if page.evaluate("document.documentElement.dataset.theme") != "dark":
+            page.locator("body").press("t")
+
+        # a close-up of the seven ? block styles, and the same page with reduced motion
+        if shots:
+            zoom = browser.new_page(viewport={"width": 760, "height": 150}, device_scale_factor=2)
+            zoom.goto(f"http://127.0.0.1:{port}/ui/index.html")
+            for theme in ("dark", "light"):
+                zoom.evaluate("""(t) => { document.documentElement.dataset.theme = t; document.body.innerHTML =
+                  '<div style="display:flex;gap:34px;padding:26px 30px;align-items:flex-start">' +
+                  ['nes','snes','gb','n64gc','glossy','switch','paper'].map(e => '<div style="text-align:center;font:600 11px sans-serif;color:var(--muted)">' +
+                    '<div class="lock" style="position:static;display:block;height:66px"><div class="padlock qblock" data-era="' + e + '"><i class="qg"></i></div></div>' + e + '</div>').join('') + '</div>'; }""", theme)
+                zoom.wait_for_timeout(700)
+                zoom.screenshot(path=str(shots / f"9-qblocks-{theme}.png"))
+            zoom.close()
+        calm = browser.new_page(viewport={"width": 1366, "height": 820}, reduced_motion="reduce")
+        calm.goto(f"http://127.0.0.1:{port}/ui/index.html?mock=1")
+        calm.wait_for_selector("#grid .card .qblock")
+        moving = calm.evaluate("""Array.from(document.querySelectorAll('.qblock, .qblock .qg')).filter(e =>
+            getComputedStyle(e).animationName !== 'none' || getComputedStyle(e, '::before').animationName !== 'none').length""")
+        check(moving == 0, f"reduced motion: ? blocks hold still ({moving} animating)")
+        calm.close()
         browser.close()
     srv.shutdown()
     print(f"\n{checks} checks, {len(errors)} problems")

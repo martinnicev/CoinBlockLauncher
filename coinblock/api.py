@@ -3,7 +3,7 @@
 Every public method here is callable from JS and returns JSON-serialisable
 data. Long work (hashing, copying, setup/recompile steps, game processes)
 runs on background threads and reports back through push events
-(MarioHub.onEvent in ui/app.js), so the UI never blocks.
+(window.CoinBlock.onEvent in ui/app.js), so the UI never blocks.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ class Api:
         w = self._window
         if w is not None:
             try:
-                w.evaluate_js(f"window.MarioHub && window.MarioHub.onEvent({payload})")
+                w.evaluate_js(f"window.CoinBlock && window.CoinBlock.onEvent({payload})")
             except Exception:
                 pass
 
@@ -308,7 +308,7 @@ class Api:
         self.ingest_path(game["id"], full)
 
     # ------------------------------------------------------- emulators & ports
-    # Everything the player picks here is stored in user_files/_mariohub/state.json.
+    # Everything the player picks here is stored in user_files/_coinblock/state.json.
     # The manifest is never written.
     def _games(self) -> list[dict[str, Any]]:
         return self._manifest.games if self._manifest else []
@@ -420,7 +420,7 @@ class Api:
         return self._changed(found=found)
 
     def pick_tools_folder(self) -> dict[str, Any]:
-        """'Already have tools?': pick the folder holding your emulators / PC ports; MarioHub finds them."""
+        """'Already have tools?': pick the folder holding your emulators / PC ports; CoinBlock Launcher finds them."""
         path = self._open_folder_dialog()
         if not path:
             return self._err("cancelled")
@@ -469,7 +469,7 @@ class Api:
         For each game ('linked' = games with a dump linked, 'all' = every game):
           1. a native port is already there      -> nothing
           2. a one-click port exists              -> that port (plus the emulator only when the
-                                                     port needs extracted files MarioHub can't make)
+                                                     port needs extracted files CoinBlock Launcher can't make)
           3. otherwise                            -> the emulator (and its core)
         community=False skips newer community ports and uses the emulator for those games.
         """
@@ -783,7 +783,7 @@ class Api:
             info = installer.repo_info(p["repo"])
         except Exception:  # offline / rate limited: still let the player decide, just without the numbers
             return self._ok(trust={"repo": p["repo"], "pinned_tag": pinned, "unknown": True,
-                                   "warning": "MarioHub couldn't reach GitHub to check this project."})
+                                   "warning": "CoinBlock Launcher couldn't reach GitHub to check this project."})
         return self._ok(trust=info | {"pinned_tag": pinned, "warning": installer.trust_warning(info)})
 
     def installs_running(self) -> dict[str, Any]:
@@ -792,7 +792,7 @@ class Api:
     def open_url(self, url: str) -> dict[str, Any]:
         """Open an official project page from the catalog in the default browser."""
         if url not in catalog.known_urls():
-            return self._err("That link isn't one of MarioHub's known pages.")
+            return self._err("That link isn't one of CoinBlock Launcher's known pages.")
         import webbrowser
         webbrowser.open(url)
         return self._ok()
@@ -908,7 +908,7 @@ class Api:
 
     # ------------------------------------------------------------- controllers
     # Non-standard pads (off-brand N64 and the like): map once, and every game
-    # MarioHub starts gets the mapping through SDL_GAMECONTROLLERCONFIG.
+    # CoinBlock Launcher starts gets the mapping through SDL_GAMECONTROLLERCONFIG.
     def _on_pad_mapped(self, guid: str, name: str, bindings: dict[str, Any]) -> None:
         self._state.set_controller(guid, {"name": name, "bindings": bindings})
 

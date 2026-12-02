@@ -3,8 +3,8 @@
 Downloads only the official Windows builds listed in catalog.py, from the hosts
 in catalog.ALLOWED_HOSTS. Native ports are pinned to one reviewed release and
 checked against its SHA-256 before anything is unpacked or run. Files go into
-MarioHub's own emulators/ and native_ports/ folders; it unpacks them and points
-MarioHub at the exe. It never downloads games, BIOS, firmware or keys.
+CoinBlock Launcher's own emulators/ and native_ports/ folders; it unpacks them and points
+CoinBlock Launcher at the exe. It never downloads games, BIOS, firmware or keys.
 
 Runs on a background thread and reports through events:
     {"type": "install_progress", "key", "percent", "message"}
@@ -29,7 +29,7 @@ from typing import Any, Callable, Optional
 
 from . import catalog, paths, runners
 
-UA = "MarioHub-installer (+https://github.com)"
+UA = "CoinBlockLauncher-installer (+https://github.com)"
 CHUNK = 256 * 1024
 MAX_PARALLEL_DOWNLOADS = 3
 
@@ -225,7 +225,7 @@ def _first_match(folder: Path, pattern: str, exts: tuple[str, ...]) -> Optional[
 
 
 def configure_port(state: Any, game_id: str, index: int, port: dict[str, Any], folder: Path) -> None:
-    """Store what MarioHub needs to start this port: launch args, its builder, which port it is."""
+    """Store what CoinBlock Launcher needs to start this port: launch args, its builder, which port it is."""
     changes: dict[str, Any] = {"port_index": index, "launch_args_template": list(port.get("launch_args") or [])}
     if port.get("build_tool"):
         tool = _first_match(folder, port["build_tool"], (".exe", ".cmd", ".bat"))
@@ -365,7 +365,7 @@ class InstallManager:
                         self._progress(key, pct, f"Downloading {label}… {got // 1048576} / {total // 1048576} MB")
         if expected_sha256 and h.hexdigest() != expected_sha256.lower():
             tmp.unlink(missing_ok=True)
-            raise InstallError(f"{label} didn't match its known checksum, so MarioHub deleted it and "
+            raise InstallError(f"{label} didn't match its known checksum, so CoinBlock Launcher deleted it and "
                                "stopped. The file on GitHub may have been replaced. Use the release page "
                                "only if you trust it.")
         tmp.replace(dest)
@@ -474,7 +474,7 @@ class InstallManager:
         ins = port["install"]
         url, sha = resolve_download(ins)
         if not sha:
-            raise InstallError(f"{port['name']} has no pinned checksum, so MarioHub won't install it in one "
+            raise InstallError(f"{port['name']} has no pinned checksum, so CoinBlock Launcher won't install it in one "
                                "click. Use its release page instead.")
         folder = paths.base_dir() / "native_ports" / game_id
         fname = urllib.parse.unquote(Path(urllib.parse.urlparse(url).path).name)
@@ -504,7 +504,7 @@ class InstallManager:
                 exes = hinted[:1]
         configure_port(self._state, game_id, index, port, folder)
         if port.get("build_tool") and self._state.native_override(game_id).get("build_tool_path"):
-            return {"message": f"{port['name']} installed. MarioHub builds it with your game the first time.",
+            return {"message": f"{port['name']} installed. CoinBlock Launcher builds it with your game the first time.",
                     "path": str(folder), "build": True}
         if len(exes) == 1:
             self._state.update_native(game_id, executable_path=runners.storable(exes[0]))
