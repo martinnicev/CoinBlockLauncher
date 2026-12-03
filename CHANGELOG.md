@@ -20,16 +20,16 @@ Every release is built by GitHub Actions; downloads are on the [releases page](h
 
 ## Earlier releases (MarioHub 1.x)
 
-Released as MarioHub with 1.x numbers.
+Released as MarioHub with 1.x numbers. On 2026-12-03 their tags were renamed to dates (same commits, same release pages). GitHub rebuilt their downloads from the same code, so their SHA-256 checksums and download counters changed.
 
-| Version | Date | Highlights |
-|---|---|---|
-| 1.11.1 | 2026-12-01 | Off-brand pads show up in the Controllers window on Windows; the D-pad works in menus |
-| 1.11.0 | 2026-12-01 | Switch covers from Wikipedia; downloads three at a time so games become playable sooner |
-| 1.10.0 | 2026-12-01 | Emulators & Ports redesigned as a warp zone (two paths, tabs, *Use mine…* on every row) |
-| 1.9.1 | 2026-11-30 | Readable labels in the Overworld theme and on Paper Mario pages |
-| 1.9.0 | 2026-11-30 | Mario look: Underground and Overworld brick themes, block-style controls, game pages dressed like their game |
-| 1.8.0 | 2026-11-30 | Paper Mario, box art, filters, region checks, emulators-only setup |
-| 1.7.0 | 2026-11-29 | Off-brand controllers mapped once in Settings → Controllers; pinned, checksum-verified port installs; unreviewed ports opt-in |
-| 1.6.1 | 2026-11-29 | First release built publicly by GitHub Actions, with checksums and signed provenance |
-| 1.6.0 | 2026-11-29 | First public release (now tagged `v2026.11.29`) |
+| Version | Now tagged | Date | Highlights |
+|---|---|---|---|
+| 1.11.1 | `v2026.12.01.2` | 2026-12-01 | Off-brand pads show up in the Controllers window on Windows; the D-pad works in menus |
+| 1.11.0 | `v2026.12.01.1` | 2026-12-01 | Switch covers from Wikipedia; downloads three at a time so games become playable sooner |
+| 1.10.0 | `v2026.12.01` | 2026-12-01 | Emulators & Ports redesigned as a warp zone (two paths, tabs, *Use mine…* on every row) |
+| 1.9.1 | `v2026.11.30.2` | 2026-11-30 | Readable labels in the Overworld theme and on Paper Mario pages |
+| 1.9.0 | `v2026.11.30.1` | 2026-11-30 | Mario look: Underground and Overworld brick themes, block-style controls, game pages dressed like their game |
+| 1.8.0 | `v2026.11.30` | 2026-11-30 | Paper Mario, box art, filters, region checks, emulators-only setup |
+| 1.7.0 | `v2026.11.29.2` | 2026-11-29 | Off-brand controllers mapped once in Settings → Controllers; pinned, checksum-verified port installs; unreviewed ports opt-in |
+| 1.6.1 | `v2026.11.29.1` | 2026-11-29 | First release built publicly by GitHub Actions, with checksums and signed provenance |
+| 1.6.0 | `v2026.11.29` | 2026-11-29 | First public release |
