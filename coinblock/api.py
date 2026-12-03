@@ -9,21 +9,32 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
+import os
 import threading
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from . import __version__, autoconfig, catalog, controllers, covers, installer, launcher, paths, runners, scan, sysfiles
+from . import (__version__, applog, autoconfig, catalog, controllers, covers, installer, launcher, paths, runners, scan,
+               sysfiles, updater)
 from .ingest import IngestError, IngestManager, ingest_keys
 from .manifest import ERA_GROUPS, SERIES, Manifest, ManifestError, load
 from .state import State
 
 COVER_NAMES = ("cover.png", "cover.jpg", "cover.jpeg", "cover.webp")
+log = logging.getLogger("coinblock.api")
 
 
 class Api:
-    def __init__(self, emit_js: Optional[Callable[[str], None]] = None):
+    def __init__(self, emit_js: Optional[Callable[[str], None]] = None,
+                 session: Optional[dict[str, Any]] = None, after_update: Optional[dict[str, Any]] = None):
         layout = paths.ensure_layout()
+        self._session = dict(session or {"crashed": False})   # applog.start_session(): did the last run crash?
+        self._after_update = after_update                     # the update helper's result, after a restart
+        self._update_info: Optional[dict[str, Any]] = None    # newest release, when it's newer
+        self._update_plan: Optional[dict[str, Any]] = None    # staged (downloaded + verified) update
+        self._update_busy = False
+        self._restart_requested = False
         self._first_run = layout.get("manifest_created", False)
         self._new_games = list(layout.get("manifest_added") or [])  # games an update just added
         self._window = None
@@ -323,8 +334,20 @@ class Api:
                 return True
         return False
 
+    def _hide_unreviewed(self) -> bool:
+        return bool(self._state.settings.get("hide_unreviewed_ports"))
+
+    def _visible_ports(self, lst: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Port lists for the UI: unreviewed ones dropped when Settings hides them, and each
+        port says whether the player already confirmed "I understand" for it."""
+        acked = set(self._state.settings.get("acknowledged_ports") or [])
+        hide = self._hide_unreviewed()
+        return [dict(p, acknowledged=p["repo"] in acked) for p in lst if p.get("vetted") or not hide]
+
     def _setup(self) -> dict[str, Any]:
         ov = runners.setup_overview(self._games(), self._state)
+        for n in ov.get("natives", []):
+            n["ports"] = self._visible_ports(n.get("ports") or [])
         for r in ov["runners"]:
             rt = r["runner_type"]
             r["checklist"] = sysfiles.runner_checklist(rt, self._games(), self._state)
@@ -480,6 +503,7 @@ class Api:
         elif scope == "linked":
             games = [g for g in games if (self._state.game(g["id"]) or {}).get("file")]
         prefer_native = self._state.settings.get("prefer_native", True)
+        community = bool(community) and not self._hide_unreviewed()
         busy = set(self._installs.busy())
         rts, cores, ports, unvetted, wrong_region = [], [], [], 0, []
         for g in games:
@@ -540,6 +564,11 @@ class Api:
             return self._err(self._manifest_error or "manifest not loaded")
         need = self._needed(scope, community=bool(community))
         keys, errors = [], []
+        # choosing "I understand, install them too" (or ticking it in Quick start) is the
+        # one-time confirmation for each unreviewed port in this batch
+        for p in need["ports"]:
+            if not p["vetted"]:
+                self._ack(catalog.ports(p["game_id"])[p["index"]]["repo"])
         for p in need["ports"]:
             try:
                 keys.append(self._installs.install_port(p["game_id"], p["index"]))
@@ -762,9 +791,45 @@ class Api:
         except installer.InstallError as exc:
             return self._err(str(exc))
 
-    def install_port(self, game_id: str, index: int = 0) -> dict[str, Any]:
-        """Download a native port's Windows release into native_ports/<game_id>/ and set its exe."""
+    def _ack(self, repo: str) -> None:
+        acked = list(self._state.settings.get("acknowledged_ports") or [])
+        if repo not in acked:
+            self._state.update_settings({"acknowledged_ports": acked + [repo]})
+
+    def port_gate(self, game_id: str, index: int = 0) -> dict[str, Any]:
+        """Whether installing this port needs the one-time "Community build, not reviewed" confirmation."""
         self._game(game_id)
+        lst = catalog.ports(game_id)
+        i = int(index)
+        if not (0 <= i < len(lst)):
+            return self._err("Unknown port.")
+        p = lst[i]
+        acked = p["repo"] in (self._state.settings.get("acknowledged_ports") or [])
+        return self._ok(vetted=bool(p["vetted"]), acknowledged=acked, hidden=not p["vetted"] and self._hide_unreviewed(),
+                        needs_ack=not p["vetted"] and not acked, name=p["name"], repo=p["repo"])
+
+    def ack_port(self, game_id: str, index: int = 0) -> dict[str, Any]:
+        """The player pressed "I understand" for an unreviewed port: remembered, asked once per port."""
+        g = self.port_gate(game_id, index)
+        if not g["ok"]:
+            return g
+        self._ack(g["repo"])
+        log.info("unreviewed port acknowledged: %s", g["repo"])
+        return self._ok(acknowledged=True)
+
+    def install_port(self, game_id: str, index: int = 0) -> dict[str, Any]:
+        """Download a native port's Windows release into native_ports/<game_id>/ and set its exe.
+
+        Unreviewed community ports (vetted: false) need ack_port first, and can't be
+        installed at all while Settings > Hide unreviewed community ports is on."""
+        g = self.port_gate(game_id, index)
+        if not g["ok"]:
+            return g
+        if g["hidden"]:
+            return self._err("Unreviewed community ports are hidden in Settings. Turn that off to install this one.")
+        if g["needs_ack"]:
+            return {"ok": False, "needs_ack": True,
+                    "error": f"{g['name']} is a community build CoinBlock Launcher hasn't reviewed. Confirm first."}
         try:
             return self._ok(key=self._installs.install_port(game_id, int(index)))
         except installer.InstallError as exc:
@@ -805,7 +870,9 @@ class Api:
 
     # ---- per-game native port / static recomp ----
     def get_native_config(self, game_id: str) -> dict[str, Any]:
-        return self._ok(native=runners.native_config(self._game(game_id), self._state))
+        n = runners.native_config(self._game(game_id), self._state)
+        n["ports"] = self._visible_ports(n.get("ports") or [])
+        return self._ok(native=n)
 
     _NATIVE_FIELDS = {"executable_path": "exe", "build_tool_path": "tool"}
     _NATIVE_ARGS = {"launch_args": "launch_args_template", "build_args": "build_args_template"}
@@ -952,6 +1019,137 @@ class Api:
 
     def controllers_close(self) -> dict[str, Any]:
         self._pads.close()
+        return self._ok()
+
+    # ------------------------------------------------------------- updates
+    def get_app_info(self) -> dict[str, Any]:
+        """Version, install mode, the crash note and the result of an update that just finished."""
+        note = self._session.get("note") or {}
+        return self._ok(version=__version__, mode=paths.install_mode(),
+                        crashed=bool(self._session.get("crashed")), crash_kind=note.get("kind", ""),
+                        after_update=self._after_update,
+                        check_updates=bool(self._state.settings.get("check_updates", True)),
+                        logs_folder=str(applog.log_dir()))
+
+    def check_update(self, manual: bool = False) -> dict[str, Any]:
+        """Ask GitHub for the newest release (on start, unless Settings turned it off; or Check now).
+        Offline or rate limited: a quiet answer, never an error dialog."""
+        if not manual and not self._state.settings.get("check_updates", True):
+            return self._ok(update={"status": "off", "current": __version__})
+        info = updater.check_latest(__version__)
+        log.info("update check: %s (latest %s)", info.get("status"), info.get("latest", "?"))
+        mode = paths.install_mode()
+        want = updater.SETUP_NAME if mode == "installed" else updater.ZIP_NAME
+        can = (info.get("status") == "newer" and mode in ("portable", "installed")
+               and want in (info.get("assets") or {}) and updater.SUMS_NAME in (info.get("assets") or {}))
+        self._update_info = info if info.get("status") == "newer" else None
+        slim = {k: v for k, v in info.items() if k != "assets"}
+        return self._ok(update=slim | {"can_self_update": bool(can), "mode": mode})
+
+    def start_update(self) -> dict[str, Any]:
+        """Download and verify the new version in the background (update_progress / update_ready /
+        update_failed events). The app keeps working; nothing is replaced until it restarts."""
+        info = self._update_info
+        if not info:
+            return self._err("No newer version to install. Press Check now first.")
+        if self._update_plan:
+            return self._ok(ready=True)
+        if self._update_busy:
+            return self._ok(busy=True)
+        self._update_busy = True
+        mode = paths.install_mode()
+
+        def run() -> None:
+            try:
+                plan = updater.stage(info, mode, lambda pct, msg: self._emit(
+                    {"type": "update_progress", "percent": pct, "message": msg}))
+                self._update_plan = plan
+                log.info("update %s downloaded and verified", plan.get("version"))
+                self._emit({"type": "update_ready", "version": plan.get("version")})
+            except Exception as exc:
+                log.warning("update failed: %s", exc)
+                self._emit({"type": "update_failed", "message": str(exc)})
+            finally:
+                self._update_busy = False
+
+        threading.Thread(target=run, daemon=True, name="update").start()
+        return self._ok(started=True)
+
+    def restart_to_update(self) -> dict[str, Any]:
+        """Close CoinBlock Launcher; the update helper replaces the app files and opens it again."""
+        if not self._update_plan:
+            return self._err("The update isn't downloaded yet.")
+        self._restart_requested = True
+        w = self._window
+        if w is not None:
+            threading.Timer(0.3, lambda: w.destroy()).start()
+        return self._ok()
+
+    def finish_update_on_exit(self) -> Optional[list[str]]:
+        """Called by main.py after the window closed: hand a downloaded update to the helper.
+        Without Restart now, it's still applied, just without opening the app again."""
+        if not self._update_plan:
+            return None
+        try:
+            cmd = updater.launch_helper(self._update_plan, paths.exe_dir(), os.getpid(), self._restart_requested)
+            log.info("update helper started")
+            return cmd
+        except Exception as exc:
+            log.error("couldn't start the update helper: %s", exc)
+            return None
+
+    def open_release_page(self) -> dict[str, Any]:
+        url = (self._update_info or {}).get("url") or updater.RELEASES_PAGE
+        try:
+            updater.check_host(url)
+        except updater.UpdateError as exc:
+            return self._err(str(exc))
+        import webbrowser
+        webbrowser.open(url)
+        return self._ok()
+
+    # ------------------------------------------------------------- diagnostics
+    def log_js_error(self, info: Any = None) -> dict[str, Any]:
+        applog.log_js_error(info)
+        return self._ok()
+
+    def _diag_info(self) -> dict[str, Any]:
+        pads = [r.get("name") or g for g, r in self._state.controllers().items()]
+        try:
+            for d in self._pads.poll().get("devices", []):
+                if d.get("name") and d["name"] not in pads:
+                    pads.append(d["name"])
+        except Exception:
+            pass
+        found: list[str] = []
+        try:
+            ov = self._setup()
+            found = [r.get("name") or r["runner_type"] for r in ov.get("runners", []) if r.get("found")]
+            found += [f"{n['title']} (PC port)" for n in ov.get("natives", []) if n.get("found")]
+        except Exception:
+            pass
+        note = self._session.get("note") or {}
+        return {"mode": paths.install_mode(), "pads": pads, "runners": found,
+                "data_folder": str(paths.base_dir()),
+                "crash": note.get("kind") if self._session.get("crashed") else ""}
+
+    def get_diagnostics(self) -> dict[str, Any]:
+        return self._ok(text=applog.diagnostics(self._diag_info()))
+
+    def copy_diagnostics(self) -> dict[str, Any]:
+        """Settings > Copy diagnostics: version, Windows, pads, emulators found and the last 200
+        log lines, with the user's folder shown as %USERPROFILE%."""
+        text = applog.diagnostics(self._diag_info())
+        return self._ok(text=text, copied=launcher.copy_to_clipboard(text))
+
+    def open_logs_folder(self) -> dict[str, Any]:
+        d = applog.log_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        return self._open(d)
+
+    def dismiss_crash_note(self) -> dict[str, Any]:
+        applog.clear_crash_note()
+        self._session["crashed"] = False
         return self._ok()
 
     # ------------------------------------------------------------- folders

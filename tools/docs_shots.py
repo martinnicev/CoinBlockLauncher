@@ -16,7 +16,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ui_e2e import serve  # noqa: E402
+from ui_e2e import serve, version_script  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "docs" / "img"
@@ -36,6 +36,7 @@ def main() -> int:
             except Exception:
                 route.fulfill(status=404, body=b"")
         page.route("https://raw.githubusercontent.com/**", via_python)
+        page.add_init_script(version_script())  # the real version in the header, not a placeholder
         page.goto(f"http://127.0.0.1:{port}/ui/index.html?mock=1")
         page.wait_for_selector("#wizard:not(.hidden)")
         page.wait_for_timeout(5000)  # let the update toasts fade

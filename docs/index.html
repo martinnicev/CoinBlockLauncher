@@ -27,6 +27,8 @@
   .tag { font-size: 20px; color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
   .btn { display:inline-block; text-decoration:none; font-weight:800; font-size:20px; color:#fff; padding:16px 38px; border-radius:999px;
     background: linear-gradient(180deg,#ff6b5e,#d61f14); box-shadow: 0 12px 30px rgba(255,75,62,.45), inset 0 2px 0 rgba(255,255,255,.35); }
+  .feats.dl { grid-template-columns: 1fr 1fr; }
+  .btn.small-btn { font-size:15px; padding:10px 22px; }
   .btn.ghost { background: rgba(255,255,255,.08); box-shadow:none; border:1px solid rgba(255,255,255,.2); font-size:16px; padding:12px 26px; margin-left:10px; }
   .small { color: var(--muted); font-size: 14px; margin-top: 14px; }
   .shot { width:100%; border-radius:18px; border:1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.55); display:block; }
@@ -46,7 +48,7 @@
   .games li { margin-bottom: 4px; }
   .note { background: rgba(255,201,61,.08); border:1px solid rgba(255,201,61,.3); border-radius:16px; padding: 18px 22px; max-width: 820px; margin: 0 auto; }
   footer { padding: 40px 0 60px; text-align:center; color: var(--muted); font-size: 13px; }
-  @media (max-width: 820px) { .steps, .feats { grid-template-columns: 1fr; } .games { columns: 2; } .btn.ghost { margin: 12px 0 0; } }
+  @media (max-width: 820px) { .steps, .feats, .feats.dl { grid-template-columns: 1fr; } .games { columns: 2; } .btn.ghost { margin: 12px 0 0; } }
 </style>
 <style>
   /* coin-block colours, matching the app's Underground theme (all CSS, no images from any game) */
@@ -94,9 +96,9 @@
   <img class="logo" src="img/icon.png" alt="CoinBlock Launcher icon" />
   <h1 class="logo-text" aria-label="CoinBlock Launcher"><span>C</span><span>o</span><span>i</span><span>n</span><span>B</span><span>l</span><span>o</span><span>c</span><span>k</span><em>Launcher</em></h1>
   <p class="tag">One launcher for the mainline Mario platformers and every Paper Mario. PC versions or emulators, your choice. You bring the games.</p>
-  <a class="btn" href="https://github.com/martinnicev/CoinBlockLauncher/releases/latest">⬇ Download for Windows</a>
+  <a class="btn" href="#download">⬇ Download for Windows</a>
   <a class="btn ghost" href="https://github.com/martinnicev/CoinBlockLauncher">View on GitHub</a>
-  <p class="small">Windows 10/11 · free and open source (MIT) · portable · no telemetry</p>
+  <p class="small">Windows 10/11 · free and open source (MIT) · installer or portable zip · no telemetry</p>
 </header>
 
 <div class="wrap"><img class="shot" src="img/library.png" alt="CoinBlock Launcher library: box art, era tabs and a ? block on every game you haven't linked yet" /></div>
@@ -138,12 +140,23 @@
   </ul>
 </section>
 
+<section class="wrap" id="download">
+  <h2>Download</h2>
+  <div class="feats dl">
+    <div class="feat"><b>Installer</b><p>Installs for your Windows user only, no admin rights. Start menu entry, updates itself, uninstall from Windows Settings (it asks before deleting your data).</p>
+      <p><a class="btn small-btn" href="https://github.com/martinnicev/CoinBlockLauncher/releases/latest/download/CoinBlockLauncher-Setup.exe">⬇ CoinBlockLauncher-Setup.exe</a></p></div>
+    <div class="feat"><b>Portable zip</b><p>Unzip into a folder you can write to (not Program Files) and double-click CoinBlockLauncher.exe. Everything stays in that folder. Updates itself too.</p>
+      <p><a class="btn small-btn" href="https://github.com/martinnicev/CoinBlockLauncher/releases/latest/download/CoinBlockLauncher.zip">⬇ CoinBlockLauncher.zip</a></p></div>
+  </div>
+  <p class="small" style="text-align:center">Not sure? Take the installer. <a href="https://github.com/martinnicev/CoinBlockLauncher/releases/latest">All files and checksums</a> · <a href="https://github.com/martinnicev/CoinBlockLauncher/blob/main/CHANGELOG.md">What's new</a></p>
+</section>
+
 <section class="wrap">
   <h2>Safe by design</h2>
   <div class="feats">
     <div class="feat"><b>Open source, built in public</b><p>Every download is built by GitHub Actions from the code you can read. The build log is public.</p></div>
     <div class="feat"><b>Verifiable</b><p>Each release has SHA-256 checksums and a build attestation signed by GitHub that ties the exe to its exact source code.</p></div>
-    <div class="feat"><b>Portable, nothing hidden</b><p>No installer, no registry, no telemetry, no accounts. Delete the folder and it's gone.</p></div>
+    <div class="feat"><b>Nothing hidden</b><p>No telemetry, no accounts, no admin rights. Updates come only from this project's GitHub releases and must match their published SHA-256.</p></div>
     <div class="feat"><b>Locked-down downloads</b><p>It only downloads from official emulator and port hosts on a fixed list, and only when you press Install. Box art comes from the libretro thumbnail library and can be turned off.</p></div>
   </div>
   <p class="small" style="text-align:center"><a href="https://github.com/martinnicev/CoinBlockLauncher/blob/main/SECURITY.md">How to verify a download</a></p>

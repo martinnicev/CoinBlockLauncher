@@ -30,7 +30,16 @@
   const coresPicked = {};     // core name -> path
   const nativePicked = {};    // id -> {executable_path, build_tool_path, launch_args, build_args}
   const coversGot = {};
-  const settings = { download_covers: true, bypass_hash_check: false, link_mode: "auto", copy_size_limit_mb: 1024, hide_launcher_while_playing: true, prefer_native: true, setup_complete: false, show_advanced: false };
+  const settings = { download_covers: true, bypass_hash_check: false, link_mode: "auto", copy_size_limit_mb: 1024, hide_launcher_while_playing: true, prefer_native: true, setup_complete: false, show_advanced: false, check_updates: true, hide_unreviewed_ports: false, acknowledged_ports: [] };
+  // the version shown in the header: tools/ui_e2e.py and tools/docs_shots.py set the real one
+  const VERSION = window.COINBLOCK_MOCK_VERSION || "0.0.0-dev";
+  // ?update=1 pretends a newer release is out, ?crashed=1 that the last run crashed
+  const MOCK_UPDATE = /[?&]update=1/.test(location.search);
+  let mockCrashed = /[?&]crashed=1/.test(location.search);
+  const jsErrors = [];
+  let updateStaged = false;
+  const visiblePorts = (lst) => (lst || []).filter((p) => p.vetted || !settings.hide_unreviewed_ports)
+    .map((p) => Object.assign({}, p, { acknowledged: settings.acknowledged_ports.includes(p.repo) }));
   // mirrors coinblock/sysfiles.py (dev preview only)
   const SYS = {
     retroarch: [{ id: "disksys", label: "Famicom Disk System BIOS (disksys.rom)", need: "conditional", for_exts: [".fds"], why: "Only for .fds dumps (the Japanese Lost Levels). .nes dumps don't need it.", how: "Dump it from your own Famicom Disk System, then press Add file." }],
@@ -143,7 +152,7 @@
         args: picked.args ? fmt(picked.args) : dflt, default_args: dflt, args_overridden: !!picked.args, cores, ready: found && cores.every((c) => c.found), info: OFFICIAL.emu[rt] || {},
         checklist: checklist(rt), controller: { auto: rt === "retroarch" || rt === "dolphin", steps: GUIDED[rt] || [], layout: rt === "dolphin" ? LAYOUT : "" } };
     });
-    const natives = games.map((g) => ({ id: g.id, title: g.title, status: g.native_port.status, found: nativeFound(g.id), source: nativeFound(g.id) ? "user" : "manifest_missing", path: (nativePicked[g.id] || {}).executable_path || "", ports: OFFICIAL.ports[g.id] || [] }));
+    const natives = games.map((g) => ({ id: g.id, title: g.title, status: g.native_port.status, found: nativeFound(g.id), source: nativeFound(g.id) ? "user" : "manifest_missing", path: (nativePicked[g.id] || {}).executable_path || "", ports: visiblePorts(OFFICIAL.ports[g.id]) }));
     const anyPicked = Object.keys(runnersPicked).length + Object.keys(coresPicked).length + Object.keys(nativePicked).length > 0;
     return { runners, natives, any_configured: anyPicked, setup_complete: settings.setup_complete, emulators_dir: "C:\\Games\\CoinBlockLauncher\\emulators", native_ports_dir: "C:\\Games\\CoinBlockLauncher\\native_ports" };
   }
@@ -156,12 +165,12 @@
       build_tool_found: !!p.build_tool_path, user_build_tool_path: p.build_tool_path || "", manifest_build_tool_path: n.build_tool_path,
       launch_args: p.launch_args ? fmt(p.launch_args) : fmt(n.launch_args_template), build_args: p.build_args ? fmt(p.build_args) : fmt(n.build_args_template),
       default_launch_args: fmt(n.launch_args_template), default_build_args: fmt(n.build_args_template),
-      launch_args_overridden: !!p.launch_args, build_args_overridden: !!p.build_args, ports: OFFICIAL.ports[id] || [], port_index: p.port_index != null ? p.port_index : null };
+      launch_args_overridden: !!p.launch_args, build_args_overridden: !!p.build_args, ports: visiblePorts(OFFICIAL.ports[id]), port_index: p.port_index != null ? p.port_index : null };
   }
   const changed = (extra) => { emit({ type: "library_changed" }); return Object.assign({ ok: true, setup: overview() }, extra || {}); };
 
   window.CoinBlockMockApi = {
-    async get_library() { const gs = await load(); return { ok: true, version: "2026.12.02-mock", games: gs.map(view), eras: ERAS, series: SERIES, settings, running: null, base_dir: "C:\\Games\\CoinBlockLauncher", first_run: true, new_games: newGames.splice(0) }; },
+    async get_library() { const gs = await load(); return { ok: true, version: VERSION, games: gs.map(view), eras: ERAS, series: SERIES, settings, running: null, base_dir: "C:\\Games\\CoinBlockLauncher", first_run: true, new_games: newGames.splice(0) }; },
     async reload_manifest() { return this.get_library(); },
     async get_settings() { return { ok: true, settings }; },
     async set_settings(c) { Object.assign(settings, c); return { ok: true, settings }; },
@@ -265,7 +274,50 @@
     },
     async install_runner(rt) { await load(); const e = OFFICIAL.emu[rt]; return this._fakeInstall("runner:" + rt, () => { runnersPicked[rt] = Object.assign(runnersPicked[rt] || {}, { path: `C:\\Games\\CoinBlockLauncher\\emulators\\${rt}\\${e.exe_name}` }); return `${e.name} installed (mock).`; }); },
     async install_core(name) { return this._fakeInstall("core:" + name, () => { coresPicked[name] = `C:\\Games\\CoinBlockLauncher\\emulators\\RetroArch\\cores\\${name}`; return `${name} installed (mock).`; }); },
-    async install_port(id, idx) { await load(); const p = OFFICIAL.ports[id][idx]; return this._fakeInstall("native:" + id, () => { nativePicked[id] = Object.assign(nativePicked[id] || {}, { executable_path: `C:\\Games\\CoinBlockLauncher\\native_ports\\${id}\\game.exe`, port_index: idx }); return `${p.name} installed (mock).`; }); },
+    async port_gate(id, idx) {
+      await load();
+      const p = (OFFICIAL.ports[id] || [])[idx];
+      if (!p) return { ok: false, error: "Unknown port." };
+      const acked = settings.acknowledged_ports.includes(p.repo);
+      return { ok: true, vetted: p.vetted, acknowledged: acked, hidden: !p.vetted && !!settings.hide_unreviewed_ports, needs_ack: !p.vetted && !acked, name: p.name, repo: p.repo };
+    },
+    async ack_port(id, idx) { const g = await this.port_gate(id, idx); if (!g.ok) return g; if (!settings.acknowledged_ports.includes(g.repo)) settings.acknowledged_ports.push(g.repo); return { ok: true, acknowledged: true }; },
+    async install_port(id, idx) {
+      const g = await this.port_gate(id, idx);
+      if (!g.ok) return g;
+      if (g.hidden) return { ok: false, error: "Unreviewed community ports are hidden in Settings. Turn that off to install this one." };
+      if (g.needs_ack) return { ok: false, needs_ack: true, error: `${g.name} is a community build CoinBlock Launcher hasn't reviewed. Confirm first.` };
+      return this._installPort(id, idx);
+    },
+    // ---- updates / diagnostics (mirrors coinblock/api.py) ----
+    async get_app_info() { return { ok: true, version: VERSION, mode: "portable", crashed: mockCrashed, crash_kind: mockCrashed ? "python" : "", after_update: null, check_updates: settings.check_updates !== false, logs_folder: "C:\\Games\\CoinBlockLauncher\\user_files\\logs" }; },
+    async check_update(manual) {
+      if (!manual && settings.check_updates === false) return { ok: true, update: { status: "off", current: VERSION } };
+      if (!MOCK_UPDATE) return { ok: true, update: { ok: true, status: "current", current: VERSION, latest: VERSION, can_self_update: true, mode: "portable" } };
+      return { ok: true, update: { ok: true, status: "newer", current: VERSION, latest: "2099.01.01", tag: "v2099.01.01", name: "CoinBlock Launcher 2099.01.01",
+        url: "https://github.com/martinnicev/CoinBlockLauncher/releases/tag/v2099.01.01", can_self_update: true, mode: "portable",
+        notes: "**Download `CoinBlockLauncher.zip`** or the installer.\n\n### What's new\n- **Mock update** for the UI check: nothing real is downloaded\n- Banner, download progress and Restart now\n\nWindows may say \"unknown publisher\"." } };
+    },
+    async start_update() {
+      if (!MOCK_UPDATE) return { ok: false, error: "No newer version to install. Press Check now first." };
+      let p = 0;
+      const t = setInterval(() => {
+        p = Math.min(100, p + 25);
+        emit({ type: "update_progress", percent: p, message: `Downloading CoinBlockLauncher.zip… ${p}%` });
+        if (p >= 100) { clearInterval(t); updateStaged = true; emit({ type: "update_ready", version: "2099.01.01" }); }
+      }, 60);
+      return { ok: true, started: true };
+    },
+    async restart_to_update() { return updateStaged ? { ok: true } : { ok: false, error: "The update isn't downloaded yet." }; },
+    async open_release_page() { return { ok: true }; },
+    async get_diagnostics() { return { ok: true, text: this._diag() }; },
+    _diag() { return `CoinBlock Launcher ${VERSION} (portable)\nSystem: Windows 11 (build 26100)\nControllers seen: none\nEmulators / ports found: none\n\n--- last 200 log lines ---\n${jsErrors.map((e) => "JS error: " + e.message).join("\n")}\n`; },
+    async copy_diagnostics() { return { ok: true, text: this._diag(), copied: true }; },
+    async open_logs_folder() { return { ok: true, path: "C:\\Games\\CoinBlockLauncher\\user_files\\logs" }; },
+    async dismiss_crash_note() { mockCrashed = false; return { ok: true }; },
+    async log_js_error(info) { jsErrors.push(info || {}); return { ok: true }; },
+    _jsErrors() { return jsErrors; },
+    async _installPort(id, idx) { await load(); const p = OFFICIAL.ports[id][idx]; return this._fakeInstall("native:" + id, () => { nativePicked[id] = Object.assign(nativePicked[id] || {}, { executable_path: `C:\\Games\\CoinBlockLauncher\\native_ports\\${id}\\game.exe`, port_index: idx }); return `${p.name} installed (mock).`; }); },
     _bestPort(id, community) {
       const c = (OFFICIAL.ports[id] || []).filter((p) => p.installable && p.easy && p.archive !== "installer" && (community || p.vetted));
       c.sort((a, b) => (a.vetted === b.vetted ? a.index - b.index : (a.vetted ? -1 : 1)));
@@ -287,11 +339,12 @@
       return { ports, unvetted: ports.filter((p) => !p.vetted).length, runners: rts, cores: [], vcredist: false, files, labels: pl.concat(rts.map((rt) => OFFICIAL.emu[rt].name)) };
     },
     async port_trust(gameId, idx) { await load(); return { ok: true, trust: { repo: "someone/" + gameId + "-recomp", age_days: 24, stars: 12, archived: false, pinned_tag: "v1.0.0", warning: "Be careful: the project is only 24 days old." } }; },
-    async get_needed(scope) { await load(); return { ok: true, needed: this._needed(scope) }; },
+    async get_needed(scope) { await load(); return { ok: true, needed: this._needed(scope, !settings.hide_unreviewed_ports) }; },
     async install_needed(scope, community = false) {
       await load();
-      const need = this._needed(scope, community), keys = [];
-      for (const p of need.ports) keys.push((await this.install_port(p.game_id, p.index)).key);
+      const need = this._needed(scope, community && !settings.hide_unreviewed_ports), keys = [];
+      for (const p of need.ports) if (!p.vetted) await this.ack_port(p.game_id, p.index);
+      for (const p of need.ports) keys.push((await this._installPort(p.game_id, p.index)).key);
       for (const rt of need.runners) keys.push((await this.install_runner(rt)).key);
       return { ok: true, keys, errors: [], needed: need };
     },

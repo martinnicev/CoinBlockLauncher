@@ -1,0 +1,42 @@
+name: Bug report
+description: Something doesn't work in CoinBlock Launcher
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please don't attach or link game files, BIOS, firmware or keys.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you pressed, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: In CoinBlock Launcher, Settings → Copy diagnostics, then paste here. Your user folder is already hidden.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Which download?
+      options:
+        - Installer (CoinBlockLauncher-Setup.exe)
+        - Portable zip (CoinBlockLauncher.zip)
+        - From source
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game, emulator or port involved
+      placeholder: e.g. Super Mario 64 with sm64coopdx
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshots

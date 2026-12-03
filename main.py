@@ -6,6 +6,9 @@ Build the exe:     double-click build_exe.bat (Windows)
 Flags:
   --debug        open WebView2 dev tools
   --check        validate the manifest and folder layout, print a report, exit
+  --apply-update PLAN   (internal) the update helper: wait for the app to close, replace its
+                        files, start it again. See coinblock/updater.py
+  --after-update RESULT (internal) the helper's report, shown once after an update
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ def run_check() -> int:
     created = paths.ensure_layout().get("manifest_created")
     print(f"{APP_NAME} {__version__}")
     print(f"Frozen      : {paths.is_frozen()}")
+    print(f"Mode        : {paths.install_mode()}")
     print(f"Data folder : {paths.base_dir()}")
     print(f"UI folder   : {paths.ui_dir()}")
     print(f"Default manifest (bundled): {paths.bundled_manifest_path()}")
@@ -33,15 +37,40 @@ def run_check() -> int:
     return 0
 
 
+def _arg(flag: str) -> str | None:
+    if flag in sys.argv:
+        i = sys.argv.index(flag)
+        return sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
+    return None
+
+
 def main() -> int:
+    plan = _arg("--apply-update")
+    if plan is not None:
+        from pathlib import Path
+
+        from coinblock import updater
+        return updater.apply_from_plan(Path(plan))
     if "--check" in sys.argv:
         return run_check()
 
+    import logging
+    import threading
+
     import webview  # imported here so --check works without a GUI stack
+    from coinblock import applog, updater
     from coinblock.api import Api
 
     try:
-        api = Api()
+        paths.ensure_layout()
+        applog.setup()
+        session = applog.start_session()
+        after = _arg("--after-update")
+        after_update = updater.read_result(after) if after else None
+        if after_update:
+            logging.getLogger("coinblock").info("update result: %s", {k: v for k, v in after_update.items() if k != "log"})
+        threading.Thread(target=updater.cleanup_old_work, daemon=True).start()
+        api = Api(session=session, after_update=after_update)
     except OSError as exc:
         # e.g. CoinBlockLauncher.exe was put in Program Files or another read-only folder:
         # it can't create its data folders next to itself. Say so instead of
@@ -83,7 +112,11 @@ def main() -> int:
 
     window.events.loaded += bind_drop
     gui = "edgechromium" if sys.platform == "win32" else None
-    webview.start(debug="--debug" in sys.argv, gui=gui)
+    try:
+        webview.start(debug="--debug" in sys.argv, gui=gui)
+    finally:
+        api.finish_update_on_exit()  # a downloaded update is applied once the window is gone
+        applog.end_session()
     return 0
 
 

@@ -2,8 +2,8 @@
 # Keep filevers/prodvers and the strings in step with coinblock/__init__.py __version__ (CalVer YYYY.MM.DD[.N]).
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(2026, 12, 2, 0),
-    prodvers=(2026, 12, 2, 0),
+    filevers=(2026, 12, 3, 0),
+    prodvers=(2026, 12, 3, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -16,12 +16,12 @@ VSVersionInfo(
       StringTable('040904B0', [
         StringStruct('CompanyName', 'martinnicev'),
         StringStruct('FileDescription', 'CoinBlock Launcher'),
-        StringStruct('FileVersion', '2026.12.02'),
+        StringStruct('FileVersion', '2026.12.03'),
         StringStruct('InternalName', 'CoinBlockLauncher'),
         StringStruct('LegalCopyright', 'MIT License'),
         StringStruct('OriginalFilename', 'CoinBlockLauncher.exe'),
         StringStruct('ProductName', 'CoinBlock Launcher'),
-        StringStruct('ProductVersion', '2026.12.02')
+        StringStruct('ProductVersion', '2026.12.03')
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])

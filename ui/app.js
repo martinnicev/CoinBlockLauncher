@@ -44,7 +44,9 @@
     keysFor: null,
     running: null,
     installs: {},          // key -> {percent, message} while a one-click install runs
-    armed: null,           // install key waiting for a second press (unvetted port)
+    update: null,          // check_update() result when a newer version exists
+    updateReady: false,    // downloaded + SHA-256 checked, waiting for a restart
+    app: null,             // get_app_info(): version, install mode, crash note
     setup: null,           // get_setup() payload: runners, cores, natives
     native: {},            // id -> get_native_config() payload
     wizardStep: 1,
@@ -54,6 +56,22 @@
 
   // ------------------------------------------------------------------ API
   let api = null;
+  // JavaScript errors go to CoinBlock Launcher's log (user_files/logs), so Copy diagnostics includes them
+  const pendingJsErrors = [];
+  function reportJsError(info) {
+    try {
+      if (api && typeof api.log_js_error === "function") Promise.resolve(api.log_js_error(info)).catch(() => {});
+      else if (pendingJsErrors.length < 20) pendingJsErrors.push(info);
+    } catch (e) { /* never let error reporting throw */ }
+  }
+  window.onerror = function (message, source, line, column, error) {
+    reportJsError({ message: String(message), source: source || "", line: line || 0, column: column || 0, stack: error && error.stack ? String(error.stack) : "" });
+    return false;
+  };
+  window.addEventListener("unhandledrejection", (e) => {
+    const r = e.reason;
+    reportJsError({ message: "Unhandled promise rejection: " + (r && r.message ? r.message : String(r)), stack: r && r.stack ? String(r.stack) : "" });
+  });
   function call(name, ...args) {
     if (!api || typeof api[name] !== "function") return Promise.resolve({ ok: false, error: "API not ready" });
     return Promise.resolve(api[name](...args)).catch((e) => ({ ok: false, error: String(e) }));
@@ -72,6 +90,7 @@
   }
 
   async function start() {
+    while (pendingJsErrors.length) reportJsError(pendingJsErrors.shift());
     // pywebview forgets localStorage between starts, so the theme and filters live in settings
     const st = ((await call("get_settings")) || {}).settings || {};
     document.body.classList.toggle("simple", !st.show_advanced);
@@ -87,6 +106,7 @@
         : `New in this version: ${n} game${n === 1 ? "" : "s"} added to your library.`, "success", 9000);
     }
     call("fetch_covers", false);
+    initAppInfo();
     pollGamepads();
     await loadSetup();
     // First run: nothing configured yet and the wizard was never finished/skipped.
@@ -198,18 +218,54 @@
     return false;
   }
   function trustText(t) {
-    let msg = "This is a newer community build CoinBlock Launcher hasn't reviewed.";
+    let msg = "";
     if (t && !t.unknown) {
       const age = t.age_days == null ? "" : t.age_days >= 365 ? `${Math.floor(t.age_days / 365)} yr old` : `${t.age_days} days old`;
-      msg += ` ${t.repo}: ${[age, `${t.stars} ★`].filter(Boolean).join(", ")}.`;
+      msg += `github.com/${t.repo}: ${[age, `${t.stars} ★`].filter(Boolean).join(", ")}.`;
     }
     if (t && t.warning) msg += ` ${t.warning}`;
     if (t && t.pinned_tag) msg += ` CoinBlock Launcher installs only release ${t.pinned_tag} and checks its SHA-256.`;
-    return msg + " Press again to install.";
+    return msg.trim();
   }
-  function askCommunity(n) {
+  // a port's review status, shown on every port card and in the install dialogs
+  function reviewBadge(p) {
+    return p.vetted
+      ? `<span class="pill reviewed" title="A long-standing, widely used project CoinBlock Launcher has reviewed">Reviewed</span>`
+      : `<span class="pill unreviewed" title="A newer community build CoinBlock Launcher hasn't reviewed">Community build, not reviewed</span>`;
+  }
+  // the one-time "I understand" before an unreviewed port is installed (per port)
+  function askPortWarn(gameId, idx, gate) {
     return new Promise((resolve) => {
-      $("#cpText").textContent = `${n} of the native ports are newer community builds that CoinBlock Launcher hasn't reviewed. CoinBlock Launcher installs only the exact release it pinned and checks its SHA-256, but it can't vouch for what the code does. Install them too, or stick with proven ports and emulators?`;
+      const box = $("#portWarn"), agree = $("#pwAgree"), go = $("#pwInstall");
+      $("#pwTitle").textContent = `Install ${gate.name}?`;
+      $("#pwTrust").textContent = "Checking the project on GitHub…";
+      agree.checked = false;
+      go.disabled = true;
+      box.classList.remove("hidden");
+      S.pwFocus = focusModalItem("#portWarn", "[data-pwnav]", 0);
+      call("port_trust", gameId, idx).then((t) => {
+        const txt = trustText(t.ok ? t.trust : null);
+        $("#pwTrust").textContent = txt || `github.com/${gate.repo}`;
+        $("#pwTrust").classList.toggle("warn", !!(t.ok && t.trust.warning));
+      });
+      const done = async (ok) => {
+        box.classList.add("hidden");
+        agree.onchange = go.onclick = $("#pwnCancel").onclick = null;
+        if (ok) await call("ack_port", gameId, idx);
+        resolve(ok);
+      };
+      agree.onchange = () => { go.disabled = !agree.checked; };
+      go.onclick = () => { if (agree.checked) done(true); };
+      $("#pwnCancel").onclick = () => done(false);
+      S.portWarnDone = done;
+    });
+  }
+  function askCommunity(need) {
+    const list = (need.ports || []).filter((p) => !p.vetted);
+    const n = list.length || need.unvetted;
+    return new Promise((resolve) => {
+      $("#cpText").textContent = `${n} of the native ports ${n === 1 ? "is a newer community build" : "are newer community builds"} that CoinBlock Launcher hasn't reviewed. CoinBlock Launcher installs only the exact release it pinned and checks its SHA-256, but it can't vouch for what the code does. Install them too, or stick with proven ports and emulators?`;
+      $("#cpList").innerHTML = list.map((p) => `<li><b>${esc(p.name)}</b> <small>for ${esc(p.title)}</small></li>`).join("");
       $("#communityPrompt").classList.remove("hidden");
       const done = (v) => { $("#communityPrompt").classList.add("hidden"); resolve(v); };
       $("#cpYes").onclick = () => done(true);
@@ -220,7 +276,7 @@
   async function installNeeded(scope) {
     const pre = await call("get_needed", scope);
     let community = false;
-    if (pre.ok && pre.needed.unvetted > 0) community = await askCommunity(pre.needed.unvetted);
+    if (pre.ok && pre.needed.unvetted > 0) community = await askCommunity(pre.needed);
     const r = await call("install_needed", scope, community);
     if (!r.ok) { toast(r.error, "error", 8000); return; }
     for (const k of r.keys) { S.installs[k] = { percent: 0, message: "Starting…" }; paintInstall(k); }
@@ -228,6 +284,123 @@
     $("#readyBar").classList.add("hidden");
     if (r.keys.length) toast(`Installing ${r.needed.labels.join(", ")}. You can keep using CoinBlock Launcher meanwhile.`, "info", 6000);
     else toast(scope === "all" ? "Everything is already set up." : "Nothing missing.", "success");
+  }
+
+  // ---- updates, crash note, diagnostics ----
+  async function initAppInfo() {
+    const r = await call("get_app_info");
+    if (!r.ok) return;
+    S.app = r;
+    const u = r.after_update;
+    if (u) toast(u.ok ? `Updated to ${u.version}. Your games and settings are just as you left them.`
+      : `The update didn't finish (${u.error || "unknown error"}). Your previous version is still here.`, u.ok ? "success" : "error", 12000);
+    $("#crashBar").classList.toggle("hidden", !r.crashed);
+    if (r.check_updates) checkUpdate(false);
+  }
+  async function checkUpdate(manual) {
+    const r = await call("check_update", !!manual);
+    const u = r.ok ? r.update : null;
+    if (u && u.status === "newer") { showUpdateBar(u); if (manual) closeSettings(); return u; }
+    if (manual) {
+      if (u && u.status === "current") toast(`You have the newest version (${u.current}).`, "success");
+      else toast((u && u.message) || r.error || "Couldn't check for updates right now.", "info", 7000);
+    }
+    return u;
+  }
+  function showUpdateBar(u) {
+    S.update = u;
+    S.updateReady = false;
+    $("#ubText").textContent = `New version ${u.latest} available`;
+    $("#ubSub").textContent = u.can_self_update
+      ? `You have ${u.current}. Updating keeps your games, emulators, ports and settings.`
+      : `You have ${u.current}. Get it from the release page.`;
+    const b = $("#ubUpdate");
+    b.disabled = false;
+    b.textContent = u.can_self_update ? "Update now" : "Get it";
+    $("#ubProg").classList.add("hidden");
+    $("#updateBar").classList.remove("hidden");
+  }
+  async function updateNow() {
+    const u = S.update;
+    if (!u) return;
+    $("#notes").classList.add("hidden");
+    if (S.updateReady) {
+      const r = await call("restart_to_update");
+      if (!r.ok) { toast(r.error, "error"); return; }
+      $("#ubSub").textContent = "Closing to update. CoinBlock Launcher opens again by itself.";
+      $("#ubUpdate").disabled = true;
+      return;
+    }
+    if (!u.can_self_update) { call("open_release_page"); return; }
+    const r = await call("start_update");
+    if (!r.ok) { toast(r.error, "error", 8000); return; }
+    const b = $("#ubUpdate");
+    b.disabled = true;
+    b.textContent = "Downloading…";
+    $("#ubProg").classList.remove("hidden");
+    $("#ubSub").textContent = "Downloading. You can keep using CoinBlock Launcher meanwhile.";
+  }
+  function onUpdateEvent(ev) {
+    const b = $("#ubUpdate");
+    if (ev.type === "update_progress") {
+      $("#ubProg i").style.width = `${ev.percent || 0}%`;
+      if (ev.message) $("#ubSub").textContent = ev.message;
+    } else if (ev.type === "update_ready") {
+      S.updateReady = true;
+      $("#ubProg i").style.width = "100%";
+      $("#ubText").textContent = `Version ${ev.version} is ready to install`;
+      $("#ubSub").textContent = "Downloaded and its SHA-256 checked. Restart now, or it installs when you close CoinBlock Launcher.";
+      b.disabled = false;
+      b.textContent = "Restart now";
+    } else if (ev.type === "update_failed") {
+      $("#ubProg").classList.add("hidden");
+      $("#ubSub").textContent = ev.message || "The update didn't download. Nothing was changed.";
+      b.disabled = false;
+      b.textContent = "Try again";
+      toast(ev.message || "The update didn't download.", "error", 9000);
+    }
+  }
+  function inlineMd(t) {
+    return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, "$1");
+  }
+  function notesHtml(md) {
+    const out = [];
+    let list = false;
+    for (const raw of String(md || "").split(/\r?\n/)) {
+      const line = raw.trimEnd();
+      const li = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (li) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${inlineMd(li[1])}</li>`); continue; }
+      if (list) { out.push("</ul>"); list = false; }
+      const h = /^#{1,4}\s+(.*)$/.exec(line);
+      if (h) out.push(`<h4>${inlineMd(h[1])}</h4>`);
+      else if (line.trim()) out.push(`<p>${inlineMd(line)}</p>`);
+    }
+    if (list) out.push("</ul>");
+    return out.join("") || "<p>No notes for this release.</p>";
+  }
+  function openNotes() {
+    const u = S.update;
+    if (!u) return;
+    $("#ntTitle").textContent = `What's new in ${u.latest}`;
+    $("#ntBody").innerHTML = notesHtml(u.notes);
+    $("#ntUpdate").textContent = S.updateReady ? "Restart now" : u.can_self_update ? "Update now" : "Get it";
+    $("#ntUpdate").disabled = $("#ubUpdate").disabled;
+    $("#notes").classList.remove("hidden");
+    S.ntFocus = focusModalItem("#notes", "[data-ntnav]", 2);
+  }
+  function closeNotes() { $("#notes").classList.add("hidden"); focusCard(); }
+  async function copyDiagnostics() {
+    const r = await call("copy_diagnostics");
+    if (!r.ok) { toast(r.error || "Couldn't collect diagnostics.", "error"); return false; }
+    let copied = !!r.copied;
+    if (!copied && navigator.clipboard) {
+      try { await navigator.clipboard.writeText(r.text); copied = true; } catch (e) { /* not allowed here */ }
+    }
+    S.lastDiagnostics = r.text;
+    toast(copied ? "Diagnostics copied. Paste them into a GitHub issue (Ctrl+V)." : "Couldn't reach the clipboard. Open the logs folder and attach coinblock.log instead.",
+      copied ? "success" : "info", 8000);
+    return copied;
   }
 
   // ---- Find my games: scan a folder, review matches, link them all ----
@@ -733,6 +906,7 @@
 
   function onEvent(ev) {
     const id = ev.game_id;
+    if (ev.type && ev.type.startsWith("update_")) { onUpdateEvent(ev); return; }
     switch (ev.type) {
       case "cover_ready":
         call("get_cover", id).then((url) => {
@@ -871,6 +1045,24 @@
     };
     $$("#wizard .qs-opt").forEach((b) => { b.onclick = () => qsSetHow(b.dataset.how); });
     $("#settingsBtn").onclick = openSettings;
+    $("#sUpdates").onchange = (e) => call("set_settings", { check_updates: e.target.checked });
+    $("#sCheckNow").onclick = async (e) => { e.target.disabled = true; await checkUpdate(true); e.target.disabled = false; };
+    $("#sHideUnrev").onchange = async (e) => {
+      await call("set_settings", { hide_unreviewed_ports: e.target.checked });
+      await loadSetup();
+      if (S.drawer) loadNative(S.drawer);
+      refresh();
+    };
+    $("#sDiag").onclick = copyDiagnostics;
+    $("#sLogs").onclick = async () => { const r = await call("open_logs_folder"); if (!r.ok) toast(r.error, "error"); };
+    $("#ubUpdate").onclick = updateNow;
+    $("#ubNotes").onclick = openNotes;
+    $("#ubClose").onclick = () => $("#updateBar").classList.add("hidden");
+    $("#ntUpdate").onclick = updateNow;
+    $("#ntClose").onclick = closeNotes;
+    $("#ntGithub").onclick = () => call("open_release_page");
+    $("#cbCopy").onclick = async () => { await copyDiagnostics(); $("#crashBar").classList.add("hidden"); call("dismiss_crash_note"); };
+    $("#cbLater").onclick = () => { $("#crashBar").classList.add("hidden"); call("dismiss_crash_note"); };
     $("#themeBtn").onclick = toggleTheme;
     $("#sTheme").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; applyTheme(b.dataset.v); call("set_settings", { theme: b.dataset.v }); });
     $("#setupBtn").onclick = () => openSetup();
@@ -967,6 +1159,11 @@
     $$("#sTheme button").forEach((b) => b.classList.toggle("active", b.dataset.v === currentThemeSetting()));
     $("#sHide").checked = s.hide_launcher_while_playing !== false;
     $("#sLinkMode").value = s.link_mode || "auto";
+    $("#sUpdates").checked = s.check_updates !== false;
+    $("#sHideUnrev").checked = !!s.hide_unreviewed_ports;
+    const app = S.app || {};
+    const modeName = { installed: "installed", portable: "portable", folder: "folder build", source: "from source" }[app.mode] || "";
+    $("#sVersion").textContent = `You have ${app.version || (S.lib && S.lib.version) || "?"}${modeName ? ` (${modeName})` : ""}. Asks GitHub for a newer CoinBlock Launcher; nothing is installed until you press Update now.`;
     $("#sBase").textContent = S.lib && S.lib.base_dir ? `Data folder: ${S.lib.base_dir}` : "";
     $("#settings").classList.remove("hidden");
     S.settingsFocus = 0;
@@ -1045,17 +1242,11 @@
     if (act === "install-runner") r = await call("install_runner", b.dataset.rt);
     else if (act === "install-core") r = await call("install_core", b.dataset.core);
     else if (act === "install-port") {
-      const key = `native:${b.dataset.game}`;
-      if (b.dataset.vetted !== "1" && S.armed !== `${key}:${b.dataset.idx}`) {
-        S.armed = `${key}:${b.dataset.idx}`;
-        b.textContent = "Install anyway?";
-        b.classList.add("danger");
-        const t = await call("port_trust", b.dataset.game, Number(b.dataset.idx));
-        toast(trustText(t.ok ? t.trust : null), t.ok && t.trust.warning ? "error" : "info", 12000);
-        return true;
-      }
-      S.armed = null;
-      r = await call("install_port", b.dataset.game, Number(b.dataset.idx));
+      const gameId = b.dataset.game, idx = Number(b.dataset.idx);
+      const gate = await call("port_gate", gameId, idx);
+      if (gate.ok && gate.hidden) { toast("Unreviewed community ports are hidden in Settings.", "info"); return true; }
+      if (gate.ok && gate.needs_ack && !(await askPortWarn(gameId, idx, gate))) return true;
+      r = await call("install_port", gameId, idx);
     } else return false;
     if (!r.ok) { toast(r.error, "error", 8000); return true; }
     S.installs[r.key] = { percent: 0, message: "Starting…" };
@@ -1140,6 +1331,7 @@
       html += nat.map((n) => `
         <div class="rn ${n.found ? "ok" : ""}" data-game="${esc(n.id)}">
           <div class="rn-head">${blockIc(n.found)}<div class="rn-name"><b>${esc(n.title)}</b><small>${esc(n.ports[0].name)}${n.ports.length > 1 ? ` · ${n.ports.length - 1} more on the game's page` : ""}</small></div>
+            ${reviewBadge(n.ports[0])}
             <div class="rn-actions">${portButtons(n.id, n.ports[0], n.found, "data-mnav", true)}
               <button class="btn small" data-act="pick-native-su" data-game="${esc(n.id)}" data-mnav>${n.found ? "Change…" : "Use mine…"}</button></div></div>
           ${n.found ? pathLine(true, "user", n.path) : ""}
@@ -1383,7 +1575,7 @@
     return `<div class="ports">${n.ports.map((p) => `
       <div class="port">
         <div class="rn-head"><div class="rn-name"><b>${esc(p.name)}</b><small>github.com/${esc(p.repo)}</small></div>
-          <span class="pill ${p.vetted ? "found" : "placeholder"}">${p.vetted ? "established" : "new · unreviewed"}</span>
+          ${reviewBadge(p)}
           ${p.regions && p.regions.length ? `<span class="pill region" title="The dump region this PC version reads">${p.regions.includes("World") ? "any region" : esc(regionList(p.regions)) + " dump"}</span>` : ""}
           <div class="rn-actions">${portButtons(n.game_id, p, n.executable_found, "data-nav")}</div></div>
         ${p.note ? `<div class="rn-hint">${esc(p.note)}</div>` : ""}
@@ -1417,7 +1609,7 @@
       </div>`;
   }
   function firstRunHtml(g, n) {
-    const p = n.port_index != null && (n.ports || [])[n.port_index];
+    const p = n.port_index != null && (n.ports || []).find((q) => q.index === n.port_index);
     if (!p || !(n.executable_found || n.build_tool_found)) return "";
     return `<div class="first-run"><b>✅ ${esc(p.name)} is installed.</b> <span>${esc(p.first_run || "Follow its own setup the first time.")}</span>
       ${g.linked ? `<button class="btn small" data-act="reveal-file" data-nav>Show my game file</button>` : `<span class="muted"> Link your dump first.</span>`}</div>`;
@@ -1616,6 +1808,20 @@
     if (!$("#playing").classList.contains("hidden")) return;
     const settingsOpen = !$("#settings").classList.contains("hidden");
     const keysOpen = !$("#keysPrompt").classList.contains("hidden");
+    if (!$("#portWarn").classList.contains("hidden")) {
+      if (action === "back") $("#pwnCancel").click();
+      else if (["left", "up"].includes(action)) S.pwFocus = focusModalItem("#portWarn", "[data-pwnav]", (S.pwFocus || 0) - 1);
+      else if (["right", "down"].includes(action)) S.pwFocus = focusModalItem("#portWarn", "[data-pwnav]", (S.pwFocus || 0) + 1);
+      else if (action === "confirm") activate(document.activeElement);
+      return;
+    }
+    if (!$("#notes").classList.contains("hidden")) {
+      if (action === "back") closeNotes();
+      else if (["left", "up"].includes(action)) S.ntFocus = focusModalItem("#notes", "[data-ntnav]", (S.ntFocus || 0) - 1);
+      else if (["right", "down"].includes(action)) S.ntFocus = focusModalItem("#notes", "[data-ntnav]", (S.ntFocus || 0) + 1);
+      else if (action === "confirm") activate(document.activeElement);
+      return;
+    }
     if (!$("#pads").classList.contains("hidden")) {
       if (S.pads.wizard) {
         // the pad being mapped also drives the UI: only the keyboard steers here

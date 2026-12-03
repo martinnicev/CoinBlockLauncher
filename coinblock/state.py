@@ -32,6 +32,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "download_covers": True,          # fetch box art from libretro-thumbnails (never shipped)
     "theme": "dark",                  # dark (underground) | light (overworld) | system
     "library_filters": None,          # last installed/series/console filters
+    "check_updates": True,            # ask GitHub for a newer CoinBlock Launcher on start
+    "hide_unreviewed_ports": False,   # hide community ports CoinBlock Launcher hasn't reviewed (vetted: false)
+    "acknowledged_ports": [],         # repos of unreviewed ports the player said "I understand" to
 }
 
 SECTIONS = ("games", "runners", "cores", "controllers")

@@ -3,8 +3,11 @@
 Two kinds of files:
 
 * **User data** (manifest/, native_ports/, emulators/, user_files/) lives NEXT
-  TO CoinBlockLauncher.exe (sys.executable), or next to main.py when running
-  from source. It is never inside the compiled executable, so replacing the
+  TO CoinBlockLauncher.exe (sys.executable) in the portable zip, or next to main.py
+  when running from source. The installer build (CoinBlockLauncher-Setup.exe) puts a
+  marker file, CoinBlockLauncher.installed, next to the exe; then the data lives in
+  %LOCALAPPDATA%\\CoinBlock Launcher instead, because the program folder is replaced
+  on every update. It is never inside the compiled executable, so replacing the
   exe never touches saves, configs, settings or linked game files. A
   CoinBlockLauncher.exe dropped into an old MarioHub folder keeps using it (back-compat).
 
@@ -36,6 +39,9 @@ LEGACY_ONEDIR_APP_FOLDERS = ("mariohub_app",)
 INTERNAL_FOLDER = "_coinblock"
 LEGACY_INTERNAL_FOLDER = "_mariohub"
 HOME_ENV = "COINBLOCK_HOME"
+# the installer writes this file next to CoinBlockLauncher.exe; the portable zip has none
+INSTALLED_MARKER = "CoinBlockLauncher.installed"
+INSTALLED_DATA_FOLDER = "CoinBlock Launcher"   # under %LOCALAPPDATA%
 LEGACY_HOME_ENV = "MARIOHUB_HOME"
 
 
@@ -54,11 +60,34 @@ def exe_dir() -> Path:
     return _source_root()
 
 
+def is_installed() -> bool:
+    """True for the Setup.exe build (marker file next to the exe), False for the portable zip."""
+    return is_frozen() and (exe_dir() / INSTALLED_MARKER).is_file()
+
+
+def installed_data_dir() -> Path:
+    """%LOCALAPPDATA%\\CoinBlock Launcher: where an installed copy keeps manifest/, emulators/, user_files/..."""
+    local = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
+    return Path(local) / INSTALLED_DATA_FOLDER
+
+
+def install_mode() -> str:
+    """installed (Setup.exe), portable (the zip's single exe), folder (a local onedir build) or source."""
+    if not is_frozen():
+        return "source"
+    if is_installed():
+        return "installed"
+    if exe_dir().name.lower() in (ONEDIR_APP_FOLDER, *LEGACY_ONEDIR_APP_FOLDERS):
+        return "folder"
+    return "portable"
+
+
 def base_dir() -> Path:
     """Folder that holds the user data folders.
 
     * COINBLOCK_HOME (or the older MARIOHUB_HOME) overrides everything (tests,
       libraries on another drive).
+    * Installed with CoinBlockLauncher-Setup.exe: %LOCALAPPDATA%\\CoinBlock Launcher.
     * Frozen onefile: the folder containing CoinBlockLauncher.exe.
     * Frozen onedir build (CoinBlockLauncher_app\\CoinBlockLauncher.exe started via
       CoinBlockLauncher.bat; MarioHub_app from older builds too): the parent of
@@ -68,6 +97,8 @@ def base_dir() -> Path:
     override = os.environ.get(HOME_ENV) or os.environ.get(LEGACY_HOME_ENV)
     if override:
         return Path(os.path.expanduser(os.path.expandvars(override))).resolve()
+    if is_installed():
+        return installed_data_dir()
     if is_frozen():
         d = exe_dir()
         if d.name.lower() in (ONEDIR_APP_FOLDER, *LEGACY_ONEDIR_APP_FOLDERS) and not (d / "manifest").exists():
@@ -158,7 +189,13 @@ def state_path() -> Path:
 
 
 def logs_dir() -> Path:
+    """Per-game logs (game output, setup steps)."""
     return internal_dir() / "logs"
+
+
+def app_logs_dir() -> Path:
+    """CoinBlock Launcher's own rotating log and crash notes: user_files/logs."""
+    return user_files_dir() / "logs"
 
 
 def ensure_layout() -> dict[str, bool]:

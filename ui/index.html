@@ -84,6 +84,21 @@
       <button class="link-btn hidden" id="fClear">Clear filters</button>
     </div>
 
+    <div id="updateBar" class="ready-bar update-bar hidden" role="status" aria-live="polite">
+      <span class="ub-coin" aria-hidden="true"></span>
+      <span class="ub-t"><b id="ubText">New version available</b><small id="ubSub"></small></span>
+      <span class="ub-prog hidden" id="ubProg"><i></i></span>
+      <span class="spacer"></span>
+      <button class="btn small" id="ubNotes">What's new</button>
+      <button class="btn primary small" id="ubUpdate">Update now</button>
+      <button class="icon-btn small ub-x" id="ubClose" title="Not now" aria-label="Hide until next start">✕</button>
+    </div>
+    <div id="crashBar" class="ready-bar crash-bar hidden" role="status">
+      <span class="ub-t"><b>CoinBlock Launcher closed unexpectedly last time.</b><small>Sorry about that. If you'd like to report it, copy the diagnostics (no personal folders in it) and paste them into an issue.</small></span>
+      <span class="spacer"></span>
+      <button class="btn small" id="cbLater">Not now</button>
+      <button class="btn primary small" id="cbCopy">Copy diagnostics</button>
+    </div>
     <div id="readyBar" class="ready-bar hidden" role="status">
       <span id="readyText"></span>
       <span class="spacer"></span>
@@ -203,6 +218,13 @@
           <option value="auto">Auto</option><option value="copy">Always copy</option>
           <option value="hardlink">Hardlink</option><option value="reference">Reference in place</option>
         </select></div>
+      <div class="s-row"><div><b>Hide unreviewed community ports</b><p>Only show PC ports CoinBlock Launcher has reviewed. Community builds stay installable when this is off, after a one-time "I understand".</p></div>
+        <label class="switch"><input type="checkbox" id="sHideUnrev" data-snav /><span></span></label></div>
+      <div class="s-row"><div><b>Check for updates on start</b><p id="sVersion">Asks GitHub for a newer CoinBlock Launcher. Nothing is installed until you press Update now.</p></div>
+        <div class="s-btns"><button class="btn small" id="sCheckNow" data-snav>Check now</button>
+        <label class="switch"><input type="checkbox" id="sUpdates" data-snav /><span></span></label></div></div>
+      <div class="s-row"><div><b>Something went wrong?</b><p>Copy diagnostics puts your version, Windows version, controllers, emulators found and the last 200 log lines on the clipboard, with your user folder hidden.</p></div>
+        <div class="s-btns"><button class="btn small" id="sLogs" data-snav>Open logs folder</button><button class="btn small" id="sDiag" data-snav>Copy diagnostics</button></div></div>
       <div class="s-row"><div><b>Controllers</b><p>Off-brand pad (like a USB N64 controller) not working in games? Map it once here.</p></div>
         <div class="s-btns"><button class="btn small" id="sPads" data-snav>Set up…</button></div></div>
       <div class="s-row"><div><b>Emulators &amp; native ports</b><p>Point CoinBlock Launcher at your emulators, RetroArch cores and ports.</p></div>
@@ -379,11 +401,41 @@
 
   <div id="communityPrompt" class="modal hidden" role="dialog">
     <div class="modal-card narrow">
-      <h2>Community ports</h2>
+      <h2>Community ports <span class="pill unreviewed">Community build, not reviewed</span></h2>
       <p id="cpText"></p>
+      <ul class="cp-list" id="cpList"></ul>
       <div class="modal-actions">
         <button class="btn primary" id="cpNo" data-knav>Proven only</button>
-        <button class="btn" id="cpYes" data-knav>Install them too</button>
+        <button class="btn" id="cpYes" data-knav>I understand, install them too</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- one-time confirmation before installing an unreviewed community port -->
+  <div id="portWarn" class="modal hidden" role="dialog" aria-labelledby="pwTitle">
+    <div class="modal-card narrow port-warn">
+      <span class="pill unreviewed pw-badge">⚠ Community build, not reviewed</span>
+      <h2 id="pwTitle">Install this port?</h2>
+      <p id="pwText">This PC version is a community build that CoinBlock Launcher hasn't reviewed. CoinBlock Launcher downloads only the exact release it pinned and checks its SHA-256, but it can't vouch for what the code does.</p>
+      <div class="pw-trust" id="pwTrust">Checking the project on GitHub…</div>
+      <label class="pw-agree"><input type="checkbox" id="pwAgree" data-pwnav /> <span>I understand this build hasn't been reviewed, and I want to install it.</span></label>
+      <div class="modal-actions">
+        <button class="btn" id="pwnCancel" data-pwnav>Cancel</button>
+        <button class="btn primary" id="pwInstall" data-pwnav disabled>Install</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- What's new in an update -->
+  <div id="notes" class="modal hidden" role="dialog" aria-labelledby="ntTitle">
+    <div class="modal-card">
+      <h2 id="ntTitle">What's new</h2>
+      <div class="notes-body" id="ntBody"></div>
+      <div class="modal-actions">
+        <button class="btn" id="ntGithub" data-ntnav>Open on GitHub</button>
+        <span class="spacer"></span>
+        <button class="btn" id="ntClose" data-ntnav>Close</button>
+        <button class="btn primary" id="ntUpdate" data-ntnav>Update now</button>
       </div>
     </div>
   </div>

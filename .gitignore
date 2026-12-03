@@ -15,3 +15,6 @@ native_ports/*
 logs/
 *.log
 tools/controller_e2e/saved.json
+
+# installer output (packaging/CoinBlockLauncher.iss)
+Output/

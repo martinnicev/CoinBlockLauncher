@@ -68,18 +68,62 @@ jobs:
           Get-Content check.txt
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
 
+      - name: Build installer (CoinBlockLauncher-Setup.exe)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress | Out-Null
+          }
+          if (-not (Test-Path $iscc)) { $iscc = (Get-Command iscc.exe).Source }
+          $ver = python -c "import coinblock; print(coinblock.__version__)"
+          & $iscc "/DAppVersion=$ver" packaging\CoinBlockLauncher.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item Output\CoinBlockLauncher-Setup.exe .
+
+      - name: Installer smoke test (install, --check, uninstall)
+        shell: pwsh
+        run: |
+          $dir  = Join-Path $env:LOCALAPPDATA "Programs\CoinBlock Launcher"
+          $data = Join-Path $env:LOCALAPPDATA "CoinBlock Launcher"
+          $p = Start-Process .\CoinBlockLauncher-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/LOG=setup.log" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Get-Content setup.log; throw "setup exited $($p.ExitCode)" }
+          foreach ($f in "CoinBlockLauncher.exe", "CoinBlockLauncher.installed", "unins000.exe") {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "missing after install: $f" }
+          }
+          $c = Start-Process (Join-Path $dir "CoinBlockLauncher.exe") -ArgumentList "--check" -PassThru -Wait -RedirectStandardOutput installed-check.txt
+          Get-Content installed-check.txt
+          if ($c.ExitCode -ne 0) { throw "--check exited $($c.ExitCode)" }
+          $out = Get-Content installed-check.txt -Raw
+          if ($out -notmatch "Mode\s+:\s+installed") { throw "installed copy doesn't report Mode: installed" }
+          if (-not (Test-Path (Join-Path $data "manifest\games_manifest.json"))) { throw "no data in $data" }
+          if (Test-Path (Join-Path $dir "user_files")) { throw "installed copy wrote data into the program folder" }
+          $u = Start-Process (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          if ($u.ExitCode -ne 0) { throw "uninstall exited $($u.ExitCode)" }
+          Start-Sleep -Seconds 3
+          if (Test-Path (Join-Path $dir "CoinBlockLauncher.exe")) { throw "exe still there after uninstall" }
+          if (-not (Test-Path $data)) { throw "a silent uninstall must keep the user's data" }
+          Write-Host "install, --check and uninstall OK; data kept at $data"
+
       - name: Package player zip
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force pkg\CoinBlockLauncher | Out-Null
           Copy-Item dist\CoinBlockLauncher.exe pkg\CoinBlockLauncher\
           Copy-Item packaging\README.txt pkg\CoinBlockLauncher\
+          # the data folders come in the zip (each with its README) so players see where things go.
+          # No manifest: the exe writes and merges that one itself, so unzipping a new release over
+          # an old folder can never replace the player's game list. Self-update skips these folders.
+          foreach ($d in "emulators", "native_ports", "user_files") {
+            New-Item -ItemType Directory -Force "pkg\CoinBlockLauncher\$d" | Out-Null
+            Copy-Item "$d\README.txt" "pkg\CoinBlockLauncher\$d\"
+          }
           Compress-Archive -Path pkg\CoinBlockLauncher -DestinationPath CoinBlockLauncher.zip -Force
 
       - name: Checksums
         shell: pwsh
         run: |
-          $lines = foreach ($f in @("CoinBlockLauncher.zip", "pkg\CoinBlockLauncher\CoinBlockLauncher.exe")) {
+          $lines = foreach ($f in @("CoinBlockLauncher.zip", "CoinBlockLauncher-Setup.exe", "pkg\CoinBlockLauncher\CoinBlockLauncher.exe")) {
             $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
             "$h  $(Split-Path $f -Leaf)"
           }
@@ -92,6 +136,7 @@ jobs:
         with:
           subject-path: |
             CoinBlockLauncher.zip
+            CoinBlockLauncher-Setup.exe
             pkg/CoinBlockLauncher/CoinBlockLauncher.exe
 
       - uses: actions/upload-artifact@v4
@@ -99,6 +144,7 @@ jobs:
           name: CoinBlockLauncher
           path: |
             CoinBlockLauncher.zip
+            CoinBlockLauncher-Setup.exe
             SHA256SUMS.txt
 
       - name: Attach to release
@@ -108,4 +154,4 @@ jobs:
         shell: bash
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "CoinBlock Launcher ${GITHUB_REF_NAME#v}" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" CoinBlockLauncher.zip SHA256SUMS.txt --clobber
+          gh release upload "$GITHUB_REF_NAME" CoinBlockLauncher.zip CoinBlockLauncher-Setup.exe SHA256SUMS.txt --clobber

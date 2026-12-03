@@ -21,6 +21,18 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def app_version() -> str:
+    """__version__ from coinblock/__init__.py (the mock backend shows it in the header)."""
+    import re
+    m = re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "coinblock" / "__init__.py").read_text(encoding="utf-8"))
+    return m.group(1) if m else "0.0.0-dev"
+
+
+def version_script() -> str:
+    import json
+    return f"window.COINBLOCK_MOCK_VERSION = {json.dumps(app_version())};"
+
+
 def serve() -> tuple[http.server.ThreadingHTTPServer, int]:
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
     handler.log_message = lambda *a, **k: None  # type: ignore[attr-defined]
@@ -68,6 +80,7 @@ def main() -> int:
         page.add_init_script("""window.__toasts = [];
             new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.textContent && window.__toasts.push(n.textContent))))
               .observe(document, { childList: true, subtree: true });""")
+        page.add_init_script(version_script())
         page.goto(f"http://127.0.0.1:{port}/ui/index.html?mock=1")
         page.wait_for_selector(".card")
         cards = lambda: page.locator("#grid .card").count()  # noqa: E731
@@ -302,6 +315,82 @@ def main() -> int:
             getComputedStyle(e).animationName !== 'none' || getComputedStyle(e, '::before').animationName !== 'none').length""")
         check(moving == 0, f"reduced motion: ? blocks hold still ({moving} animating)")
         calm.close()
+
+        # ---- updates, crash note, diagnostics, unreviewed ports (Part B) ----
+        up = browser.new_page(viewport={"width": 1366, "height": 820})
+        up.on("pageerror", lambda e: errors.append(f"JS error (update page): {e}"))
+        up.add_init_script(version_script())
+        up.add_init_script("window.__toasts = []; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.textContent && window.__toasts.push(n.textContent)))).observe(document, { childList: true, subtree: true });")
+        up.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"http://127.0.0.1:{port}")
+        up.goto(f"http://127.0.0.1:{port}/ui/index.html?mock=1&update=1&crashed=1")
+        up.wait_for_selector("#wizard:not(.hidden)")
+        up.click("#wzSkip")
+        up.wait_for_selector("#updateBar:not(.hidden)", timeout=8000)
+        check("2099.01.01" in up.locator("#ubText").inner_text() + up.locator("#ubSub").inner_text(),
+              "update banner names the new version (?update=1)")
+        check(up.locator("#ubUpdate").inner_text().strip() == "Update now", "update banner offers Update now")
+        check(not up.locator("#crashBar").is_hidden(), "crash bar shows after an unclean exit (?crashed=1)")
+        if shots:
+            up.mouse.move(5, 5)
+            up.wait_for_timeout(300)
+            up.screenshot(path=str(shots / "10-update-and-crash-bars.png"))
+        up.click("#ubNotes")
+        up.wait_for_selector("#notes:not(.hidden)")
+        check("Mock update" in up.locator("#ntBody").inner_text() and up.locator("#ntBody b, #ntBody strong").count() > 0,
+              "What's new renders the release notes")
+        if shots:
+            up.screenshot(path=str(shots / "11-whats-new.png"))
+        up.click("#ntClose")
+        up.click("#ubUpdate")
+        try:
+            up.wait_for_function("document.querySelector('#ubUpdate').textContent.includes('Restart')", timeout=8000)
+            check(True, "download finishes and the banner offers Restart now")
+        except Exception:
+            check(False, "download finishes and the banner offers Restart now")
+        if shots:
+            up.screenshot(path=str(shots / "12-update-ready.png"))
+        # crash bar: Copy diagnostics puts the text on the clipboard and dismisses the bar
+        up.click("#cbCopy")
+        up.wait_for_selector("#crashBar.hidden", state="attached", timeout=5000)
+        check(up.evaluate("window.__toasts.some((t) => t.includes('Diagnostics copied'))"), "Copy diagnostics confirms with a toast")
+        check(up.evaluate("window.CoinBlockMockApi.get_app_info().then(r => r.crashed)") is False, "crash note is dismissed after copying")
+        diag = up.evaluate("navigator.clipboard.readText().catch(() => '')") or up.evaluate("window.CoinBlockMockApi._diag()")
+        check("CoinBlock Launcher" in diag and "log lines" in diag, "diagnostics text has the version and log tail")
+        # Settings > Copy diagnostics too
+        up.click("#settingsBtn")
+        check(up.locator("#sDiag").is_visible() and up.locator("#sUpdates").is_checked(), "Settings has Copy diagnostics and the update switch")
+        n_toasts = up.evaluate("window.__toasts.length")
+        up.click("#sDiag")
+        up.wait_for_function(f"window.__toasts.length > {n_toasts}", timeout=5000)
+        check(up.evaluate("window.__toasts.slice(-3).some((t) => t.includes('Diagnostics copied'))"), "Settings > Copy diagnostics copies")
+        if shots:
+            up.screenshot(path=str(shots / "13-settings-partb.png"))
+        up.keyboard.press("Escape")
+        # unreviewed port: badge on the card, then the one-time confirm dialog before install
+        up.click("#setupBtn")
+        up.wait_for_selector('#setup:not(.hidden) #suList .rn[data-game="smb3"]')
+        row = up.locator('#suList .rn[data-game="smb3"]')
+        check(row.locator(".pill.unreviewed").count() == 1, "unreviewed port shows the Community build, not reviewed badge")
+        check(up.locator('#suList .rn[data-game="paper_mario"] .pill.reviewed').count() == 1, "reviewed port shows Reviewed")
+        row.locator('[data-act="install-port"]').click()
+        up.wait_for_selector("#portWarn:not(.hidden)", timeout=5000)
+        check(up.locator("#pwInstall").is_disabled(), "confirm dialog: Install stays off until I understand is ticked")
+        if shots:
+            up.wait_for_timeout(400)
+            up.screenshot(path=str(shots / "14-port-warning.png"))
+        up.click("#pwnCancel")
+        up.wait_for_selector("#portWarn.hidden", state="attached")
+        check(up.evaluate("window.CoinBlockMockApi.port_gate('smb3', 0).then(g => g.needs_ack)") is True, "Cancel installs nothing and remembers nothing")
+        row.locator('[data-act="install-port"]').click()
+        up.wait_for_selector("#portWarn:not(.hidden)")
+        up.check("#pwAgree")
+        check(not up.locator("#pwInstall").is_disabled(), "ticking I understand enables Install")
+        up.click("#pwInstall")
+        up.wait_for_selector("#portWarn.hidden", state="attached")
+        up.wait_for_timeout(800)
+        check(up.evaluate("window.CoinBlockMockApi.port_gate('smb3', 0).then(g => g.acknowledged && !g.needs_ack)") is True,
+              "confirmed port is remembered (asked once per port)")
+        up.close()
         browser.close()
     srv.shutdown()
     print(f"\n{checks} checks, {len(errors)} problems")

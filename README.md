@@ -6,7 +6,7 @@ Formerly MarioHub.
 
 **[⬇ Download CoinBlock Launcher for Windows](https://github.com/martinnicev/CoinBlockLauncher/releases/latest)** · [Project page](https://martinnicev.github.io/CoinBlockLauncher/) · [Is it safe?](SECURITY.md)
 
-> **Safe by design:** portable (no installer, no registry), no telemetry, open source, built publicly by GitHub Actions with a signed build attestation and SHA-256 checksums. Every port it installs is pinned to one release and checksum-verified. [How to verify →](SECURITY.md) · [Code signing policy](CODE_SIGNING.md)
+> **Safe by design:** portable zip or a per-user installer (no admin rights), no telemetry, open source, built publicly by GitHub Actions with a signed build attestation and SHA-256 checksums. Every port it installs is pinned to one release and checksum-verified. [How to verify →](SECURITY.md) · [Code signing policy](CODE_SIGNING.md)
 
 ![CoinBlock Launcher: find your games, set them up, play](docs/img/tour.gif)
 
@@ -18,9 +18,12 @@ A Windows desktop launcher for the **mainline Mario platformers** and **every Pa
 
 ## Quick start (no Python needed)
 
-You only need **`CoinBlockLauncher.exe`**. No Python, no installer, no editing JSON or folders.
+Pick one download from the [latest release](https://github.com/martinnicev/CoinBlockLauncher/releases/latest). No Python, no editing JSON or folders.
 
-1. **Put `CoinBlockLauncher.exe` in a folder of its own** that you can write to, for example `D:\Games\CoinBlockLauncher\`. Avoid `Program Files`. On first start it creates its folders next to itself, so replacing the exe later never loses anything.
+- **`CoinBlockLauncher-Setup.exe`** (installer): installs for your Windows user only, no admin rights, Start menu entry, uninstall from Windows Settings. Your data lives in `%LOCALAPPDATA%\CoinBlock Launcher`; uninstalling asks before deleting it.
+- **`CoinBlockLauncher.zip`** (portable): unzip it into a folder of its own that you can write to, for example `D:\Games\CoinBlockLauncher\`. Avoid `Program Files`. Everything stays in that folder, next to the exe.
+
+1. **Start CoinBlock Launcher.**
 2. **Press Find my games** and pick the folder with your own game files. That's the only choice you have to make.
 3. **Untick anything you don't want, then press Set them up.** CoinBlock Launcher links the games and installs what each one needs: the native PC version where one exists, an emulator only where none does. Newer fan-made PC versions CoinBlock Launcher hasn't reviewed are only used if you tick the box for them. A single progress bar shows the downloads.
 4. **Add anything from your own console** that it asks for (Switch `prod.keys`, Wii U `keys.txt`, FDS BIOS), then **Start playing**.
@@ -32,6 +35,8 @@ Off-brand controller (like a USB N64 pad) not working in a game? **Settings → 
 The app starts in **simple mode**: file paths, launch arguments, hashes and data folders stay hidden. Turn on **Settings → Show advanced options** to see them.
 
 Games, ports and emulators start without a black console window; their output goes to `user_files\_coinblock\logs\`.
+
+**Updates:** when a new version is out, a banner offers **Update now**. It downloads the release, checks its SHA-256 and swaps the app files on restart; your games, settings, emulators and ports stay as they are. Turn the check off in Settings. **Something broke?** Settings → **Copy diagnostics** puts your version, Windows version and the last log lines on the clipboard (your user folder hidden) for an [issue](https://github.com/martinnicev/CoinBlockLauncher/issues/new/choose).
 
 WebView2 comes with Windows 11. If the window stays blank, install the *Microsoft Edge WebView2 Runtime* from Microsoft.
 
@@ -53,6 +58,7 @@ Each PC version shows which dump region it reads (many need the USA release). If
 
 - [Reference](docs/REFERENCE.md): Emulators & Ports screen, BIOS/keys checklist, controller setup, how native vs emulator is chosen, linking dumps, controls, manifest format.
 - [Is it safe?](SECURITY.md): what CoinBlock Launcher does on your PC and how to verify a download.
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ---
 
@@ -63,10 +69,11 @@ python -m pip install -r requirements.txt
 python main.py --debug                         :: WebView2 dev tools
 python -m unittest discover -s tests -v        :: no game data needed
 python tools/ui_e2e.py                         :: headless UI check (pip install playwright)
+python tools/controller_e2e/wizard_e2e.py      :: controller wizard against a virtual SDL pad
 python -m http.server 8000                     :: then open http://localhost:8000/ui/index.html?mock=1
 ```
 
-Double-click **`build_exe.bat`** to build `CoinBlockLauncher.exe` (Python 3.10–3.13, 64-bit), or `build_exe.bat folder` for a portable folder build. To check the native ports for newer releases, run `python tools/update_pins.py`.
+Double-click **`build_exe.bat`** to build `CoinBlockLauncher.exe` (Python 3.10–3.13, 64-bit), or `build_exe.bat folder` for a portable folder build. To check the native ports for newer releases, run `python tools/update_pins.py`. The installer is `packaging\CoinBlockLauncher.iss` (Inno Setup 6: `iscc /DAppVersion=2026.12.03 packaging\CoinBlockLauncher.iss` after building the exe); CI builds it for every release. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <details>
 <summary>Source layout</summary>
@@ -89,10 +96,13 @@ CoinBlockLauncher\
 │   ├─ autoconfig.py         controller + fullscreen setup (RetroArch, Dolphin), guided steps for the rest
 │   ├─ controllers.py        off-brand pad wizard (pygame/SDL) + SDL_GAMECONTROLLERCONFIG for launched games
 │   ├─ launcher.py           native-first mode logic, arg templates, processes, setup logs
+│   ├─ updater.py            update check (CalVer), SHA-256-verified download, file swap + rollback
+│   ├─ applog.py             app log, crash notes, Copy diagnostics (paths redacted)
 │   └─ api.py                JS ⇄ Python bridge (pywebview)
 ├─ ui\                       ← HTML/CSS/JS dashboard, wizard and setup screen (bundled into the exe)
 ├─ manifest\games_manifest.json   ← game definitions + default paths/arguments (33 titles)
 ├─ native_ports\  emulators\  user_files\   ← user data (never inside the exe)
+├─ packaging\              ← README.txt for the zip, version info, CoinBlockLauncher.iss (installer)
 ├─ tests\                   ← unit tests (python -m unittest discover -s tests)
 └─ tools\
     ├─ generate_manifest.py  regenerate the default manifest (--force)

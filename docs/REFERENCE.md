@@ -247,7 +247,36 @@ Pointing at a card (or moving to it with the keyboard or a pad) bumps its block 
 
 ## 6d. Version numbers
 
-Versions are dates: `2026.12.02`, and a second release on the same day is `2026.12.02.1`.
+Versions are dates: `2026.12.03`, and a second release on the same day is `2026.12.03.1`. The old MarioHub 1.x releases count as older than any date version. See the [changelog](../CHANGELOG.md).
+
+## 6e. Zip or installer, and where your data lives
+
+| | Portable zip (`CoinBlockLauncher.zip`) | Installer (`CoinBlockLauncher-Setup.exe`) |
+|---|---|---|
+| App | the folder you unzipped it into | `%LOCALAPPDATA%\Programs\CoinBlock Launcher` (your user only, no admin rights) |
+| Your data (`manifest\`, `emulators\`, `native_ports\`, `user_files\`) | next to `CoinBlockLauncher.exe` | `%LOCALAPPDATA%\CoinBlock Launcher` |
+| Remove it | delete the folder | Windows Settings → Apps. It asks before deleting your data (No keeps it) |
+
+The installed copy knows it is installed from the `CoinBlockLauncher.installed` file next to its exe. `COINBLOCK_HOME` still overrides the data folder for both. `CoinBlockLauncher.exe --check` prints the mode and the data folder.
+
+## 6f. Updates
+
+On start CoinBlock Launcher asks GitHub for the latest release (**Settings → Check for updates on start**, or **Check now**). Offline or rate-limited checks stay quiet and try again next start. When a newer version is out, a banner shows **What's new** and **Update now**:
+
+1. **Update now** downloads `SHA256SUMS.txt` and then `CoinBlockLauncher.zip` (portable) or `CoinBlockLauncher-Setup.exe` (installed) from GitHub only, while you keep using the app.
+2. The download's SHA-256 must match its line in `SHA256SUMS.txt`. If it doesn't, the file is deleted unopened and nothing changes.
+3. **Restart now** closes the app. A helper copy waits for it to exit, moves the old app files into `_previous_version\`, copies the new ones in and opens CoinBlock Launcher again. Only names in the download are replaced: `manifest\`, `emulators\`, `native_ports\` and `user_files\` are never touched. The installed copy runs the new setup silently instead.
+4. If anything fails, the old files are put back and the next start says so. To go back by hand, copy the files from `_previous_version\` over the new ones.
+
+A local build (`build_exe.bat folder`) or running from source can't update itself; the banner links the release page instead.
+
+## 6g. Logs, crash notes and Copy diagnostics
+
+CoinBlock Launcher's own log is `user_files\logs\coinblock.log` (about 1 MB, three older copies kept). Python errors and errors in the window are written there. If the app didn't close normally last time, the next start shows a bar offering **Copy diagnostics**; it's also in Settings, next to **Open logs folder**. The text holds the version, install mode, Windows version, controllers, the emulators and ports found and the last 200 log lines, with your user folder replaced by `%USERPROFILE%`. It only goes to your clipboard. Game and setup output stays in `user_files\_coinblock\logs\`.
+
+## 6h. Reviewed and unreviewed ports
+
+Every PC port shows **Reviewed** (a long-standing, widely used project) or **Community build, not reviewed**. The first time you install an unreviewed one, a dialog shows the project's age and stars and asks you to tick *I understand* (once per port; *Set them up* asks once for the whole batch). **Settings → Hide unreviewed community ports** hides them and blocks their install.
 
 ## 7. Manifest reference (`manifest\games_manifest.json`)
 
