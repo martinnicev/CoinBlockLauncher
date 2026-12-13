@@ -1,4 +1,4 @@
-CoinBlock Launcher 2026.12.03
+CoinBlock Launcher 2026.12.13
 
 1. Double-click CoinBlockLauncher.exe. Keep this folder somewhere you can write to (not Program Files).
    Windows may warn "unknown publisher": click More info, then Run anyway.
