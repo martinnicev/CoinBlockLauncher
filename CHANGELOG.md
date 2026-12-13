@@ -3,6 +3,10 @@
 Versions are dates (`YYYY.MM.DD`, Europe/Sofia time). A second release on the same day adds `.1`, the next `.2`.
 Every release is built by GitHub Actions; downloads are on the [releases page](https://github.com/martinnicev/CoinBlockLauncher/releases).
 
+## 2026.12.13
+
+- The code signing policy now explains what the installer adds and how to uninstall it, next to the portable zip.
+
 ## 2026.12.03
 
 - **Updates from inside the app.** On start CoinBlock Launcher asks GitHub whether a newer version is out (turn it off in Settings, or press *Check now*). *Update now* downloads it, checks its SHA-256 against the release's `SHA256SUMS.txt` and stops on any mismatch. *Restart now* swaps the app files and opens it again. Your games, settings, emulators and ports are never touched, and the previous version is kept in `_previous_version\` in case you need to go back.
