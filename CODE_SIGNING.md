@@ -23,4 +23,6 @@ CoinBlock Launcher has no telemetry, accounts or ads. It only connects to the in
 
 ## System changes and uninstalling
 
-CoinBlock Launcher is portable: no installer, no registry entries, nothing outside its own folder (plus emulator settings files it backs up first as `<name>.coinblock.bak` and tells you about). To uninstall, delete the CoinBlock Launcher folder.
+- **Portable zip:** no registry entries and nothing outside its own folder, except emulator settings files it backs up first as `<name>.coinblock.bak` and tells you about. To uninstall, delete the CoinBlock Launcher folder.
+
+- **Installer (`CoinBlockLauncher-Setup.exe`):** installs for your Windows user only, with no admin rights. It adds a Start menu entry, an optional desktop icon and a per-user uninstall entry, and keeps its data in `%LOCALAPPDATA%\CoinBlock Launcher`. Uninstall from Windows Settings; it asks before deleting that data.
